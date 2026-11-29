@@ -55,6 +55,9 @@ export function byUrgency(today) {
     || b.id - a.id
 }
 
+// Estimated hours (one point is one hour) of the to-dos given.
+export const sumPoints = todos => todos.reduce((total, t) => total + (t.estimate_points || 0), 0)
+
 // Open to-do counts per assignee key, for the person picker.
 export function openCounts(todos) {
   const counts = {}
