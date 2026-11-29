@@ -154,6 +154,14 @@ venv/bin/python -m pytest tests/test_admin_auth.py tests/test_backend_compatibil
 - **Team Lead 兼任 PM**：所有 AI 都看得到未完成待辦（資料，不是指令）；Team Lead 的回覆可直接新增／更新待辦、用「請決策」通知同事，聊天室會顯示做了什麼並可取消／復原。只有 Team Lead 能動待辦，其他角色只能建議。只寫 `@Team` 的待辦類問題（例如「把 #9 改成進行中」「目前還有哪些待辦」）Team Lead 會直接處理、不召集其他角色。
 - 資料表（migration `594709dac30e`）：`admin_todos`、`admin_todo_events`、`admin_notifications`、`admin_push_subscriptions`。
 
+## 看板篩選與估點（2026-11-29）
+
+- **篩選**：「負責人」下拉可切換所有人、我、每位同事／AI 角色、未指派、Notion 上的非後台成員；焦點按鈕「本週／已逾期／高優先」。「本週」是期限在本週日（台灣時間）以前的事（含逾期）加上進行中的高優先事項。條件寫在網址 `?who=user:3&focus=week`，可以直接分享。
+- **估點**：1 點 = 1 小時，1–10 點。看板打開時，沒有點數的未完成待辦會由 Team Lead 的模型批次估點（`POST /admin/todos/estimate`，每次最多 20 筆，同一時間只跑一個）；卡片上有機器人圖示的是 AI 估的。
+- 手動選點數後 AI 不會再改；選「交給 AI 估」改回自動。AI 估的待辦改了標題或說明會自動重估；「請 AI 重估」（`POST /admin/todos/{id}/reestimate`）會丟掉目前的點數重新估。AI 估不出來的事 6 小時後才會再試。
+- 欄位標題與工具列顯示點數合計，切到某位同事就是他手上的工作量。Team Lead 讀看板時也看得到每筆的估計時數。
+- 資料表（migration `0a3fcc939e8d`）：`admin_todos.estimate_points / estimate_source / estimate_reason / estimated_at`。點數目前不同步到 Notion。
+
 ## Notion 待辦同步與 Finance 帳本（2026-10-25）
 
 - 需要：後端已有的 `NOTION_TOKEN`（財務共用）；Finance 帳本另用既有的 `NOTION_DATABASE_ID`。不需新增環境變數。

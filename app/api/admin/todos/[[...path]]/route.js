@@ -6,8 +6,12 @@ export const maxDuration = 150
 async function forward(request, { params }) {
   const { path = [] } = await params
   const search = new URL(request.url).search
-  const slow = path.join('/') === 'commits/check'
-  return adminProxy(request, ['/admin/todos', ...path.map(encodeURIComponent)].join('/') + search, authBackend(), slow ? { timeoutMs: 140000 } : {})
+  const route = path.join('/')
+  const slow = route === 'commits/check'
+  // Estimating waits for Team Lead's model too (a batch of up to 20 to-dos).
+  const estimating = route === 'estimate' || route.endsWith('/reestimate')
+  return adminProxy(request, ['/admin/todos', ...path.map(encodeURIComponent)].join('/') + search, authBackend(),
+    slow ? { timeoutMs: 140000 } : estimating ? { timeoutMs: 90000 } : {})
 }
 export const GET = forward
 export const POST = forward

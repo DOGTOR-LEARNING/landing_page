@@ -1,7 +1,7 @@
 // Run: node --test app/admin/todos/filters.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { byUrgency, matchesFocus, matchesWho, openCounts, taipeiToday, weekRange } from './filters.mjs'
+import { byUrgency, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday, weekRange } from './filters.mjs'
 
 const TODAY = '2026-11-25' // a Wednesday
 const todo = (id, extra = {}) => ({ id, status: 'todo', priority: 'normal', due_date: null, assignee: null, ...extra })
@@ -62,4 +62,9 @@ test('open counts per assignee skip finished work', () => {
     todo(3),
   ])
   assert.deepEqual(counts, { 'user:1': 1, none: 1 })
+})
+
+test('points add up as hours, unestimated count as zero', () => {
+  assert.equal(sumPoints([todo(1, { estimate_points: 3 }), todo(2), todo(3, { estimate_points: 10 })]), 13)
+  assert.equal(sumPoints([]), 0)
 })

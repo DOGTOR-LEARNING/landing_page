@@ -1,5 +1,5 @@
 'use client'
-import { Suspense, useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Plus, Bot, CalendarDays, Hash, X, RotateCcw, Play, Check, RefreshCw, ExternalLink, CloudOff, GitCommitHorizontal } from 'lucide-react'
@@ -8,13 +8,16 @@ import styles from '../admin.module.css'
 import page from './todos.module.css'
 import NotionDialog, { ago } from './NotionDialog'
 import CommitDialog from './CommitDialog'
-import { FOCUS, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, taipeiToday } from './filters.mjs'
+import { FOCUS, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 const PRIORITY = { high: '高', normal: '中', low: '低' }
-const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', external_assignee: '負責人（Notion）' }
-const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '' }
+const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', external_assignee: '負責人（Notion）', estimate_points: '估點' }
+const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
+const POINTS = Array.from({ length: 10 }, (_, i) => i + 1)
+const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', estimate_points: '' }
+const ESTIMATE_EVERY = 60000
 
 async function api(url, options) {
   const response = await adminFetch(url, options)
@@ -27,7 +30,8 @@ const send = (url, method, body) => api(url, { method, headers: { 'Content-Type'
 function assigneeValue(todo) {
   return todo.assignee ? `${todo.assignee.type}:${todo.assignee.id ?? ''}` : ''
 }
-const toEditing = t => ({ ...t, assignee: assigneeValue(t), due_date: t.due_date || '', external_name: t.assignee?.type === 'external' ? t.assignee.name : null })
+const toEditing = t => ({ ...t, assignee: assigneeValue(t), due_date: t.due_date || '', external_name: t.assignee?.type === 'external' ? t.assignee.name : null,
+  estimate_points: t.estimate_points || '', original_points: t.estimate_points || '' })
 function assigneeName(assignee) {
   if (!assignee) return '未指派'
   return assignee.type === 'agent' ? `AI ${assignee.name}` : assignee.type === 'external' ? `${assignee.name}（Notion）` : assignee.name
@@ -56,6 +60,7 @@ function TodosPage() {
   const [syncing, setSyncing] = useState(false)
   const [commitsOpen, setCommitsOpen] = useState(false)
   const canManage = user.permissions.includes('todos.manage')
+  const lastEstimate = useRef(0)
 
   const load = useCallback(async () => {
     try {
@@ -63,6 +68,13 @@ function TodosPage() {
       setTodos(data.data)
     } catch (e) { setMessage(e.message) }
   }, [])
+  // Open to-dos without points get an AI estimate, at most one request a minute.
+  useEffect(() => {
+    const missing = todos.some(t => (t.status === 'todo' || t.status === 'doing') && !t.estimate_points)
+    if (!missing || Date.now() - lastEstimate.current < ESTIMATE_EVERY) return
+    lastEstimate.current = Date.now()
+    api('/api/admin/todos/estimate', { method: 'POST' }).then(d => { if (d.data.estimated) load() }).catch(() => {})
+  }, [todos, load])
   // Keep the chosen view in the URL so it survives a reload and can be shared.
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -107,6 +119,7 @@ function TodosPage() {
   const visible = forWho.filter(t => (showCancelled || t.status !== 'cancelled') && matchesFocus(t, focus, today))
   const open = forWho.filter(t => t.status === 'todo' || t.status === 'doing')
   const overdueCount = open.filter(t => isOverdue(t, today)).length
+  const openPoints = sumPoints(open)
   const count = key => counts[key] ? `（${counts[key]}）` : ''
   const doneOrder = (a, b) => (b.completed_at || b.updated_at || '').localeCompare(a.completed_at || a.updated_at || '')
   return <>
@@ -121,7 +134,7 @@ function TodosPage() {
         </select>
       </label>
       <div className={styles.langTabs}>{FOCUS.map(([value, label]) => <button key={value} className={`${styles.langTab} ${focus === value ? styles.langTabActive : ''}`} onClick={() => setFocus(value)}>{label}</button>)}</div>
-      <span className={page.summary}>{open.length} 件未完成{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
+      <span className={page.summary}>{open.length} 件未完成{openPoints > 0 && ` · 共 ${openPoints} 點（約 ${openPoints} 小時）`}{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
       <label className={page.check}><input type="checkbox" checked={showCancelled} onChange={e => setShowCancelled(e.target.checked)} />顯示已取消</label>
       {notion && (notion.connected
         ? <button className={page.notionChip} onClick={() => setNotionOpen(true)} title={notion.last_error || ''}>
@@ -139,12 +152,12 @@ function TodosPage() {
           .sort(status === 'done' ? doneOrder : byUrgency(today))
         const filtered = who !== 'all' || focus !== 'all'
         return <section key={status} className={page.column}>
-          <header><span>{label}</span><span className={styles.countBadge}>{items.length}</span></header>
+          <header><span>{label}</span><span>{status !== 'done' && sumPoints(items) > 0 && <span className={page.pointsTotal}>{sumPoints(items)} 點</span>}<span className={styles.countBadge}>{items.length}</span></span></header>
           {!items.length && <p className={page.empty}>{filtered ? (status === 'done' ? '—' : '這個篩選下沒有事項。') : status === 'todo' ? '沒有待辦。討論後 Team Lead 也會幫忙建立。' : '—'}</p>}
           {items.map(t => {
             const overdue = isOverdue(t, today)
             return <article key={t.id} className={`${page.card} ${t.status === 'cancelled' ? page.cancelled : ''}`} onClick={() => setEditing(toEditing(t))}>
-              <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
+              <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.estimate_points && <span className={page.points} title={t.estimate_source === 'ai' ? `AI 估：${t.estimate_reason || ''}` : '手動估點'}>{t.estimate_source === 'ai' && <Bot size={11} />}{t.estimate_points} 點</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
               <h3>{t.title}</h3>
               <div className={page.meta}>
                 <span className={page.who}>{assigneeName(t.assignee)}</span>
@@ -169,6 +182,7 @@ function TodosPage() {
 
 function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
   const [events, setEvents] = useState([])
+  const [estimating, setEstimating] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const loadEvents = useCallback(() => {
@@ -178,17 +192,29 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
   const names = { user: Object.fromEntries(people.people.map(p => [p.id, p.display_name])), agent: Object.fromEntries(people.agents.map(a => [a.id, a.display_name])) }
   const show = (key, value) => value === null || value === '' || value === undefined ? '（空）'
     : key === 'status' ? STATUS[value] : key === 'priority' ? PRIORITY[value] : key === 'assignee_user_id' ? names.user[value] || `#${value}`
-      : key === 'assignee_agent_id' ? `AI ${names.agent[value] || value}` : String(value).slice(0, 40)
+      : key === 'assignee_agent_id' ? `AI ${names.agent[value] || value}` : key === 'estimate_points' ? `${value} 點` : String(value).slice(0, 40)
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError('')
     // A Notion-only assignee stays as it is unless someone else is picked.
     const keepExternal = (todo.assignee || '').startsWith('external:')
     const body = { title: todo.title, description: todo.description || null, status: todo.status, priority: todo.priority, due_date: todo.due_date || null, ...(keepExternal ? {} : assigneeFields(todo.assignee || '')) }
+    // Points are sent only when changed here: resending an AI estimate would turn it into a manual one.
+    if (String(todo.estimate_points || '') !== String(todo.original_points || '')) body.estimate_points = todo.estimate_points ? Number(todo.estimate_points) : null
     try {
       if (todo.id) await send(`/api/admin/todos/${todo.id}`, 'PATCH', body)
       else await send('/api/admin/todos', 'POST', body)
       onSaved(todo.id ? '待辦已更新' : '待辦已新增')
     } catch (err) { setError(err.message) } finally { setBusy(false) }
+  }
+  async function reestimate() {
+    setEstimating(true); setError('')
+    try {
+      const fresh = (await send(`/api/admin/todos/${todo.id}/reestimate`, 'POST', {})).data
+      // Keep unsaved edits in the other fields.
+      setTodo({ ...todo, estimate_points: fresh.estimate_points || '', original_points: fresh.estimate_points || '',
+        estimate_source: fresh.estimate_source, estimate_reason: fresh.estimate_reason })
+      loadEvents()
+    } catch (err) { setError(err.message) } finally { setEstimating(false) }
   }
   async function undo(event) {
     try { await send(`/api/admin/todos/events/${event.id}/undo`, 'POST', {}); onSaved('已復原這次變更') } catch (err) { setError(err.message) }
@@ -214,10 +240,21 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-status">狀態</label><select id="todo-status" className={styles.input} value={todo.status} onChange={e => setTodo({ ...todo, status: e.target.value })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-priority">優先順序</label><select id="todo-priority" className={styles.input} value={todo.priority} onChange={e => setTodo({ ...todo, priority: e.target.value })}>{Object.entries(PRIORITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       </div>
+      <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-points">估點（1 點 = 1 小時）</label>
+        <div className={page.pointsRow}>
+          <select id="todo-points" className={styles.input} value={todo.estimate_points || ''} onChange={e => setTodo({ ...todo, estimate_points: e.target.value })}>
+            <option value="">交給 AI 估</option>
+            {POINTS.map(n => <option key={n} value={n}>{n} 點（約 {n} 小時）</option>)}
+          </select>
+          {todo.id && canManage && <button type="button" className={styles.btnSecondary} onClick={reestimate} disabled={estimating}><Bot size={14} />{estimating ? 'AI 估點中…' : '請 AI 重估'}</button>}
+        </div>
+        {todo.original_points && String(todo.estimate_points) === String(todo.original_points) && <p className={styles.hint}>{todo.estimate_source === 'ai' ? `AI 估 ${todo.original_points} 點${todo.estimate_reason ? `：${todo.estimate_reason}` : ''}。改了標題或說明會重新估；手動選點數後 AI 就不會再改。` : '手動估點，AI 不會改動。選「交給 AI 估」可以改回自動。'}</p>}
+        {!todo.original_points && !todo.estimate_points && <p className={styles.hint}>儲存後 AI 會自動估點，之後也可以手動調整。</p>}
+      </div>
     </fieldset>
     {events.length > 0 && <div className={page.history}><h3>變更紀錄</h3><ul>{events.map(ev => <li key={ev.id}>
       <span className={ev.by_ai ? page.ai : page.human}>{ev.by_ai && <Bot size={11} />}{ev.actor || (ev.action === 'imported' || ev.action === 'synced' ? 'Notion' : '系統')}</span>
-      <span>{ev.action === 'created' ? '建立' : ev.action === 'imported' ? '從 Notion 匯入' : Object.entries(ev.changes).map(([k, [a, b]]) => `${FIELD[k] || k}：${show(k, a)} → ${show(k, b)}`).join('；')}</span>
+      <span>{ev.action === 'created' ? '建立' : ev.action === 'imported' ? '從 Notion 匯入' : (ev.action === 'estimated' ? 'AI ' : '') + Object.entries(ev.changes).filter(([k]) => !HIDDEN_CHANGES.has(k)).map(([k, [a, b]]) => `${FIELD[k] || k}：${show(k, a)} → ${show(k, b)}`).join('；')}</span>
       {ev.undone ? <em>已復原</em> : canManage && <button type="button" onClick={() => undo(ev)}><RotateCcw size={11} />{ev.action === 'created' || ev.action === 'imported' ? '取消這個待辦' : '復原'}</button>}
     </li>)}</ul></div>}
     {error && <p role="alert" className={styles.loginError}>{error}</p>}
