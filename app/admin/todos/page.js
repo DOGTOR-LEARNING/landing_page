@@ -18,6 +18,8 @@ const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 const POINTS = Array.from({ length: 10 }, (_, i) => i + 1)
 const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', estimate_points: '' }
 const ESTIMATE_EVERY = 60000
+const ESTIMATE_ON_SCREEN_EVERY = 20000 // sooner while to-dos on screen still have no points
+const isOpen = t => t.status === 'todo' || t.status === 'doing'
 
 async function api(url, options) {
   const response = await adminFetch(url, options)
@@ -68,13 +70,18 @@ function TodosPage() {
       setTodos(data.data)
     } catch (e) { setMessage(e.message) }
   }, [])
-  // Open to-dos without points get an AI estimate, at most one request a minute.
+  // Open to-dos without points get an AI estimate, the ones on screen first.
+  const unestimatedOnScreen = todos.filter(t => isOpen(t) && !t.estimate_points && matchesWho(t, who, user.id) && matchesFocus(t, focus, taipeiToday()))
+    .map(t => t.id).slice(0, 100)
+  const screenKey = unestimatedOnScreen.join(',')
   useEffect(() => {
-    const missing = todos.some(t => (t.status === 'todo' || t.status === 'doing') && !t.estimate_points)
-    if (!missing || Date.now() - lastEstimate.current < ESTIMATE_EVERY) return
+    const missing = todos.some(t => isOpen(t) && !t.estimate_points)
+    const wait = screenKey ? ESTIMATE_ON_SCREEN_EVERY : ESTIMATE_EVERY
+    if (!missing || Date.now() - lastEstimate.current < wait) return
     lastEstimate.current = Date.now()
-    api('/api/admin/todos/estimate', { method: 'POST' }).then(d => { if (d.data.estimated) load() }).catch(() => {})
-  }, [todos, load])
+    send('/api/admin/todos/estimate', 'POST', { ids: screenKey ? screenKey.split(',').map(Number) : [] })
+      .then(d => { if (d.data.estimated) load() }).catch(() => {})
+  }, [todos, screenKey, load])
   // Keep the chosen view in the URL so it survives a reload and can be shared.
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -117,7 +124,8 @@ function TodosPage() {
   const counts = openCounts(todos)
   const forWho = todos.filter(t => matchesWho(t, who, user.id))
   const visible = forWho.filter(t => (showCancelled || t.status !== 'cancelled') && matchesFocus(t, focus, today))
-  const open = forWho.filter(t => t.status === 'todo' || t.status === 'doing')
+  // The summary counts what the board shows: this person, this focus.
+  const open = visible.filter(isOpen)
   const overdueCount = open.filter(t => isOverdue(t, today)).length
   const openPoints = sumPoints(open)
   const count = key => counts[key] ? `（${counts[key]}）` : ''
@@ -157,7 +165,8 @@ function TodosPage() {
           {items.map(t => {
             const overdue = isOverdue(t, today)
             return <article key={t.id} className={`${page.card} ${t.status === 'cancelled' ? page.cancelled : ''}`} onClick={() => setEditing(toEditing(t))}>
-              <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.estimate_points && <span className={page.points} title={t.estimate_source === 'ai' ? `AI 估：${t.estimate_reason || ''}` : '手動估點'}>{t.estimate_source === 'ai' && <Bot size={11} />}{t.estimate_points} 點</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
+              <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.estimate_points ? <span className={page.points} title={t.estimate_source === 'ai' ? `AI 估：${t.estimate_reason || ''}` : '手動估點'}>{t.estimate_source === 'ai' && <Bot size={11} />}{t.estimate_points} 點</span>
+                : isOpen(t) && <span className={page.pointsPending} title="AI 稍後會估點，也可以打開手動設定">估點中</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
               <h3>{t.title}</h3>
               <div className={page.meta}>
                 <span className={page.who}>{assigneeName(t.assignee)}</span>
