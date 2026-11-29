@@ -8,6 +8,7 @@ import styles from '../admin.module.css'
 import page from './todos.module.css'
 import NotionDialog, { ago } from './NotionDialog'
 import CommitDialog from './CommitDialog'
+import { FOCUS, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
@@ -22,7 +23,6 @@ async function api(url, options) {
   return data
 }
 const send = (url, method, body) => api(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-const today = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
 
 function assigneeValue(todo) {
   return todo.assignee ? `${todo.assignee.type}:${todo.assignee.id ?? ''}` : ''
@@ -46,7 +46,8 @@ function TodosPage() {
   const params = useSearchParams()
   const [todos, setTodos] = useState([])
   const [people, setPeople] = useState({ people: [], agents: [] })
-  const [mine, setMine] = useState(false)
+  const [who, setWho] = useState(() => params.get('who') || 'all')
+  const [focus, setFocus] = useState(() => params.get('focus') || 'all')
   const [showCancelled, setShowCancelled] = useState(false)
   const [editing, setEditing] = useState(null)
   const [message, setMessage] = useState('')
@@ -58,10 +59,19 @@ function TodosPage() {
 
   const load = useCallback(async () => {
     try {
-      const data = await api(`/api/admin/todos?${new URLSearchParams({ mine: String(mine) })}`)
+      const data = await api('/api/admin/todos')
       setTodos(data.data)
     } catch (e) { setMessage(e.message) }
-  }, [mine])
+  }, [])
+  // Keep the chosen view in the URL so it survives a reload and can be shared.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    for (const [key, value] of [['who', who], ['focus', focus]]) {
+      if (value === 'all') url.searchParams.delete(key)
+      else url.searchParams.set(key, value)
+    }
+    window.history.replaceState(window.history.state, '', url)
+  }, [who, focus])
   useEffect(() => { load(); const timer = setInterval(load, 15000); return () => clearInterval(timer) }, [load])
   useEffect(() => { api('/api/admin/todos/assignees').then(d => setPeople(d.data)).catch(() => {}) }, [])
   // With Notion connected, pull its edits when the board opens and every minute while it stays open.
@@ -91,10 +101,27 @@ function TodosPage() {
     try { await send(`/api/admin/todos/${todo.id}`, 'PATCH', { status }); await load() } catch (e) { setMessage(e.message) }
   }
 
-  const visible = todos.filter(t => showCancelled || t.status !== 'cancelled')
+  const today = taipeiToday()
+  const counts = openCounts(todos)
+  const forWho = todos.filter(t => matchesWho(t, who, user.id))
+  const visible = forWho.filter(t => (showCancelled || t.status !== 'cancelled') && matchesFocus(t, focus, today))
+  const open = forWho.filter(t => t.status === 'todo' || t.status === 'doing')
+  const overdueCount = open.filter(t => isOverdue(t, today)).length
+  const count = key => counts[key] ? `（${counts[key]}）` : ''
+  const doneOrder = (a, b) => (b.completed_at || b.updated_at || '').localeCompare(a.completed_at || a.updated_at || '')
   return <>
     <div className={page.toolbar}>
-      <div className={styles.langTabs}>{[[false, '全部'], [true, '指派給我']].map(([value, label]) => <button key={label} className={`${styles.langTab} ${mine === value ? styles.langTabActive : ''}`} onClick={() => setMine(value)}>{label}</button>)}</div>
+      <label className={page.whoPick}><span>負責人</span>
+        <select className={styles.input} value={who} onChange={e => setWho(e.target.value)}>
+          <option value="all">所有人</option>
+          <option value="me">我{count(`user:${user.id}`)}</option>
+          <optgroup label="同事">{people.people.map(p => <option key={p.id} value={`user:${p.id}`}>{p.display_name}{count(`user:${p.id}`)}</option>)}</optgroup>
+          {people.agents.length > 0 && <optgroup label="AI 角色">{people.agents.map(a => <option key={a.id} value={`agent:${a.id}`}>AI {a.display_name}{count(`agent:${a.id}`)}</option>)}</optgroup>}
+          <optgroup label="其他"><option value="none">未指派{count('none')}</option><option value="external">Notion 上的非後台成員{count('external')}</option></optgroup>
+        </select>
+      </label>
+      <div className={styles.langTabs}>{FOCUS.map(([value, label]) => <button key={value} className={`${styles.langTab} ${focus === value ? styles.langTabActive : ''}`} onClick={() => setFocus(value)}>{label}</button>)}</div>
+      <span className={page.summary}>{open.length} 件未完成{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
       <label className={page.check}><input type="checkbox" checked={showCancelled} onChange={e => setShowCancelled(e.target.checked)} />顯示已取消</label>
       {notion && (notion.connected
         ? <button className={page.notionChip} onClick={() => setNotionOpen(true)} title={notion.last_error || ''}>
@@ -109,11 +136,13 @@ function TodosPage() {
     <div className={page.board}>
       {COLUMNS.map(([status, label]) => {
         const items = visible.filter(t => t.status === status || (status === 'done' && t.status === 'cancelled'))
+          .sort(status === 'done' ? doneOrder : byUrgency(today))
+        const filtered = who !== 'all' || focus !== 'all'
         return <section key={status} className={page.column}>
           <header><span>{label}</span><span className={styles.countBadge}>{items.length}</span></header>
-          {!items.length && <p className={page.empty}>{status === 'todo' ? '沒有待辦。討論後 Team Lead 也會幫忙建立。' : '—'}</p>}
+          {!items.length && <p className={page.empty}>{filtered ? (status === 'done' ? '—' : '這個篩選下沒有事項。') : status === 'todo' ? '沒有待辦。討論後 Team Lead 也會幫忙建立。' : '—'}</p>}
           {items.map(t => {
-            const overdue = t.due_date && t.status !== 'done' && t.status !== 'cancelled' && t.due_date < today()
+            const overdue = isOverdue(t, today)
             return <article key={t.id} className={`${page.card} ${t.status === 'cancelled' ? page.cancelled : ''}`} onClick={() => setEditing(toEditing(t))}>
               <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
               <h3>{t.title}</h3>

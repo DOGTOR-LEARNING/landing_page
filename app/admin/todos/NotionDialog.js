@@ -6,6 +6,7 @@ import styles from '../admin.module.css'
 import page from './todos.module.css'
 
 const FIELDS = [['title', '標題'], ['status', '狀態'], ['assignee', '負責人'], ['due', '期限'], ['priority', '優先'], ['description', '說明']]
+const VIA = { manual: '手動對應', email: '同 email', name: '同名字' }
 const LOCAL = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 
 async function api(url, options) {
@@ -121,6 +122,15 @@ export default function NotionDialog({ people, canManage, onClose, onSynced }) {
               {people.people.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
             </select>
           </label>)}</div>
+        </>}
+        {state.employee_links?.length > 0 && <>
+          <h3 className={page.subhead}>同事寫進 Notion 時的帳號</h3>
+          <p className={styles.hint}>指派給同事的待辦（包含 Google Chat bot 和 Team Lead 指派的），會用這裡的 Notion 帳號寫進「負責人」欄。標紅的同事找不到對應帳號：看板上照樣可以指派，但 Notion 的負責人欄不會改，請在上面「Notion 成員對應」手動選。</p>
+          <ul className={page.linkList}>{state.employee_links.map(l => <li key={l.id}>
+            <strong>{l.name}</strong>{l.notion_user_id
+              ? <>→ {l.notion_name || 'Notion 帳號'}（{VIA[l.via]}）</>
+              : <span className={page.missing}>沒有對應的 Notion 帳號</span>}
+          </li>)}</ul>
         </>}
       </>}
 
