@@ -43,7 +43,7 @@ export const isAdvertiserOnly = user => user?.role === 'staff' && user.permissio
 export const permits = (user, permission, item) => (!item?.internal || !isAdvertiserOnly(user))
   && [].concat(permission).some(code => user.permissions.includes(code))
 
-const KIND_LABEL = { mention: '提到你', decision: '請你決策', todo_assigned: '指派待辦', test: '測試' }
+const KIND_LABEL = { mention: '提到你', decision: '請你決策', todo_assigned: '指派待辦', todo_digest: '今日待辦', test: '測試' }
 
 function NotificationBell() {
   const router = useRouter()
@@ -72,7 +72,8 @@ function NotificationBell() {
   function openItem(item) {
     if (!item.read) read([item.id])
     setOpen(false)
-    router.push(item.room_id ? `/admin/ai-team?room=${item.room_id}&message=${item.message_id || ''}` : item.todo_id ? `/admin/todos?todo=${item.todo_id}` : '/admin')
+    router.push(item.room_id ? `/admin/ai-team?room=${item.room_id}&message=${item.message_id || ''}` : item.todo_id ? `/admin/todos?todo=${item.todo_id}`
+      : item.kind === 'todo_digest' ? '/admin/todos?who=me&focus=week' : '/admin')
   }
   const when = iso => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
   return <div className={styles.bell} ref={box}>

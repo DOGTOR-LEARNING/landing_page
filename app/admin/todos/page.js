@@ -2,12 +2,13 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { Plus, Bot, CalendarDays, Hash, X, RotateCcw, Play, Check, RefreshCw, ExternalLink, CloudOff, GitCommitHorizontal } from 'lucide-react'
+import { Plus, Bot, CalendarDays, Hash, X, RotateCcw, Play, Check, RefreshCw, ExternalLink, CloudOff, GitCommitHorizontal, BellRing } from 'lucide-react'
 import { adminFetch, useAdmin } from '../AdminWorkspace'
 import styles from '../admin.module.css'
 import page from './todos.module.css'
 import NotionDialog, { ago } from './NotionDialog'
 import CommitDialog from './CommitDialog'
+import ReminderDialog from './ReminderDialog'
 import { FOCUS, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
@@ -61,6 +62,7 @@ function TodosPage() {
   const [notionOpen, setNotionOpen] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [commitsOpen, setCommitsOpen] = useState(false)
+  const [remindersOpen, setRemindersOpen] = useState(false)
   const canManage = user.permissions.includes('todos.manage')
   const lastEstimate = useRef(0)
 
@@ -150,6 +152,7 @@ function TodosPage() {
           <RefreshCw size={13} className={syncing ? page.spin : ''} onClick={e => { e.stopPropagation(); syncNotion(false) }} aria-label="立即同步" />
         </button>
         : canManage && <button className={page.notionChip} onClick={() => setNotionOpen(true)}><CloudOff size={13} />連接 Notion</button>)}
+      <button className={page.notionChip} onClick={() => setRemindersOpen(true)} title="每天提醒你和團隊還沒完成的待辦"><BellRing size={14} />提醒設定</button>
       {canManage && <button className={page.notionChip} onClick={() => setCommitsOpen(true)} title="Team Lead 讀最近的 commit，關閉已經做完的待辦"><GitCommitHorizontal size={14} />從 commit 檢查</button>}
       {canManage && <button className={styles.btnPrimary} onClick={() => setEditing({ ...EMPTY })}><Plus size={16} />新增待辦</button>}
     </div>
@@ -183,6 +186,7 @@ function TodosPage() {
       })}
     </div>
     {editing && <TodoDialog todo={editing} setTodo={setEditing} people={people} canManage={canManage} onSaved={async text => { setEditing(null); setMessage(text); await load() }} />}
+    {remindersOpen && <ReminderDialog canManage={canManage} onClose={() => setRemindersOpen(false)} />}
     {commitsOpen && <CommitDialog canManage={canManage} onClose={() => setCommitsOpen(false)} onChanged={load} />}
     {notionOpen && <NotionDialog people={people} canManage={canManage} onClose={() => setNotionOpen(false)}
       onSynced={async () => { setNotion((await api('/api/admin/todos/notion')).data); await load() }} />}
