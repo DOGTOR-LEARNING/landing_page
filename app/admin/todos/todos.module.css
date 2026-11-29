@@ -72,3 +72,9 @@
 .commitResult li em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ws-soft); }
 .commitRefs { display: flex; flex-wrap: wrap; gap: 6px; }
 .commitRefs a { display: inline-flex; align-items: center; gap: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--ws-brand); }
+.whoPick { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ws-muted); }
+.whoPick select { width: auto; min-width: 160px; padding-top: 7px; padding-bottom: 7px; }
+.summary { font-size: 13px; color: var(--ws-muted); font-weight: 700; }
+.linkList { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin-top: 8px; font-size: 13px; color: var(--ws-muted); }
+.linkList strong { color: var(--ws-text); margin-right: 6px; }
+.missing { color: #b9481e; font-weight: 700; }
