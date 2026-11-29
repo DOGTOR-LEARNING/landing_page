@@ -162,6 +162,12 @@ venv/bin/python -m pytest tests/test_admin_auth.py tests/test_backend_compatibil
 - 欄位標題與工具列顯示點數合計，切到某位同事就是他手上的工作量。Team Lead 讀看板時也看得到每筆的估計時數。
 - 資料表（migration `0a3fcc939e8d`）：`admin_todos.estimate_points / estimate_source / estimate_reason / estimated_at`。點數目前不同步到 Notion。
 
+## 每日待辦提醒（2026-11-29）
+
+- 看板上的「提醒設定」：每個人設定自己的提醒（開關、每天／平日／每週一、時間），預設每天 9:00。到時間會用鈴鐺和推播通知自己手上還沒完成的待辦，點了開到「我的本週待辦」；手上沒有未完成待辦的那天不發。推播要先在「設定」開啟這台裝置的通知。
+- 團隊 Google Chat 摘要（需要 `todos.manage` 才能改）：Superb Bot 在 Dogtor 空間發每個人的未完成件數、點數、逾期與本週到期，附上看板連結。它跟每小時整理一起發，9:00 的設定會在 8:50 送出。
+- 後端細節與 Cloud Scheduler 設定見 dogtor_app `backend/docs/google-chat-pm.md`「Daily to-do reminders」。
+
 ## Notion 待辦同步與 Finance 帳本（2026-10-25）
 
 - 需要：後端已有的 `NOTION_TOKEN`（財務共用）；Finance 帳本另用既有的 `NOTION_DATABASE_ID`。不需新增環境變數。
