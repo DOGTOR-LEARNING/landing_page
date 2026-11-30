@@ -43,7 +43,7 @@ export const isAdvertiserOnly = user => user?.role === 'staff' && user.permissio
 export const permits = (user, permission, item) => (!item?.internal || !isAdvertiserOnly(user))
   && [].concat(permission).some(code => user.permissions.includes(code))
 
-const KIND_LABEL = { mention: '提到你', decision: '請你決策', todo_assigned: '指派待辦', todo_digest: '今日待辦', test: '測試' }
+const KIND_LABEL = { mention: '提到你', decision: '請你決策', todo_assigned: '指派待辦', todo_changed: '待辦更新', todo_done: '待辦完成', todo_digest: '今日待辦', test: '測試' }
 
 function NotificationBell() {
   const router = useRouter()

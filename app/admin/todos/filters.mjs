@@ -1,7 +1,14 @@
 // Board filters: whose to-dos to show and which ones need attention first.
 // Dates are YYYY-MM-DD in Taiwan time; a week runs Monday to Sunday.
 
-export const FOCUS = [['all', '全部'], ['week', '本週'], ['overdue', '已逾期'], ['high', '高優先']]
+export const FOCUS = [['all', '全部'], ['week', '本週到期'], ['overdue', '已逾期'], ['high', '高優先'], ['nodue', '未設期限']]
+// One line under the tabs saying what each filter shows.
+export const FOCUS_HINT = {
+  week: '期限在本週日以前（含已逾期）的待辦、進行中的高優先，以及本週完成的事項。',
+  overdue: '已經過了期限、還沒完成的待辦。',
+  high: '優先度設為「高」、還沒完成的待辦。',
+  nodue: '還沒設期限的待辦。設了期限，才會出現在「本週到期」和提醒裡。',
+}
 const OPEN = new Set(['todo', 'doing'])
 const PRIORITY_RANK = { high: 0, normal: 1, low: 2 }
 
@@ -42,6 +49,7 @@ export function matchesFocus(todo, focus, today) {
   }
   if (focus === 'overdue') return isOverdue(todo, today)
   if (focus === 'high') return todo.priority === 'high'
+  if (focus === 'nodue') return !todo.due_date
   // This week: due by Sunday (overdue included), or high priority work already in progress.
   return (!!todo.due_date && todo.due_date <= end) || (todo.status === 'doing' && todo.priority === 'high')
 }

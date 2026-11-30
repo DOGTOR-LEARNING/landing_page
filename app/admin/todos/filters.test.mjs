@@ -42,6 +42,7 @@ test('this week covers due by Sunday, overdue and finished this week', () => {
   assert.deepEqual(items.filter(t => matchesFocus(t, 'week', TODAY)).map(t => t.id), [1, 3, 5, 6])
   assert.deepEqual(items.filter(t => matchesFocus(t, 'overdue', TODAY)).map(t => t.id), [3])
   assert.deepEqual(items.filter(t => matchesFocus(t, 'high', TODAY)).map(t => t.id), [5])
+  assert.deepEqual(items.filter(t => matchesFocus(t, 'nodue', TODAY)).map(t => t.id), [4, 5])
 })
 
 test('urgent first: overdue, priority, due date', () => {

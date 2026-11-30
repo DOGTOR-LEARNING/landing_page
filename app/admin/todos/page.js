@@ -9,7 +9,7 @@ import page from './todos.module.css'
 import NotionDialog, { ago } from './NotionDialog'
 import CommitDialog from './CommitDialog'
 import ReminderDialog from './ReminderDialog'
-import { FOCUS, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
+import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
@@ -63,6 +63,8 @@ function TodosPage() {
   const [syncing, setSyncing] = useState(false)
   const [commitsOpen, setCommitsOpen] = useState(false)
   const [remindersOpen, setRemindersOpen] = useState(false)
+  const [dragId, setDragId] = useState(null)
+  const [dropOn, setDropOn] = useState(null)
   const canManage = user.permissions.includes('todos.manage')
   const lastEstimate = useRef(0)
 
@@ -119,7 +121,15 @@ function TodosPage() {
   }, [params, todos]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function move(todo, status) {
-    try { await send(`/api/admin/todos/${todo.id}`, 'PATCH', { status }); await load() } catch (e) { setMessage(e.message) }
+    // Show the card in its new column right away; the reload settles the details.
+    setTodos(list => list.map(t => t.id === todo.id ? { ...t, status } : t))
+    try { await send(`/api/admin/todos/${todo.id}`, 'PATCH', { status }) } catch (e) { setMessage(e.message) }
+    await load()
+  }
+  const dragged = dragId != null && todos.find(t => t.id === dragId)
+  function drop(status) {
+    setDropOn(null); setDragId(null)
+    if (dragged && dragged.status !== status) move(dragged, status)
   }
 
   const today = taipeiToday()
@@ -131,6 +141,7 @@ function TodosPage() {
   const overdueCount = open.filter(t => isOverdue(t, today)).length
   const openPoints = sumPoints(open)
   const count = key => counts[key] ? `（${counts[key]}）` : ''
+  const noDue = forWho.filter(t => isOpen(t) && !t.due_date).length
   const doneOrder = (a, b) => (b.completed_at || b.updated_at || '').localeCompare(a.completed_at || a.updated_at || '')
   return <>
     <div className={page.toolbar}>
@@ -143,7 +154,7 @@ function TodosPage() {
           <optgroup label="其他"><option value="none">未指派{count('none')}</option><option value="external">Notion 上的非後台成員{count('external')}</option></optgroup>
         </select>
       </label>
-      <div className={styles.langTabs}>{FOCUS.map(([value, label]) => <button key={value} className={`${styles.langTab} ${focus === value ? styles.langTabActive : ''}`} onClick={() => setFocus(value)}>{label}</button>)}</div>
+      <div className={styles.langTabs}>{FOCUS.map(([value, label]) => <button key={value} title={FOCUS_HINT[value] || ''} className={`${styles.langTab} ${focus === value ? styles.langTabActive : ''}`} onClick={() => setFocus(value)}>{label}</button>)}</div>
       <span className={page.summary}>{open.length} 件未完成{openPoints > 0 && ` · 共 ${openPoints} 點（約 ${openPoints} 小時）`}{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
       <label className={page.check}><input type="checkbox" checked={showCancelled} onChange={e => setShowCancelled(e.target.checked)} />顯示已取消</label>
       {notion && (notion.connected
@@ -156,18 +167,30 @@ function TodosPage() {
       {canManage && <button className={page.notionChip} onClick={() => setCommitsOpen(true)} title="Team Lead 讀最近的 commit，關閉已經做完的待辦"><GitCommitHorizontal size={14} />從 commit 檢查</button>}
       {canManage && <button className={styles.btnPrimary} onClick={() => setEditing({ ...EMPTY })}><Plus size={16} />新增待辦</button>}
     </div>
+    {(FOCUS_HINT[focus] || canManage) && <p className={page.focusHint}>
+      {FOCUS_HINT[focus]}
+      {focus === 'week' && noDue > 0 && <> 還有 <button className={page.linkButton} onClick={() => setFocus('nodue')}>{noDue} 件沒設期限</button>，不會出現在這裡。</>}
+      {canManage && <span className={page.dragTip}>可以把卡片拖到其他欄改狀態。</span>}
+    </p>}
     {message && <p className={styles.inlineMessage} role="status">{message}<button className={page.dismiss} onClick={() => setMessage('')} aria-label="關閉"><X size={14} /></button></p>}
     <div className={page.board}>
       {COLUMNS.map(([status, label]) => {
         const items = visible.filter(t => t.status === status || (status === 'done' && t.status === 'cancelled'))
           .sort(status === 'done' ? doneOrder : byUrgency(today))
         const filtered = who !== 'all' || focus !== 'all'
-        return <section key={status} className={page.column}>
+        const canDrop = canManage && dragged && dragged.status !== status
+        return <section key={status} className={`${page.column} ${canDrop && dropOn === status ? page.dropTarget : ''}`}
+          onDragOver={e => { if (canDrop) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDropOn(status) } }}
+          onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDropOn(null) }}
+          onDrop={e => { e.preventDefault(); drop(status) }}>
           <header><span>{label}</span><span>{status !== 'done' && sumPoints(items) > 0 && <span className={page.pointsTotal}>{sumPoints(items)} 點</span>}<span className={styles.countBadge}>{items.length}</span></span></header>
           {!items.length && <p className={page.empty}>{filtered ? (status === 'done' ? '—' : '這個篩選下沒有事項。') : status === 'todo' ? '沒有待辦。討論後 Team Lead 也會幫忙建立。' : '—'}</p>}
           {items.map(t => {
             const overdue = isOverdue(t, today)
-            return <article key={t.id} className={`${page.card} ${t.status === 'cancelled' ? page.cancelled : ''}`} onClick={() => setEditing(toEditing(t))}>
+            const draggable = canManage && t.status !== 'cancelled'
+            return <article key={t.id} className={`${page.card} ${t.status === 'cancelled' ? page.cancelled : ''} ${dragId === t.id ? page.dragging : ''}`} onClick={() => setEditing(toEditing(t))}
+              draggable={draggable} onDragStart={draggable ? e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(t.id)); setDragId(t.id) } : undefined}
+              onDragEnd={() => { setDragId(null); setDropOn(null) }}>
               <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.estimate_points ? <span className={page.points} title={t.estimate_source === 'ai' ? `AI 估：${t.estimate_reason || ''}` : '手動估點'}>{t.estimate_source === 'ai' && <Bot size={11} />}{t.estimate_points} 點</span>
                 : isOpen(t) && <span className={page.pointsPending} title="AI 稍後會估點，也可以打開手動設定">估點中</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
               <h3>{t.title}</h3>
