@@ -34,18 +34,37 @@ export function place(b, r) {
   return { left, span: Math.min(to, r.days - 1) - left + 1, cutLeft: from < 0, cutRight: to >= r.days }
 }
 
-// One lane per assignee (people by name, unassigned last), bars ordered by start then end.
-export function lanes(todos, name) {
+// What a bar shows: overdue beats the status, so a late to-do stands out whatever its state.
+export const KINDS = [['late', '逾期'], ['doing', '進行中'], ['todo', '待辦'], ['done', '完成']]
+const RANK = Object.fromEntries(KINDS.map(([k], i) => [k, i]))
+export const kind = (todo, today) =>
+  todo.status !== 'done' && todo.due_date && todo.due_date < today ? 'late' : todo.status === 'done' ? 'done' : todo.status === 'doing' ? 'doing' : 'todo'
+
+// How far the deadline is, in words: "還剩 3 天", "今天到期", "逾期 2 天", "完成 12/1".
+export function dueText(todo, b, today) {
+  if (todo.status === 'done') {
+    const done = taipeiDate(todo.completed_at) || b.end
+    return todo.due_date && done > todo.due_date ? `完成 ${md(done)}（晚 ${daysBetween(todo.due_date, done)} 天）` : `完成 ${md(done)}`
+  }
+  const left = daysBetween(today, b.end)
+  return left > 0 ? `還剩 ${left} 天` : left === 0 ? '今天到期' : `逾期 ${-left} 天`
+}
+export const md = day => `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`
+
+// One lane per assignee (people by name, unassigned last). Inside a lane: overdue, in progress,
+// to do, then done; each by deadline.
+export function lanes(todos, name, today) {
   const groups = new Map()
   for (const t of todos) {
     const b = bar(t)
     if (!b) continue
     const key = whoKey(t)
     if (!groups.has(key)) groups.set(key, { key, name: name(t), items: [] })
-    groups.get(key).items.push({ todo: t, bar: b })
+    groups.get(key).items.push({ todo: t, bar: b, kind: kind(t, today) })
   }
   const order = key => key === 'none' ? 2 : key === 'external' ? 1 : 0
+  const byUrgency = (a, b) => RANK[a.kind] - RANK[b.kind] || a.bar.end.localeCompare(b.bar.end) || a.bar.start.localeCompare(b.bar.start) || a.todo.id - b.todo.id
   return [...groups.values()]
-    .map(g => ({ ...g, items: g.items.sort((a, b) => a.bar.start.localeCompare(b.bar.start) || a.bar.end.localeCompare(b.bar.end) || a.todo.id - b.todo.id) }))
+    .map(g => ({ ...g, items: g.items.sort(byUrgency) }))
     .sort((a, b) => order(a.key) - order(b.key) || a.name.localeCompare(b.name, 'zh-Hant'))
 }
