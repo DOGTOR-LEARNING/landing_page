@@ -9,15 +9,16 @@ import page from './todos.module.css'
 import NotionDialog, { ago } from './NotionDialog'
 import CommitDialog from './CommitDialog'
 import ReminderDialog from './ReminderDialog'
+import Timeline from './Timeline'
 import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 const PRIORITY = { high: '高', normal: '中', low: '低' }
-const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', external_assignee: '負責人（Notion）', estimate_points: '估點' }
+const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '估點' }
 const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 const POINTS = Array.from({ length: 10 }, (_, i) => i + 1)
-const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', estimate_points: '' }
+const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', start_date: '', estimate_points: '' }
 const ESTIMATE_EVERY = 60000
 const ESTIMATE_ON_SCREEN_EVERY = 20000 // sooner while to-dos on screen still have no points
 const isOpen = t => t.status === 'todo' || t.status === 'doing'
@@ -33,7 +34,7 @@ const send = (url, method, body) => api(url, { method, headers: { 'Content-Type'
 function assigneeValue(todo) {
   return todo.assignee ? `${todo.assignee.type}:${todo.assignee.id ?? ''}` : ''
 }
-const toEditing = t => ({ ...t, assignee: assigneeValue(t), due_date: t.due_date || '', external_name: t.assignee?.type === 'external' ? t.assignee.name : null,
+const toEditing = t => ({ ...t, assignee: assigneeValue(t), due_date: t.due_date || '', start_date: t.start_date || '', external_name: t.assignee?.type === 'external' ? t.assignee.name : null,
   estimate_points: t.estimate_points || '', original_points: t.estimate_points || '' })
 function assigneeName(assignee) {
   if (!assignee) return '未指派'
@@ -55,6 +56,7 @@ function TodosPage() {
   const [people, setPeople] = useState({ people: [], agents: [] })
   const [who, setWho] = useState(() => params.get('who') || 'all')
   const [focus, setFocus] = useState(() => params.get('focus') || 'all')
+  const [view, setView] = useState(() => params.get('view') === 'timeline' ? 'timeline' : 'board')
   const [showCancelled, setShowCancelled] = useState(false)
   const [editing, setEditing] = useState(null)
   const [message, setMessage] = useState('')
@@ -89,12 +91,12 @@ function TodosPage() {
   // Keep the chosen view in the URL so it survives a reload and can be shared.
   useEffect(() => {
     const url = new URL(window.location.href)
-    for (const [key, value] of [['who', who], ['focus', focus]]) {
-      if (value === 'all') url.searchParams.delete(key)
+    for (const [key, value] of [['who', who], ['focus', focus], ['view', view]]) {
+      if (value === 'all' || value === 'board') url.searchParams.delete(key)
       else url.searchParams.set(key, value)
     }
     window.history.replaceState(window.history.state, '', url)
-  }, [who, focus])
+  }, [who, focus, view])
   useEffect(() => { load(); const timer = setInterval(load, 15000); return () => clearInterval(timer) }, [load])
   useEffect(() => { api('/api/admin/todos/assignees').then(d => setPeople(d.data)).catch(() => {}) }, [])
   // With Notion connected, pull its edits when the board opens and every minute while it stays open.
@@ -154,6 +156,7 @@ function TodosPage() {
           <optgroup label="其他"><option value="none">未指派{count('none')}</option><option value="external">Notion 上的非後台成員{count('external')}</option></optgroup>
         </select>
       </label>
+      <div className={`${styles.langTabs} ${page.viewToggle}`}>{[['board', '看板'], ['timeline', '時間軸']].map(([value, label]) => <button key={value} className={`${styles.langTab} ${view === value ? styles.langTabActive : ''}`} onClick={() => setView(value)} aria-pressed={view === value}>{label}</button>)}</div>
       <div className={styles.langTabs}>{FOCUS.map(([value, label]) => <button key={value} title={FOCUS_HINT[value] || ''} className={`${styles.langTab} ${focus === value ? styles.langTabActive : ''}`} onClick={() => setFocus(value)}>{label}</button>)}</div>
       <span className={page.summary}>{open.length} 件未完成{openPoints > 0 && ` · 共 ${openPoints} 點（約 ${openPoints} 小時）`}{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
       <label className={page.check}><input type="checkbox" checked={showCancelled} onChange={e => setShowCancelled(e.target.checked)} />顯示已取消</label>
@@ -167,13 +170,14 @@ function TodosPage() {
       {canManage && <button className={page.notionChip} onClick={() => setCommitsOpen(true)} title="Team Lead 讀最近的 commit，關閉已經做完的待辦"><GitCommitHorizontal size={14} />從 commit 檢查</button>}
       {canManage && <button className={styles.btnPrimary} onClick={() => setEditing({ ...EMPTY })}><Plus size={16} />新增待辦</button>}
     </div>
-    {(FOCUS_HINT[focus] || canManage) && <p className={page.focusHint}>
+    {(FOCUS_HINT[focus] || (canManage && view === 'board')) && <p className={page.focusHint}>
       {FOCUS_HINT[focus]}
       {focus === 'week' && noDue > 0 && <> 還有 <button className={page.linkButton} onClick={() => setFocus('nodue')}>{noDue} 件沒設期限</button>，不會出現在這裡。</>}
-      {canManage && <span className={page.dragTip}>可以把卡片拖到其他欄改狀態。</span>}
+      {canManage && view === 'board' && <span className={page.dragTip}>可以把卡片拖到其他欄改狀態。</span>}
     </p>}
     {message && <p className={styles.inlineMessage} role="status">{message}<button className={page.dismiss} onClick={() => setMessage('')} aria-label="關閉"><X size={14} /></button></p>}
-    <div className={page.board}>
+    {view === 'timeline' ? <Timeline todos={visible} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
+      onShowNoDue={() => { setFocus('nodue'); setView('board') }} /> : <div className={page.board}>
       {COLUMNS.map(([status, label]) => {
         const items = visible.filter(t => t.status === status || (status === 'done' && t.status === 'cancelled'))
           .sort(status === 'done' ? doneOrder : byUrgency(today))
@@ -207,7 +211,7 @@ function TodosPage() {
           })}
         </section>
       })}
-    </div>
+    </div>}
     {editing && <TodoDialog todo={editing} setTodo={setEditing} people={people} canManage={canManage} onSaved={async text => { setEditing(null); setMessage(text); await load() }} />}
     {remindersOpen && <ReminderDialog canManage={canManage} onClose={() => setRemindersOpen(false)} />}
     {commitsOpen && <CommitDialog canManage={canManage} onClose={() => setCommitsOpen(false)} onChanged={load} />}
@@ -230,10 +234,12 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
     : key === 'status' ? STATUS[value] : key === 'priority' ? PRIORITY[value] : key === 'assignee_user_id' ? names.user[value] || `#${value}`
       : key === 'assignee_agent_id' ? `AI ${names.agent[value] || value}` : key === 'estimate_points' ? `${value} 點` : String(value).slice(0, 40)
   async function submit(e) {
-    e.preventDefault(); setBusy(true); setError('')
+    e.preventDefault()
+    if (todo.start_date && todo.due_date && todo.start_date > todo.due_date) { setError('開始日不能晚於期限'); return }
+    setBusy(true); setError('')
     // A Notion-only assignee stays as it is unless someone else is picked.
     const keepExternal = (todo.assignee || '').startsWith('external:')
-    const body = { title: todo.title, description: todo.description || null, status: todo.status, priority: todo.priority, due_date: todo.due_date || null, ...(keepExternal ? {} : assigneeFields(todo.assignee || '')) }
+    const body = { title: todo.title, description: todo.description || null, status: todo.status, priority: todo.priority, due_date: todo.due_date || null, start_date: todo.start_date || null, ...(keepExternal ? {} : assigneeFields(todo.assignee || '')) }
     // Points are sent only when changed here: resending an AI estimate would turn it into a manual one.
     if (String(todo.estimate_points || '') !== String(todo.original_points || '')) body.estimate_points = todo.estimate_points ? Number(todo.estimate_points) : null
     try {
@@ -270,7 +276,10 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
           <optgroup label="同事">{people.people.map(p => <option key={p.id} value={`user:${p.id}`}>{p.display_name}{p.job_title ? `（${p.job_title}）` : ''}</option>)}</optgroup>
           <optgroup label="AI 角色">{people.agents.map(a => <option key={a.id} value={`agent:${a.id}`}>AI {a.display_name}</option>)}</optgroup>
         </select></div>
-        <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-due">期限</label><input id="todo-due" type="date" className={styles.input} value={todo.due_date || ''} onChange={e => setTodo({ ...todo, due_date: e.target.value })} /></div>
+      </div>
+      <div className={styles.formColumns}>
+        <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-start">開始日</label><input id="todo-start" type="date" className={styles.input} value={todo.start_date || ''} max={todo.due_date || undefined} onChange={e => setTodo({ ...todo, start_date: e.target.value })} /></div>
+        <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-due">期限</label><input id="todo-due" type="date" className={styles.input} value={todo.due_date || ''} min={todo.start_date || undefined} onChange={e => setTodo({ ...todo, due_date: e.target.value })} /></div>
       </div>
       <div className={styles.formColumns}>
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-status">狀態</label><select id="todo-status" className={styles.input} value={todo.status} onChange={e => setTodo({ ...todo, status: e.target.value })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
