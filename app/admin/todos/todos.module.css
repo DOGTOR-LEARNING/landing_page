@@ -98,7 +98,13 @@
 .timelineControls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .timelineRange { font-size: 14px; font-weight: 800; color: var(--ws-text); margin-right: 4px; }
 .timelineLegend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-left: auto; font-size: 12px; color: var(--ws-muted); }
-.timelineLegend i { display: inline-block; width: 18px; height: 10px; border-radius: 4px; margin-right: -6px; }
+.timelineLegend i { display: inline-block; width: 18px; height: 10px; border-radius: 4px; }
+.legendToggle { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--ws-line); background: #fff; border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 12px; font-weight: 700; color: var(--ws-text); cursor: pointer; }
+.legendToggle:hover { border-color: var(--ws-orange); }
+.legendToggle b { font-weight: 700; color: var(--ws-muted); }
+.legendOff { color: var(--ws-muted); text-decoration: line-through; background: #f6f8fa; }
+.legendOff i { opacity: .3; }
+.legendNote { display: inline-flex; align-items: center; gap: 5px; }
 .timeline { background: #fff; border: 1px solid var(--ws-line); border-radius: 18px; padding: 8px 12px 12px; overflow-x: auto; }
 .tlHead, .tlRow { display: grid; grid-template-columns: 220px minmax(640px, 1fr); align-items: center; }
 .tlHead { position: sticky; top: 0; background: #fff; z-index: 1; border-bottom: 1px solid var(--ws-line); padding-bottom: 4px; }
@@ -110,7 +116,27 @@
 .tlLabel:hover { color: var(--ws-orange-dark); }
 .tlTrack { position: relative; display: grid; height: 28px; align-items: center; background-image: linear-gradient(to right, transparent 0 71.43%, #f3f6f9 71.43% 100%); border-left: 1px solid var(--ws-line); }
 .tlToday { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ws-orange); opacity: .7; z-index: 1; pointer-events: none; }
-.tlBar { position: relative; z-index: 2; height: 20px; min-width: 6px; border-radius: 6px; border: 1px solid transparent; padding: 0 6px; font: inherit; font-size: 12px; font-weight: 700; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.tlBar { position: relative; z-index: 2; display: flex; align-items: center; gap: 4px; height: 20px; min-width: 6px; border-radius: 6px; border: 1px solid transparent; padding: 0 6px; font: inherit; font-size: 12px; font-weight: 700; text-align: left; overflow: hidden; white-space: nowrap; cursor: pointer; }
+.tlTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The deadline end of a bar gets a solid edge so it reads as "due here". */
+.tlEnd { border-right: 3px solid rgba(16,32,49,.45); }
+.tlLate.tlEnd { border-right-color: #c62828; }
+.tlDue { flex: none; font-size: 11px; font-weight: 800; }
+.tlDueOut { z-index: 2; justify-self: start; padding-left: 4px; color: var(--ws-text); white-space: nowrap; pointer-events: none; }
+.tlDueLate { color: #c62828; }
+.tlRowHover { background: #fff8f1; }
+.tlTip { position: fixed; z-index: 50; pointer-events: none; background: #fff; border: 1px solid var(--ws-line); border-radius: 12px; box-shadow: 0 10px 30px rgba(16,32,49,.18); padding: 10px 12px; font-size: 12px; color: var(--ws-text); }
+.tlTipTop { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.tlTipKind { border-radius: 999px; padding: 1px 8px; font-weight: 800; }
+.tlTipMeta { color: var(--ws-muted); font-weight: 700; }
+.tlTipTitle { font-size: 14px; font-weight: 800; line-height: 1.35; margin-bottom: 6px; }
+.tlTipDue { font-size: 16px; font-weight: 900; color: var(--ws-brand); margin-bottom: 6px; }
+.tlTipDates { display: flex; align-items: flex-end; gap: 8px; font-size: 14px; font-weight: 800; }
+.tlTipDates small { display: block; font-size: 11px; font-weight: 700; color: var(--ws-muted); }
+.tlTipDates em { font-style: normal; font-size: 11px; color: var(--ws-muted); font-weight: 600; }
+.tlTipArrow { color: var(--ws-muted); }
+.tlTipSpan { margin-left: auto; font-size: 12px; color: var(--ws-muted); }
+.tlTipFoot { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--ws-line); color: var(--ws-muted); }
 .tlBar:hover { filter: brightness(.95); box-shadow: 0 2px 8px rgba(16,32,49,.15); }
 .tlTodo { background: #dbe6f0; color: var(--ws-brand); }
 .tlDoing { background: #ffd9b8; color: #8a3f00; }
