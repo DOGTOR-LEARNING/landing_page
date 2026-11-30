@@ -85,3 +85,10 @@
 .pointsPending { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; border: 1px dashed #e2c79a; color: var(--ws-soft); }
 .reminderRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .reminderRow select, .reminderRow input[type="time"] { width: auto; min-width: 130px; }
+
+.focusHint { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: -4px 0 10px; font-size: 13px; color: var(--ws-muted); }
+.linkButton { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--ws-orange-dark); text-decoration: underline; cursor: pointer; }
+.dragTip { margin-left: auto; color: var(--ws-soft); }
+.card[draggable="true"] { cursor: grab; }
+.dragging { opacity: .45; }
+.dropTarget { outline: 2px dashed var(--ws-orange); outline-offset: -2px; background: #fff6ee; }
