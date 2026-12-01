@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import Script from 'next/script'
+import Link from 'next/link'
 import { Mail } from 'lucide-react'
 import { useMessages } from '@/components/LocaleProvider'
 import Header from '@/components/Header'
@@ -165,6 +166,12 @@ export default function GiftClient() {
             </button>
             <p className={styles.note}>
               {renew ? g.recurringClockNote : g.clockNote}
+            </p>
+            <p className={styles.note}>
+              {g.noTrialNote}{' '}
+              <Link href="/parent-pro" className={styles.inlineLink}>
+                {g.trialLink}
+              </Link>
             </p>
 
             {error && (
