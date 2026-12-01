@@ -72,3 +72,13 @@ export function openCounts(todos) {
   for (const t of todos) if (OPEN.has(t.status)) counts[whoKey(t)] = (counts[whoKey(t)] || 0) + 1
   return counts
 }
+
+// Which to-do a ?todo=<id> link should open now. `handled` is the id already opened for the
+// current link, so reloads of the list do not reopen it; a link without an id clears it.
+export function linkedTodo(raw, handled, todos) {
+  const wanted = Number(raw) || null
+  if (!wanted) return { open: null, handled: null }
+  if (wanted === handled) return { open: null, handled }
+  const found = todos.find(t => t.id === wanted)
+  return found ? { open: found, handled: wanted } : { open: null, handled }
+}
