@@ -70,6 +70,12 @@ export default function sitemap() {
       priority: 0.6,
     },
     {
+      // 廣告合作夥伴操作說明書：可被收錄，但網站上不放入口
+      url: `${baseUrl}/ad-partner-guide`,
+      changeFrequency: 'monthly',
+      priority: 0.4,
+    },
+    {
       url: `${baseUrl}/privacy`,
       changeFrequency: 'yearly',
       priority: 0.3,
