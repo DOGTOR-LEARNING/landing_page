@@ -1649,3 +1649,23 @@
 }
 
 .workMain.knowledgeMain { max-width: none; }
+
+/* ===== 桌機側欄收合：只剩圖示的窄欄（手機仍用抽屜） ===== */
+.collapseToggle { display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ws-muted); cursor: pointer; padding: 6px; margin-left: -6px; border-radius: 8px; transition: background .15s, color .15s; }
+.collapseToggle:hover { background: var(--ws-card-blue); color: var(--ws-text); }
+.sidebar, .workArea { transition: width .2s ease, margin-left .2s ease, padding .2s ease; }
+@media (min-width: 761px) {
+  .collapsed .sidebar { width: 76px; padding-inline: 12px; overflow-x: hidden; }
+  .collapsed .workArea { margin-left: 76px; }
+  .collapsed .brand { justify-content: center; }
+  .collapsed .brand img:nth-child(2), .collapsed .brandCaption { display: none; }
+  .collapsed .brand img:first-child { height: 14px; }
+  .collapsed .navLabel { visibility: hidden; margin-inline: 0; }
+  .collapsed .navItem { justify-content: center; padding-inline: 0; }
+  .collapsed .navItem span, .collapsed .navItem svg + span + svg { display: none; }
+  .collapsed .websiteLink { justify-content: center; margin-inline: 0; }
+  .collapsed .websiteLink span { display: none; }
+  .collapsed .profile { flex-direction: column; padding-inline: 0; }
+  .collapsed .profile > div { display: none; }
+}
+@media (max-width: 760px) { .collapseToggle { display: none; } }

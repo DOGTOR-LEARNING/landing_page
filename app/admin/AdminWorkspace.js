@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LayoutDashboard, Megaphone, Mail, ClipboardList, Users, ShieldCheck, Settings, LogOut, ReceiptText, MessagesSquare, Bot, ListTodo, BookOpen, PawPrint, Bell, ArrowUpRight, Menu, X, ChevronRight, Blocks, MonitorPlay, Gift } from 'lucide-react'
+import { LayoutDashboard, Megaphone, Mail, ClipboardList, Users, ShieldCheck, Settings, LogOut, ReceiptText, MessagesSquare, Bot, ListTodo, BookOpen, PawPrint, Bell, ArrowUpRight, Menu, X, ChevronRight, Blocks, MonitorPlay, Gift, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import styles from './admin.module.css'
 
 const AdminContext = createContext(null)
@@ -109,6 +109,8 @@ export default function AdminWorkspace({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
+  // Desktop only: the sidebar folds into an icon rail. Remembered per browser.
+  const [collapsed, setCollapsed] = useState(false)
   const [serviceError, setServiceError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
   const login = pathname === '/admin/login' || pathname === '/admin/activate'
@@ -141,6 +143,16 @@ export default function AdminWorkspace({ children }) {
   }, [login, router])
 
   useEffect(() => { setMobileOpen(false) }, [pathname])
+
+  useEffect(() => {
+    try { setCollapsed(localStorage.getItem('admin-sidebar-collapsed') === '1') } catch { /* storage blocked: start expanded */ }
+  }, [])
+  function toggleCollapsed() {
+    setCollapsed(value => {
+      try { localStorage.setItem('admin-sidebar-collapsed', value ? '0' : '1') } catch { /* not remembered */ }
+      return !value
+    })
+  }
 
   // The public site's body is navy; behind the admin it must be light, or it
   // shows through when iOS moves the page for the keyboard.
@@ -178,22 +190,22 @@ export default function AdminWorkspace({ children }) {
   const immersive = pathname === '/admin/ai-team'
   const knowledge = pathname === '/admin/knowledge'
   return <AdminContext.Provider value={{ user, setUser }}>
-    <div className={`${styles.workspace} ${immersive ? styles.immersive : ''}`}>
+    <div className={`${styles.workspace} ${immersive ? styles.immersive : ''} ${collapsed ? styles.collapsed : ''}`}>
       {mobileOpen && <button className={styles.mobileScrim} onClick={() => setMobileOpen(false)} aria-label="關閉導航" />}
       <aside className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ''}`}>
         <Link href={home} className={styles.brand}><img src="/dogtor_eng_logo.svg" alt="Dogtor" /><img src="/dogtor_logo.svg" alt="逗課" /><span className={styles.brandCaption}>{advertiser ? 'AD PARTNERS' : 'TEAM WORKSPACE'}</span></Link>
         <button className={styles.mobileClose} aria-label="關閉導航" onClick={() => setMobileOpen(false)}><X size={20} /></button>
         <p className={styles.navLabel}>工作空間</p>
         <nav aria-label="後台導航" className={styles.navList}>
-          {navigation.filter(item => permits(user, item.permission, item)).map(({ href, title, icon: Icon, divider }) => <Link key={href} href={href} className={`${styles.navItem} ${divider ? styles.navDivider : ''} ${pathname === href ? styles.navActive : ''}`} aria-current={pathname === href ? 'page' : undefined}><Icon size={19} /><span>{title}</span>{pathname === href && <ChevronRight size={16} />}</Link>)}
+          {navigation.filter(item => permits(user, item.permission, item)).map(({ href, title, icon: Icon, divider }) => <Link key={href} href={href} title={collapsed ? title : undefined} className={`${styles.navItem} ${divider ? styles.navDivider : ''} ${pathname === href ? styles.navActive : ''}`} aria-current={pathname === href ? 'page' : undefined}><Icon size={19} /><span>{title}</span>{pathname === href && <ChevronRight size={16} />}</Link>)}
         </nav>
         <div className={styles.sidebarFoot}>
-          <Link href="/" className={styles.websiteLink}>前往 Dogtor 官網<ArrowUpRight size={16} /></Link>
+          <Link href="/" className={styles.websiteLink} title={collapsed ? '前往 Dogtor 官網' : undefined}><span>前往 Dogtor 官網</span><ArrowUpRight size={16} /></Link>
           <div className={styles.profile}><span className={styles.avatar}>{user.display_name.slice(0, 1)}</span><div><strong>{user.display_name}</strong><span>{roleLabel}</span></div><button onClick={logout} disabled={loggingOut} aria-label="登出" title="登出"><LogOut size={18} /></button></div>
         </div>
       </aside>
       <div className={styles.workArea}>
-        <header className={styles.topbar}><div><button className={styles.mobileMenu} onClick={() => setMobileOpen(true)} aria-label="開啟導航"><Menu size={21} /></button><span>{workspaceTitle}</span><ChevronRight size={14} /><strong>{heading.title}</strong></div>{!advertiser && <div className={styles.topbarRight}><span className={styles.internalBadge}><span />內部管理系統</span><NotificationBell /></div>}</header>
+        <header className={styles.topbar}><div><button className={styles.mobileMenu} onClick={() => setMobileOpen(true)} aria-label="開啟導航"><Menu size={21} /></button><button className={styles.collapseToggle} onClick={toggleCollapsed} aria-label={collapsed ? '展開側欄' : '收合側欄'} title={collapsed ? '展開側欄' : '收合側欄'} aria-expanded={!collapsed}>{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button><span>{workspaceTitle}</span><ChevronRight size={14} /><strong>{heading.title}</strong></div>{!advertiser && <div className={styles.topbarRight}><span className={styles.internalBadge}><span />內部管理系統</span><NotificationBell /></div>}</header>
         <main className={`${styles.workMain} ${knowledge ? styles.knowledgeMain : ''}`} id="admin-content">
           {(!knowledge || !allowed) && <div className={styles.pageHeading}><div><p className={styles.eyebrow}>DOGTOR / WORKSPACE</p><h1>{heading.title}</h1><p>{heading.desc}</p></div><span className={styles.dateLabel}>{new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())}</span></div>}
           {serviceError && <p role="alert" className={styles.loginError}>{serviceError}</p>}
