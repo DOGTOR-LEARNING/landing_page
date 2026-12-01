@@ -105,7 +105,7 @@ export function Tip({ t, bar, kind, name, x, y, today }) {
       <span className={`${page.tlTipKind} ${KIND_CLASS[kind]}`}>{kind === 'late' ? `${STATUS[t.status]}・逾期` : KIND_LABEL[kind]}</span>
       <span className={page.id}>#{t.id}</span>
       {PRIORITY[t.priority] && <span className={page.tlTipMeta}>{PRIORITY[t.priority]}優先</span>}
-      {t.estimate_points ? <span className={page.tlTipMeta}>{t.estimate_points} 點</span> : null}
+      {t.estimate_points ? <span className={page.tlTipMeta}>{t.estimate_points} 小時</span> : null}
     </div>
     <div className={page.tlTipTitle}>{t.title}</div>
     <div className={`${page.tlTipDue} ${kind === 'late' ? page.tlDueLate : ''}`}>{dueText(t, bar, today)}</div>

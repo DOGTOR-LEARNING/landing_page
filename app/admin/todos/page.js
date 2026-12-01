@@ -9,13 +9,15 @@ import page from './todos.module.css'
 import NotionDialog, { ago } from './NotionDialog'
 import CommitDialog from './CommitDialog'
 import ReminderDialog from './ReminderDialog'
+import ContributionReview from './ContributionReview'
 import Timeline from './Timeline'
 import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 const PRIORITY = { high: '高', normal: '中', low: '低' }
-const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '估點' }
+const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估工時', contribution: '貢獻點數' }
+const VIEWS = [['board', '看板'], ['timeline', '時間軸'], ['contributions', '點數表']]
 const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 const POINTS = Array.from({ length: 10 }, (_, i) => i + 1)
 const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', start_date: '', estimate_points: '' }
@@ -26,7 +28,7 @@ const isOpen = t => t.status === 'todo' || t.status === 'doing'
 async function api(url, options) {
   const response = await adminFetch(url, options)
   const data = await response.json().catch(() => ({}))
-  if (!response.ok || data.success === false) throw new Error(data.message || data.detail || '操作失敗，請稍後再試')
+  if (!response.ok || data.success === false) throw new Error(data.message || (typeof data.detail === 'string' && data.detail) || '操作失敗，請稍後再試')
   return data
 }
 const send = (url, method, body) => api(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -56,7 +58,7 @@ function TodosPage() {
   const [people, setPeople] = useState({ people: [], agents: [] })
   const [who, setWho] = useState(() => params.get('who') || 'all')
   const [focus, setFocus] = useState(() => params.get('focus') || 'all')
-  const [view, setView] = useState(() => params.get('view') === 'timeline' ? 'timeline' : 'board')
+  const [view, setView] = useState(() => VIEWS.find(([key]) => key === params.get('view'))?.[0] || 'board')
   const [showCancelled, setShowCancelled] = useState(false)
   const [editing, setEditing] = useState(null)
   const [message, setMessage] = useState('')
@@ -83,11 +85,11 @@ function TodosPage() {
   useEffect(() => {
     const missing = todos.some(t => isOpen(t) && !t.estimate_points)
     const wait = screenKey ? ESTIMATE_ON_SCREEN_EVERY : ESTIMATE_EVERY
-    if (!missing || Date.now() - lastEstimate.current < wait) return
+    if (view === 'contributions' || !missing || Date.now() - lastEstimate.current < wait) return
     lastEstimate.current = Date.now()
     send('/api/admin/todos/estimate', 'POST', { ids: screenKey ? screenKey.split(',').map(Number) : [] })
       .then(d => { if (d.data.estimated) load() }).catch(() => {})
-  }, [todos, screenKey, load])
+  }, [todos, screenKey, load, view])
   // Keep the chosen view in the URL so it survives a reload and can be shared.
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -145,7 +147,19 @@ function TodosPage() {
   const count = key => counts[key] ? `（${counts[key]}）` : ''
   const noDue = forWho.filter(t => isOpen(t) && !t.due_date).length
   const doneOrder = (a, b) => (b.completed_at || b.updated_at || '').localeCompare(a.completed_at || a.updated_at || '')
+  const viewTabs = <div className={`${styles.langTabs} ${page.viewToggle}`} aria-label="待辦檢視">{VIEWS.map(([value, label]) =>
+    <button key={value} className={`${styles.langTab} ${view === value ? styles.langTabActive : ''}`} onClick={() => setView(value)} aria-pressed={view === value}>{label}</button>)}</div>
+  const todoDialog = editing && <TodoDialog todo={editing} setTodo={setEditing} people={people} canManage={canManage}
+    onSaved={async text => { setEditing(null); setMessage(text); await load() }} />
+
+  if (view === 'contributions') return <>
+    {viewTabs}
+    <ContributionReview api={api} send={send} canManage={canManage} onOpenTodo={todo => setEditing(toEditing(todo))} />
+    {todoDialog}
+  </>
+
   return <>
+    {viewTabs}
     <div className={page.toolbar}>
       <label className={page.whoPick}><span>負責人</span>
         <select className={styles.input} value={who} onChange={e => setWho(e.target.value)}>
@@ -156,9 +170,8 @@ function TodosPage() {
           <optgroup label="其他"><option value="none">未指派{count('none')}</option><option value="external">Notion 上的非後台成員{count('external')}</option></optgroup>
         </select>
       </label>
-      <div className={`${styles.langTabs} ${page.viewToggle}`}>{[['board', '看板'], ['timeline', '時間軸']].map(([value, label]) => <button key={value} className={`${styles.langTab} ${view === value ? styles.langTabActive : ''}`} onClick={() => setView(value)} aria-pressed={view === value}>{label}</button>)}</div>
       <div className={styles.langTabs}>{FOCUS.map(([value, label]) => <button key={value} title={FOCUS_HINT[value] || ''} className={`${styles.langTab} ${focus === value ? styles.langTabActive : ''}`} onClick={() => setFocus(value)}>{label}</button>)}</div>
-      <span className={page.summary}>{open.length} 件未完成{openPoints > 0 && ` · 共 ${openPoints} 點（約 ${openPoints} 小時）`}{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
+      <span className={page.summary}>{open.length} 件未完成{openPoints > 0 && ` · 預估 ${openPoints} 小時`}{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
       <label className={page.check}><input type="checkbox" checked={showCancelled} onChange={e => setShowCancelled(e.target.checked)} />顯示已取消</label>
       {notion && (notion.connected
         ? <button className={page.notionChip} onClick={() => setNotionOpen(true)} title={notion.last_error || ''}>
@@ -187,7 +200,7 @@ function TodosPage() {
           onDragOver={e => { if (canDrop) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDropOn(status) } }}
           onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDropOn(null) }}
           onDrop={e => { e.preventDefault(); drop(status) }}>
-          <header><span>{label}</span><span>{status !== 'done' && sumPoints(items) > 0 && <span className={page.pointsTotal}>{sumPoints(items)} 點</span>}<span className={styles.countBadge}>{items.length}</span></span></header>
+          <header><span>{label}</span><span>{status !== 'done' && sumPoints(items) > 0 && <span className={page.pointsTotal}>{sumPoints(items)} 小時</span>}<span className={styles.countBadge}>{items.length}</span></span></header>
           {!items.length && <p className={page.empty}>{filtered ? (status === 'done' ? '—' : '這個篩選下沒有事項。') : status === 'todo' ? '沒有待辦。討論後 Team Lead 也會幫忙建立。' : '—'}</p>}
           {items.map(t => {
             const overdue = isOverdue(t, today)
@@ -195,8 +208,8 @@ function TodosPage() {
             return <article key={t.id} className={`${page.card} ${t.status === 'cancelled' ? page.cancelled : ''} ${dragId === t.id ? page.dragging : ''}`} onClick={() => setEditing(toEditing(t))}
               draggable={draggable} onDragStart={draggable ? e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(t.id)); setDragId(t.id) } : undefined}
               onDragEnd={() => { setDragId(null); setDropOn(null) }}>
-              <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.estimate_points ? <span className={page.points} title={t.estimate_source === 'ai' ? `AI 估：${t.estimate_reason || ''}` : '手動估點'}>{t.estimate_source === 'ai' && <Bot size={11} />}{t.estimate_points} 點</span>
-                : isOpen(t) && <span className={page.pointsPending} title="AI 稍後會估點，也可以打開手動設定">估點中</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
+              <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.estimate_points ? <span className={page.points} title={t.estimate_source === 'ai' ? `AI 預估：${t.estimate_reason || ''}` : '手動設定預估工時'}>{t.estimate_source === 'ai' && <Bot size={11} />}{t.estimate_points} 小時</span>
+                : isOpen(t) && <span className={page.pointsPending} title="AI 稍後會預估工時，也可以手動設定">估工時中</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
               <h3>{t.title}</h3>
               <div className={page.meta}>
                 <span className={page.who}>{assigneeName(t.assignee)}</span>
@@ -212,7 +225,7 @@ function TodosPage() {
         </section>
       })}
     </div>}
-    {editing && <TodoDialog todo={editing} setTodo={setEditing} people={people} canManage={canManage} onSaved={async text => { setEditing(null); setMessage(text); await load() }} />}
+    {todoDialog}
     {remindersOpen && <ReminderDialog canManage={canManage} onClose={() => setRemindersOpen(false)} />}
     {commitsOpen && <CommitDialog canManage={canManage} onClose={() => setCommitsOpen(false)} onChanged={load} />}
     {notionOpen && <NotionDialog people={people} canManage={canManage} onClose={() => setNotionOpen(false)}
@@ -230,9 +243,12 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
   }, [todo.id])
   useEffect(() => { loadEvents() }, [loadEvents])
   const names = { user: Object.fromEntries(people.people.map(p => [p.id, p.display_name])), agent: Object.fromEntries(people.agents.map(a => [a.id, a.display_name])) }
-  const show = (key, value) => value === null || value === '' || value === undefined ? '（空）'
-    : key === 'status' ? STATUS[value] : key === 'priority' ? PRIORITY[value] : key === 'assignee_user_id' ? names.user[value] || `#${value}`
-      : key === 'assignee_agent_id' ? `AI ${names.agent[value] || value}` : key === 'estimate_points' ? `${value} 點` : String(value).slice(0, 40)
+  function show(key, value) {
+    if (value === null || value === '' || value === undefined) return '（空）'
+    if (key === 'contribution') return `${value.allocations.map(item => `${names.user[item.user_id] || `#${item.user_id}`} ${item.points} 點`).join('、')}（${value.reason}）`
+    return key === 'status' ? STATUS[value] : key === 'priority' ? PRIORITY[value] : key === 'assignee_user_id' ? names.user[value] || `#${value}`
+      : key === 'assignee_agent_id' ? `AI ${names.agent[value] || value}` : key === 'estimate_points' ? `${value} 小時` : String(value).slice(0, 40)
+  }
   async function submit(e) {
     e.preventDefault()
     if (todo.start_date && todo.due_date && todo.start_date > todo.due_date) { setError('開始日不能晚於期限'); return }
@@ -285,22 +301,22 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-status">狀態</label><select id="todo-status" className={styles.input} value={todo.status} onChange={e => setTodo({ ...todo, status: e.target.value })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-priority">優先順序</label><select id="todo-priority" className={styles.input} value={todo.priority} onChange={e => setTodo({ ...todo, priority: e.target.value })}>{Object.entries(PRIORITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       </div>
-      <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-points">估點（1 點 = 1 小時）</label>
+      <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-points">預估工時</label>
         <div className={page.pointsRow}>
           <select id="todo-points" className={styles.input} value={todo.estimate_points || ''} onChange={e => setTodo({ ...todo, estimate_points: e.target.value })}>
             <option value="">交給 AI 估</option>
-            {POINTS.map(n => <option key={n} value={n}>{n} 點（約 {n} 小時）</option>)}
+            {POINTS.map(n => <option key={n} value={n}>{n} 小時</option>)}
           </select>
-          {todo.id && canManage && <button type="button" className={styles.btnSecondary} onClick={reestimate} disabled={estimating}><Bot size={14} />{estimating ? 'AI 估點中…' : '請 AI 重估'}</button>}
+          {todo.id && canManage && isOpen(todo) && <button type="button" className={styles.btnSecondary} onClick={reestimate} disabled={estimating}><Bot size={14} />{estimating ? 'AI 估工時中…' : '請 AI 重估'}</button>}
         </div>
-        {todo.original_points && String(todo.estimate_points) === String(todo.original_points) && <p className={styles.hint}>{todo.estimate_source === 'ai' ? `AI 估 ${todo.original_points} 點${todo.estimate_reason ? `：${todo.estimate_reason}` : ''}。改了標題或說明會重新估；手動選點數後 AI 就不會再改。` : '手動估點，AI 不會改動。選「交給 AI 估」可以改回自動。'}</p>}
-        {!todo.original_points && !todo.estimate_points && <p className={styles.hint}>儲存後 AI 會自動估點，之後也可以手動調整。</p>}
+        {todo.original_points && String(todo.estimate_points) === String(todo.original_points) && <p className={styles.hint}>{todo.estimate_source === 'ai' ? `AI 預估 ${todo.original_points} 小時${todo.estimate_reason ? `：${todo.estimate_reason}` : ''}。未完成的任務改了標題或說明，會重新預估。` : '目前使用手動設定的工時。選「交給 AI 估」可以改回自動。'}</p>}
+        {isOpen(todo) && !todo.original_points && !todo.estimate_points && <p className={styles.hint}>儲存後 AI 會自動預估工時，也可手動調整。</p>}
       </div>
     </fieldset>
     {events.length > 0 && <div className={page.history}><h3>變更紀錄</h3><ul>{events.map(ev => <li key={ev.id}>
       <span className={ev.by_ai ? page.ai : page.human}>{ev.by_ai && <Bot size={11} />}{ev.actor || (ev.action === 'imported' || ev.action === 'synced' ? 'Notion' : '系統')}</span>
       <span>{ev.action === 'created' ? '建立' : ev.action === 'imported' ? '從 Notion 匯入' : (ev.action === 'estimated' ? 'AI ' : '') + Object.entries(ev.changes).filter(([k]) => !HIDDEN_CHANGES.has(k)).map(([k, [a, b]]) => `${FIELD[k] || k}：${show(k, a)} → ${show(k, b)}`).join('；')}</span>
-      {ev.undone ? <em>已復原</em> : canManage && <button type="button" onClick={() => undo(ev)}><RotateCcw size={11} />{ev.action === 'created' || ev.action === 'imported' ? '取消這個待辦' : '復原'}</button>}
+      {ev.undone ? <em>已復原</em> : canManage && ev.action !== 'contribution' && <button type="button" onClick={() => undo(ev)}><RotateCcw size={11} />{ev.action === 'created' || ev.action === 'imported' ? '取消這個待辦' : '復原'}</button>}
     </li>)}</ul></div>}
     {error && <p role="alert" className={styles.loginError}>{error}</p>}
     <div className={styles.modalActions}><button type="button" className={styles.btnSecondary} onClick={() => setTodo(null)}>關閉</button>{canManage && <button className={styles.btnPrimary} disabled={busy}>{busy ? '儲存中…' : '儲存'}</button>}</div>
