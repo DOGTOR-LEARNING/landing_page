@@ -34,7 +34,7 @@ export const STAGES: { name: string; chips: { code: string; name: string; p: num
   { name: '開課', chips: [{ code: '07', name: '公告與聯絡簿', p: 3 }, { code: '13', name: '多分校管理', p: 5 }] },
   { name: '日常上課', chips: [{ code: '08', name: '到班點名', p: 4 }, { code: '09', name: 'LINE 請假', p: 4 }, { code: '10', name: '補課安排', p: 4 }] },
   { name: '學習追蹤', chips: [{ code: '05', name: '作業成績查詢', p: 3 }, { code: '06', name: 'AI 月學習報告', p: 3 }] },
-  { name: '續班或流失', chips: [{ code: '11', name: '續班提醒', p: 5 }, { code: '12', name: '流失預警', p: 5 }] },
+  { name: '續班/流失', chips: [{ code: '11', name: '續班提醒', p: 5 }, { code: '12', name: '流失預警', p: 5 }] },
 ];
 
 // 給字型預先載入用

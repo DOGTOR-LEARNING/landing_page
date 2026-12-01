@@ -33,8 +33,8 @@ export const Cover: React.FC<{ p: number; f: number }> = ({ p, f }) => {
 };
 
 // mode: 'build' 開場逐格長出、'hi' 只亮某個大模組、'all' 全部亮起
-export const Flow: React.FC<{ f: number; mode: 'build' | 'hi' | 'all'; p?: number; bg?: string }> = ({ f, mode, p = 0, bg = PAPER }) => {
-  const SW = 212, GAP = 6, X0 = Math.round((1920 - (8 * SW + 7 * GAP)) / 2), Y = 360;
+export const Flow: React.FC<{ f: number; mode: 'build' | 'hi' | 'all'; p?: number; bg?: string; y?: number; lit?: number[] }> = ({ f, mode, p = 0, bg = PAPER, y = 360, lit: litStages }) => {
+  const SW = 212, GAP = 6, X0 = Math.round((1920 - (8 * SW + 7 * GAP)) / 2), Y = y;
   const sx = (i: number) => X0 + i * (SW + GAP);
   const pc = mode === 'hi' ? PILLARS[p].pc : INK;
   return (
@@ -47,7 +47,7 @@ export const Flow: React.FC<{ f: number; mode: 'build' | 'hi' | 'all'; p?: numbe
         );
       })}
       {STAGES.map((s, i) => {
-        const mine = s.chips.some((c) => c.p === p);
+        const mine = litStages ? litStages.includes(i) : s.chips.some((c) => c.p === p);
         const appear = mode === 'build' ? k(f, 10 + i * 7) : 1;
         // 'hi'：先全部灰階，再點亮本模組負責的環節
         const lit = mode === 'all' ? 1 : mode === 'build' ? k(f, 10 + i * 7 + 6, 10) : mine ? k(f, 8, 12) : 0;
@@ -65,7 +65,7 @@ export const Flow: React.FC<{ f: number; mode: 'build' | 'hi' | 'all'; p?: numbe
         );
       })}
       {STAGES.map((s, i) => s.chips.map((c, j) => {
-        const show = mode === 'hi' ? c.p === p : true;
+        const show = mode === 'hi' ? c.p === p && (!litStages || litStages.includes(i)) : true;
         if (!show) return null;
         const row = mode === 'hi' ? s.chips.filter((x) => x.p === p).indexOf(c) : j;
         const t = mode === 'build' ? k(f, 70 + i * 5 + j * 3, 12) : mode === 'hi' ? k(f, 20 + row * 5, 14) : 1;
@@ -78,6 +78,34 @@ export const Flow: React.FC<{ f: number; mode: 'build' | 'hi' | 'all'; p?: numbe
           </div>
         );
       }))}
+    </AbsoluteFill>
+  );
+};
+
+// 章節卡＋流程圖同一個畫面：上方是大模組章卡，下方是流程圖，只亮這個大模組負責的環節
+export const Chapter: React.FC<{ p: number; f: number; lit: number[] }> = ({ p, f, lit }) => {
+  const P = PILLARS[p];
+  const two = P.items.length > 3;
+  return (
+    <AbsoluteFill style={{ background: P.bg, fontFamily: SANS }}>
+      <div style={{ position: 'absolute', left: 100, right: 100, top: 64, height: 400, borderRadius: 32, background: P.pc, color: '#fff', ...rise(k(f, 0, 16), 40),
+        boxShadow: `0 30px 70px -40px ${P.pc}` }}>
+        <div style={{ position: 'absolute', left: 80, top: 0, bottom: 0, display: 'flex', alignItems: 'center', gap: 44 }}>
+          <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 190, lineHeight: 1 }}>{P.code}</div>
+          <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 72, lineHeight: 1.2 }}>{P.name}</div>
+        </div>
+        <div style={{ position: 'absolute', right: 64, top: 0, bottom: 0, width: two ? 776 : 560, display: 'flex', flexWrap: 'wrap', alignContent: 'center', gap: 16 }}>
+          {P.items.map((it, i) => (
+            <div key={i} style={{ ...rise(k(f, 8 + i * 4), 24), width: two ? 380 : 560, boxSizing: 'border-box', background: '#fff', color: INK, borderRadius: 18, padding: two ? '18px 18px' : '20px 24px',
+              display: 'flex', alignItems: 'center', gap: 10, fontSize: two ? 25 : 30, fontWeight: 700, whiteSpace: 'nowrap' }}>
+              <span style={{ background: P.pc, color: '#fff', borderRadius: 8, padding: '2px 10px', fontSize: 20, flex: 'none' }}>模組 {it.mod}</span>{it.name}
+            </div>
+          ))}
+        </div>
+      </div>
+      <AbsoluteFill style={{ ...rise(k(f, 6, 16), 30) }}>
+        <Flow f={f - 10} mode="hi" p={p} bg="transparent" y={600} lit={lit} />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

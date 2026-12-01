@@ -7,17 +7,18 @@ import FIGS from '../data/figs.json';
 
 export type Op = {
   at: number; f?: number; sel: string; i?: number | number[];
-  do: 'show' | 'hide' | 'type' | 'add' | 'rm' | 'text' | 'html' | 'append' | 'move' | 'press' | 'count' | 'grow' | 'css' | 'hl' | 'gone';
+  do: 'show' | 'enter' | 'hide' | 'type' | 'add' | 'rm' | 'text' | 'html' | 'append' | 'move' | 'press' | 'count' | 'grow' | 'css' | 'hl' | 'gone';
   v?: string; dur?: number; from?: number; excl?: string; prop?: 'width' | 'height';
 };
 // 滑鼠（只用在後台）：依序移到元素並點擊；間隔 70 格以上視為另一段操作（中間會淡出）
 export type Cur = { at: number; f?: number; sel: string; i?: number; click?: boolean; ax?: number; ay?: number };
 // 手指點擊（只用在手機）
 export type Tap = { at: number; f: number; sel: string; i?: number };
-export type View = { at: number; show: number[]; focus?: number };
-export type Shot = { figs: [string, number][]; dur: number; views: View[]; ops: Op[]; cur?: Cur[]; taps?: Tap[]; max?: number };
+export type View = { at: number; show: number[]; focus?: number; cut?: boolean };
+export type FigData = { cls?: string; w: number; h: number; html: string };
+// area：版面可用範圍 [x0, y0, x1, y1]（留給字幕與人像）
+export type Shot = { figs: ([string, number] | FigData)[]; dur: number; views: View[]; ops: Op[]; cur?: Cur[]; taps?: Tap[]; max?: number; area?: [number, number, number, number] };
 
-type FigData = { cls: string; w: number; h: number; html: string };
 const DATA = FIGS as unknown as Record<string, { c: string; figs: FigData[] }>;
 
 export const W = 1920, H = 1080;
@@ -68,6 +69,13 @@ function apply(root: HTMLElement, op: Op, f: number, color: string) {
         break;
       }
       case 'gone': if (f >= op.at) el.style.display = 'none'; break;
+      case 'enter': {
+        // 出現前不佔版面（聊天訊息由下往上推）
+        if (f < op.at) { el.style.display = 'none'; break; }
+        const k = t(10);
+        if (k < 1) { el.style.opacity = String(Math.min(1, k * 1.6)); el.style.transform = `translateY(${Math.round((1 - outBack(k)) * 12)}px)`; }
+        break;
+      }
       case 'hide': if (f >= op.at) { const k = t(6); if (k >= 1) el.style.visibility = 'hidden'; else el.style.opacity = String(1 - k); } break;
       case 'type': {
         if (op.v !== undefined && f >= op.at) el.textContent = op.v;
@@ -144,37 +152,44 @@ function apply(root: HTMLElement, op: Op, f: number, color: string) {
 }
 
 // 依顯示的畫面算出版面：一排置中；有焦點時焦點畫面放大、其他縮小當配角
-function layout(figs: FigData[], show: number[], max: number, focus?: number) {
+function layout(figs: FigData[], show: number[], max: number, focus?: number, area: [number, number, number, number] = [0, 0, W, H]) {
   const gap = 72;
-  const fitS = (i: number) => Math.min((H * 0.84) / figs[i].h, max);
+  const AW = area[2] - area[0], AH = area[3] - area[1];
+  const fitS = (i: number) => Math.min((AH * 0.9) / figs[i].h, max);
   const hasF = focus !== undefined && show.includes(focus) && show.length > 1;
   let sc = show.map((i) => (hasF ? (i === focus ? fitS(i) : fitS(focus!) * 0.6) : fitS(i)));
   if (!hasF) { const m = Math.min(...sc); sc = sc.map(() => m); }
   const rowW = show.reduce((a, i, n) => a + figs[i].w * sc[n], 0) + gap * (show.length - 1);
-  const k = Math.min(1, (W * 0.9 - gap * (show.length - 1)) / (rowW - gap * (show.length - 1)));
+  const k = Math.min(1, (AW * 0.92 - gap * (show.length - 1)) / (rowW - gap * (show.length - 1)));
   sc = sc.map((v) => v * k);
   const total = show.reduce((a, i, n) => a + figs[i].w * sc[n], 0) + gap * (show.length - 1);
-  let x = (W - total) / 2;
+  let x = area[0] + (AW - total) / 2;
   const pos: Record<number, { x: number; y: number; s: number }> = {};
-  show.forEach((i, n) => { pos[i] = { x, y: (H - figs[i].h * sc[n]) / 2 + 10, s: sc[n] }; x += figs[i].w * sc[n] + gap; });
+  show.forEach((i, n) => { pos[i] = { x, y: area[1] + (AH - figs[i].h * sc[n]) / 2 + 8, s: sc[n] }; x += figs[i].w * sc[n] + gap; });
   return pos;
 }
 
 export const DemoShot: React.FC<{ shot: Shot; f: number; color: string; c: string }> = ({ shot, f, color, c }) => {
-  const figs = shot.figs.map(([sub, k]) => DATA[sub].figs[k]);
+  const figs = shot.figs.map((g) => (Array.isArray(g) ? DATA[g[0]].figs[g[1]] : g));
   const max = shot.max ?? 1.7;
 
   let vi = 0;
   shot.views.forEach((v, k) => { if (f >= v.at) vi = k; });
   const cur = shot.views[vi], prev = shot.views[vi - 1];
-  const tv = prev ? moveEase(clamp01((f - cur.at) / VIEW_T)) : 1;
-  const pc = layout(figs, cur.show, max, cur.focus), pp = prev ? layout(figs, prev.show, max, prev.focus) : pc;
+  const tv = prev && !cur.cut ? moveEase(clamp01((f - cur.at) / VIEW_T)) : 1;
+  // cut：不硬切，舊畫面快速淡出、新畫面從右側滑入淡入（約 0.4 秒）
+  const tc = prev && cur.cut ? clamp01((f - cur.at) / 12) : 1;
+  const pc = layout(figs, cur.show, max, cur.focus, shot.area), pp = prev ? layout(figs, prev.show, max, prev.focus, shot.area) : pc;
   const place = figs.map((_, i) => {
     const a = pp[i], b = pc[i];
     const opA = a ? (prev?.focus !== undefined && prev.focus !== i ? 0.55 : 1) : 0;
     const opB = b ? (cur.focus !== undefined && cur.focus !== i ? 0.55 : 1) : 0;
     const A = a ?? (b ? { ...b, x: b.x + 90 } : undefined), B = b ?? (a ? { ...a, x: a.x - 90 } : undefined);
     if (!A || !B) return null;
+    if (tc < 1) {
+      if (b) { const e = moveEase(tc); return { x: b.x + 70 * (1 - e), y: b.y, s: b.s, op: opB * Math.min(1, tc * 1.6) }; }
+      const e = clamp01(tc * 1.6); return { x: a!.x - 50 * e, y: a!.y, s: a!.s, op: opA * (1 - e) };
+    }
     const lerp = (p: number, q: number) => p + (q - p) * tv;
     const still = tv >= 1;
     return {
@@ -207,6 +222,7 @@ export const DemoShot: React.FC<{ shot: Shot; f: number; color: string; c: strin
       const el = r ? pick(r, sel, i ?? 0)[0] : undefined;
       if (!el) return null;
       const b = el.getBoundingClientRect();
+      if (b.width === 0 && b.height === 0) return null; // 已從版面拿掉的元素
       return { x: (b.left - st.left) / kk, y: (b.top - st.top) / kk, w: b.width / kk, h: b.height / kk };
     };
 
@@ -214,14 +230,20 @@ export const DemoShot: React.FC<{ shot: Shot; f: number; color: string; c: strin
     const ws = shot.cur ?? [];
     let ax = 0, ay = 0, aop = 0, press = 1;
     if (ws.length) {
-      const pt = (w: Cur): [number, number] => {
+      const raw = (w: Cur): [number, number] | null => {
         const r = rectOf(w.f ?? 0, w.sel, w.i);
-        if (!r) return [W / 2, H / 2];
+        if (!r) return null;
         const fx = w.ax ?? (r.w > 260 ? 40 / r.w : 0.5);
         return [r.x + r.w * fx, r.y + r.h * (w.ay ?? 0.55)];
       };
       let i = ws.findIndex((w) => w.at > f);
       if (i === -1) i = ws.length;
+      // 目標元素不在版面上時，改用前後的點，避免滑鼠跳到畫面角落
+      const pt = (w: Cur): [number, number] => {
+        const j = ws.indexOf(w);
+        for (const d of [0, -1, 1, -2, 2]) { const q = ws[j + d]; const p = q && raw(q); if (p) return p; }
+        return [W / 2, H / 2];
+      };
       const a = ws[i - 1], b = ws[i];
       const newGroup = !!b && (!a || b.at - a.at >= GROUP);
       if (a && (!b || newGroup)) {
@@ -272,7 +294,7 @@ export const DemoShot: React.FC<{ shot: Shot; f: number; color: string; c: strin
         return (
           <div key={k} className={`pillar ${c}`} style={{ position: 'absolute', left: 0, top: 0, width: g.w, opacity: p ? p.op : 0, visibility: p && p.op > 0.01 ? 'visible' : 'hidden',
             transform: p ? `translate(${p.x}px, ${p.y}px) scale(${p.s})` : undefined, transformOrigin: '0 0', background: 'none', padding: 0, margin: 0, boxShadow: 'none', border: 0, borderRadius: 0 }}>
-            <div className="subf" style={{ background: 'none', padding: 0, margin: 0, width: g.w, borderRadius: 0 }} ref={(el) => { roots.current[k] = el; }} />
+            <div className="subf" style={{ background: 'none', padding: 0, margin: 0, border: 0, width: g.w, borderRadius: 0 }} ref={(el) => { roots.current[k] = el; }} />
           </div>
         );
       })}

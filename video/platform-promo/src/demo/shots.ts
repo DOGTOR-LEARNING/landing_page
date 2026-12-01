@@ -22,7 +22,7 @@ const range = (a: number, b: number) => Array.from({ length: b - a }, (_, k) => 
 // 輸入框打字再送出的組合（AI 試問、AI 問報表）
 const ask = (f: number, q: string, at: number): Op[] => [type(f, '.ai-in span', at, Math.round(q.length * 1.3), q), text(f, '.ai-in span', at + Math.round(q.length * 1.3) + 8, '輸入問題試試看…')];
 
-export const SEGMENTS: { pillar: number; shot: Shot }[] = [
+export const SEGMENTS: { pillar: number; shot: Shot; coverDur?: number }[] = [
   // 1. 知識庫：補寫文件 → 試問 AI → 發布
   { pillar: 0, shot: {
     figs: [['ai-service', 1]], dur: 240, views: [{ at: 0, show: [0] }],
@@ -62,15 +62,15 @@ export const SEGMENTS: { pillar: number; shot: Shot }[] = [
       show(0, '.kb-ai .q', 108, 0),
       show(0, '.kb-ai .a', 116, 0), type(0, '.kb-ai .a', 116, 30, undefined, 0),
       show(0, '.kb-ai .src', 148), hl(0, '.kb-ai .src', 150, 22),
-      ...ask(0, '學費可以分期嗎', 168),
-      show(0, '.kb-ai .q', 192, 1),
-      show(0, '.kb-ai .a', 202, 1), hl(0, '.kb-ai .a', 206, 30, 1),
+      ...ask(0, '學費可以分期嗎', 158),
+      show(0, '.kb-ai .q', 182, 1),
+      show(0, '.kb-ai .a', 190, 1), hl(0, '.kb-ai .a', 194, 36, 1),
     ],
-    cur: [click(0, '.tb tr:nth-child(2) td:last-child', 22), click(0, '.ai-in', 66), click(0, '.ai-in i', 104), click(0, '.ai-in', 164), click(0, '.ai-in i', 188)],
+    cur: [click(0, '.tb tr:nth-child(2) td:last-child', 22), click(0, '.ai-in', 66), click(0, '.ai-in i', 104), click(0, '.ai-in', 154), click(0, '.ai-in i', 178)],
   } },
   // 4. 收件匣：接手 → 暫停 AI → 用草稿回覆 → 爸爸手機收到
   { pillar: 0, shot: {
-    figs: [['inbox', 0], ['inbox', 1]], dur: 240, views: [{ at: 0, show: [0] }, { at: 192, show: [0, 1], focus: 1 }],
+    figs: [['inbox', 0], ['inbox', 1]], dur: 240, views: [{ at: 0, show: [0] }, { at: 180, show: [0, 1], focus: 1 }],
     ops: [
       ...cls(0, '.ib-i', -1, '', 'on', 0), show(0, '.ib-i', 14, 0), hl(0, '.ib-i', 20, 14, 0),
       ...cls(0, '.ib-i', 38, 'on', '', 0), show(0, '.ib-chat', 40), { f: 0, sel: '.cm.s', do: 'show', at: 176 }, show(0, '.banner', 84),
@@ -79,14 +79,14 @@ export const SEGMENTS: { pillar: number; shot: Shot }[] = [
       show(0, '.draftbox', 100), hl(0, '.draftbox', 104, 16),
       type(0, '.composer2 .ph', 126, 26, '小明爸爸您好，我是林主任，我先看了小明這學期的小考成績……'), { f: 0, sel: '.composer2 .ph', do: 'css', at: 126, v: 'color:#16252b' }, gone(0, '.draftbox', undefined, 126),
       press(0, '.composer2 .btn', 168), text(0, '.composer2 .ph', 172, '輸入訊息…'), { f: 0, sel: '.composer2 .ph', do: 'css', at: 172, v: 'color:' },
-      show(1, B, 214, 4),
+      show(1, B, 198, 4),
     ],
     cur: [click(0, '.ib-i', 36, 0), click(0, '.kv.pz .dd', 60), click(0, '.pz-menu .on', 80), click(0, '.draftbox', 122), click(0, '.composer2 .btn', 168)],
   } },
   // 5. 歡迎訊息設定 → 家長掃傳單加入 → 名單上來源自動標好
   { pillar: 1, shot: {
     figs: [['links', 1], ['links', 0], ['friends', 0]], dur: 270, max: 1.7,
-    views: [{ at: 0, show: [0] }, { at: 56, show: [0, 1], focus: 1 }, { at: 186, show: [2] }],
+    views: [{ at: 0, show: [0] }, { at: 60, show: [0, 1], focus: 1 }, { at: 180, show: [2] }],
     ops: [
       ...cls(0, '.wm-r', -1, '', 'on', 0), ...cls(0, '.wm-r', 24, 'on', '', 0),
       ...seq(1, B, [0, 1, 2, 3], 76, 12), show(1, B, 140, 4), show(1, B, 156, 5),
@@ -94,28 +94,28 @@ export const SEGMENTS: { pillar: number; shot: Shot }[] = [
       text(2, '.tb tr:nth-child(2) td', -1, '11/24 19:02', 0), text(2, '.tb tr:nth-child(2) td b', -1, '許媽媽'),
       text(2, '.tb tr:nth-child(2) .srcb', -1, '傳單・小高一試聽班'), ...cls(2, '.tb tr:nth-child(2) .srcb', -1, 'flyer', 'meta'),
       text(2, '.tb tr:nth-child(2) td', -1, '本部', 3), text(2, '.tb tr:nth-child(2) .stg2', -1, '問班中'),
-      show(2, '.tb tr', 204, 1), hl(2, '.tb tr:nth-child(2) .srcb', 214, 46),
+      show(2, '.tb tr', 190, 1), hl(2, '.tb tr:nth-child(2) .srcb', 198, 60),
     ],
     cur: [click(0, '.wm-r', 24, 0)],
     taps: [tap(1, '.quick span', 132, 0)],
   } },
   // 6. 來源成效 → 儀表板問 AI
   { pillar: 1, shot: {
-    figs: [['roi', 0], ['roi', 1]], dur: 240, views: [{ at: 0, show: [0] }, { at: 96, show: [1] }],
+    figs: [['roi', 0], ['roi', 1]], dur: 240, views: [{ at: 0, show: [0] }, { at: 90, show: [1] }],
     ops: [
       ...range(0, 4).map((k): Op => count(0, '.src-t tr td:nth-child(8)', 8 + k * 5, k, 0, 26)),
       ...range(0, 4).map((k): Op => count(0, '.src-t tr td:nth-child(6)', 8 + k * 5, k, 0, 20)),
       hl(0, '.good', 44, 40),
-      ...range(0, 8).map((k): Op => count(1, '.kpi4 b', 100 + k * 2, k, 0, 24)),
-      ...range(0, 6).map((k): Op => ({ f: 1, sel: '.vbars i', i: k, do: 'grow', prop: 'height', at: 104 + k * 3, dur: 16 })),
-      ...range(0, 8).map((k): Op => ({ f: 1, sel: '.hb i', i: k, do: 'grow', at: 106 + k * 2, dur: 16 })),
-      { f: 1, sel: '.meter i', do: 'grow', at: 110, dur: 20 },
+      ...range(0, 8).map((k): Op => count(1, '.kpi4 b', 94 + k * 2, k, 0, 24)),
+      ...range(0, 6).map((k): Op => ({ f: 1, sel: '.vbars i', i: k, do: 'grow', prop: 'height', at: 98 + k * 3, dur: 16 })),
+      ...range(0, 8).map((k): Op => ({ f: 1, sel: '.hb i', i: k, do: 'grow', at: 100 + k * 2, dur: 16 })),
+      { f: 1, sel: '.meter i', do: 'grow', at: 104, dur: 20 },
       gone(1, '.kb-ai .src'), gone(1, '.kb-ai .btn'),
-      type(1, '.ai-in span', 146, 26, '這個月板橋問班為什麼變少？'), text(1, '.ai-in span', 180, '問報表任何問題…'),
-      show(1, '.kb-ai .q', 180),
-      show(1, '.kb-ai .a', 190), type(1, '.kb-ai .a', 190, 40),
+      type(1, '.ai-in span', 140, 26, '這個月板橋問班為什麼變少？'), text(1, '.ai-in span', 174, '問報表任何問題…'),
+      show(1, '.kb-ai .q', 174),
+      show(1, '.kb-ai .a', 184), type(1, '.kb-ai .a', 184, 40),
     ],
-    cur: [click(1, '.ai-in', 142), click(1, '.ai-in i', 176)],
+    cur: [click(1, '.ai-in', 136), click(1, '.ai-in i', 170)],
   } },
   // 7. 今日跟進
   { pillar: 2, shot: {
@@ -138,7 +138,7 @@ export const SEGMENTS: { pillar: number; shot: Shot }[] = [
   // 9. 試聽：家長預約 → 老師評估 → 家長收到回饋
   { pillar: 2, shot: {
     figs: [['trial', 0], ['trial', 1], ['trial', 2]], dur: 240,
-    views: [{ at: 0, show: [0, 1, 2], focus: 0 }, { at: 80, show: [0, 1, 2], focus: 1 }, { at: 196, show: [0, 1, 2], focus: 2 }],
+    views: [{ at: 0, show: [0, 1, 2], focus: 0 }, { at: 88, show: [0, 1, 2], focus: 1 }, { at: 196, show: [0, 1, 2], focus: 2 }],
     ops: [
       ...cls(0, '.bk-seg i', -1, '', 'on', 1), ...cls(0, '.bk-seg i', 18, 'on', '', 1),
       ...cls(0, '.bk-days > div', -1, '', 'on', 1), ...cls(0, '.bk-days > div', 36, 'on', '', 1), show(0, '.bk-time', 40),
@@ -166,44 +166,50 @@ export const SEGMENTS: { pillar: number; shot: Shot }[] = [
   } },
   // 11. 成績：拍照匯入 → 儲存 → 家長查得到
   { pillar: 3, shot: {
-    figs: [['grades', 0], ['grades', 1]], dur: 180, views: [{ at: 0, show: [0] }, { at: 100, show: [0, 1], focus: 1 }],
+    figs: [['grades', 0], ['grades', 1]], dur: 180, views: [{ at: 0, show: [0] }, { at: 90, show: [0, 1], focus: 1 }],
     ops: [
       gone(0, '.rule'),
       ...([['88', 0], ['93', 1], ['60', 2], ['81', 3]] as const).map(([v, i], n): Op => type(0, '.tb .edit', 30 + n * 6, 3, v, i)),
       { f: 0, sel: '.tb .edit', do: 'css', at: 30, v: 'background:#e3f2e8' },
       press(0, '.pg-h .btn:not(.ghost)', 80),
-      { f: 1, sel: '.spark circle', do: 'css', at: -1, v: 'visibility:hidden' }, { f: 1, sel: '.spark circle', do: 'css', at: 124, v: 'visibility:visible' },
-      { f: 1, sel: '.spk-l span', i: 3, do: 'show', at: 124 }, hl(1, '.spark', 126, 40),
+      { f: 1, sel: '.spark circle', do: 'css', at: -1, v: 'visibility:hidden' }, { f: 1, sel: '.spark circle', do: 'css', at: 114, v: 'visibility:visible' },
+      { f: 1, sel: '.spk-l span', i: 3, do: 'show', at: 114 }, hl(1, '.spark', 116, 50),
     ],
     cur: [click(0, '.pg-h .btn.ghost', 22, 0), click(0, '.pg-h .btn:not(.ghost)', 80)],
   } },
   // 12. 月報
   { pillar: 3, shot: {
-    figs: [['reports', 0], ['reports', 1]], dur: 180, views: [{ at: 0, show: [0] }, { at: 128, show: [0, 1], focus: 1 }],
+    figs: [['reports', 0], ['reports', 1]], dur: 180, views: [{ at: 0, show: [0] }, { at: 120, show: [0, 1], focus: 1 }],
     ops: [
       { f: 0, sel: '.rp-txt', do: 'type', at: 8, dur: 48, excl: '.ai-tag' },
-      type(0, '.rp-add span', 70, 18),
+      type(0, '.rp-add span', 62, 18), hl(0, '.rp-add', 82, 18),
       press(0, '.rp-act .btn:not(.ghost)', 100), text(0, '.rp-i.on', 104, '王小明 ✓'), ...cls(0, '.rp-i.on', 104, 'ok'),
-      text(0, '.pg-h .tag', 104, '已確認 13 / 20'), text(0, '.pg-h .btn', 104, '送出已確認的 13 份'), press(0, '.pg-h .btn', 118),
-      ...seq(1, B, range(0, 5), 140, 5),
+      text(0, '.pg-h .tag', 104, '已確認 13 / 20'), text(0, '.pg-h .btn', 104, '送出已確認的 13 份'), press(0, '.pg-h .btn', 112),
+      ...seq(1, B, range(0, 5), 130, 5),
     ],
-    cur: [click(0, '.rp-add', 66), click(0, '.rp-act .btn:not(.ghost)', 100), click(0, '.pg-h .btn', 118)],
+    cur: [click(0, '.rp-add', 58), click(0, '.rp-act .btn:not(.ghost)', 100), click(0, '.pg-h .btn', 112)],
   } },
   // 13. 公告
   { pillar: 3, shot: {
-    figs: [['notices', 0], ['notices', 1]], dur: 180, views: [{ at: 0, show: [0] }, { at: 128, show: [0, 1], focus: 1 }],
+    figs: [['notices', 0], ['notices', 1]], dur: 180, views: [{ at: 0, show: [0] }, { at: 120, show: [0, 1], focus: 1 }],
     ops: [
       type(0, '.ailine b', 12, 24), press(0, '.ailine .btn', 44),
       ...seq(0, '.fl .in', [0, 1, 2], 52, 4), type(0, '.fl .in', 62, 22, undefined, 3), show(0, '.fl .in', 64, 4), show(0, '.ck', 70),
       count(0, '.q-big', 84, undefined, 0, 20), { f: 0, sel: '.nt-q .meter i', do: 'grow', at: 84, dur: 20 }, hl(0, '.nt-q', 96, 22),
-      press(0, '.pg-h .btn:not(.ghost)', 118),
-      show(1, '.flex', 144), gone(1, '.msg'),
+      press(0, '.pg-h .btn:not(.ghost)', 108),
+      show(1, '.flex', 132), gone(1, '.msg'),
     ],
-    cur: [click(0, '.ailine b', 10), click(0, '.ailine .btn', 44), click(0, '.pg-h .btn:not(.ghost)', 118)],
+    cur: [click(0, '.ailine b', 10), click(0, '.ailine .btn', 44), click(0, '.pg-h .btn:not(.ghost)', 108)],
+  } },
+  // 班級管理：章卡快速淡出後補入，依序指向老師、教室、時段、名單
+  { pillar: 4, coverDur: 48, shot: {
+    figs: [['classes', 0]], dur: 102, views: [{ at: 0, show: [0] }],
+    ops: [gone(0, '.exp-menu'), hl(0, '.cls-info > div', 14, 18, 0), hl(0, '.cls-info > div', 34, 18, 3), hl(0, '.cls-info > div', 54, 18, 2), hl(0, '.roster', 74, 26)],
+    cur: [go(0, '.cls-info > div', 14, 0), go(0, '.cls-info > div', 34, 3), go(0, '.cls-info > div', 54, 2), go(0, '.roster tr', 74, 3)],
   } },
   // 14. 點名：晚到自動標記 → 老師掃 QR → 家長只收到到班通知
   { pillar: 4, shot: {
-    figs: [['attendance', 0], ['attendance', 2], ['attendance', 3]], dur: 240, views: [{ at: 0, show: [0] }, { at: 96, show: [1, 2], focus: 0 }, { at: 168, show: [1, 2], focus: 1 }],
+    figs: [['attendance', 0], ['attendance', 2], ['attendance', 3]], dur: 240, views: [{ at: 0, show: [0] }, { at: 90, show: [1, 2], focus: 0 }, { at: 170, show: [1, 2], focus: 1 }],
     ops: [
       { f: 0, sel: '.attt tr:nth-child(4) td:nth-child(2) .eta, .attt tr:nth-child(4) td:nth-child(2) small', do: 'show', at: 24 },
       text(0, '.attt tr:nth-child(4) .st', -1, '未到應到時間'), ...cls(0, '.attt tr:nth-child(4) .st', -1, '', 'warn'),
@@ -230,25 +236,25 @@ export const SEGMENTS: { pillar: number; shot: Shot }[] = [
   } },
   // 16. 補課
   { pillar: 4, shot: {
-    figs: [['makeup', 0], ['makeup', 1]], dur: 180, views: [{ at: 0, show: [0] }, { at: 76, show: [0, 1], focus: 1 }],
+    figs: [['makeup', 0], ['makeup', 1]], dur: 180, views: [{ at: 0, show: [0] }, { at: 90, show: [0, 1], focus: 1 }],
     ops: [
       ...cls(0, '.mode', -1, '', 'on', [0, 1] as unknown as number), ...cls(0, '.mode', 22, 'on', '', 0), ...cls(0, '.mode', 40, 'on', '', 1),
-      ...cls(1, '.mk-opt.on', -1, '', 'on'), ...seq(1, B, range(0, 9), 88, 3),
-      ...cls(1, '.mk-opt', 130, 'on', '', 0), press(1, '.bk-btn', 152), text(1, '.bk-btn', 156, '✓ 已安排・11/22（六）14:00'),
+      ...cls(1, '.mk-opt.on', -1, '', 'on'), ...seq(1, B, range(0, 9), 100, 3),
+      ...cls(1, '.mk-opt', 136, 'on', '', 0), press(1, '.bk-btn', 154), text(1, '.bk-btn', 158, '✓ 已安排・11/22（六）14:00'),
     ],
     cur: [click(0, '.mode', 22, 0), click(0, '.mode', 40, 1)],
-    taps: [tap(1, '.mk-opt', 130, 0), tap(1, '.bk-btn', 152)],
+    taps: [tap(1, '.mk-opt', 136, 0), tap(1, '.bk-btn', 154)],
   } },
   // 17. 續班提醒
   { pillar: 5, shot: {
-    figs: [['renewal', 0], ['renewal', 1]], dur: 210, views: [{ at: 0, show: [0] }, { at: 60, show: [0, 1], focus: 1 }, { at: 136, show: [0, 1], focus: 0 }],
+    figs: [['renewal', 0], ['renewal', 1]], dur: 210, views: [{ at: 0, show: [0] }, { at: 60, show: [0, 1], focus: 1 }, { at: 150, show: [0, 1], focus: 0 }],
     ops: [
       ...range(0, 3).map((k): Op => count(0, '.kpis3 b', 4 + k * 3, k, 0, 22)),
       text(0, '.tb tr:nth-child(2) .tag', -1, '未回覆'), ...cls(0, '.tb tr:nth-child(2) .tag', -1, 'bad', 'ok'),
       press(0, '.pg-h .btn', 40),
       show(1, B, 74, 0), press(1, '.fx-btn', 104, 0), show(1, B, 110, 1), show(1, B, 122, 2),
-      text(0, '.tb tr:nth-child(2) .tag', 146, '已確認'), ...cls(0, '.tb tr:nth-child(2) .tag', 146, 'ok', 'bad'), text(0, '.tb tr:nth-child(2) td', 146, '12/04', 3),
-      text(0, '.kpis3 b', 146, '49', 0), text(0, '.kpis3 b', 146, '22', 2), hl(0, '.tb tr:nth-child(2)', 148, 40), hl(0, '.kpis3 > div', 148, 40, 0),
+      text(0, '.tb tr:nth-child(2) .tag', 158, '已確認'), ...cls(0, '.tb tr:nth-child(2) .tag', 158, 'ok', 'bad'), text(0, '.tb tr:nth-child(2) td', 158, '12/04', 3),
+      text(0, '.kpis3 b', 158, '49', 0), text(0, '.kpis3 b', 158, '22', 2), hl(0, '.tb tr:nth-child(2)', 160, 40), hl(0, '.kpis3 > div', 160, 40, 0),
     ],
     cur: [click(0, '.pg-h .btn', 40)],
     taps: [tap(1, '.fx-btn', 104, 0)],
@@ -263,14 +269,15 @@ export const SEGMENTS: { pillar: number; shot: Shot }[] = [
     ],
     cur: [go(0, '.rk-r b', 120, 0), click(0, '.rk-r .btn', 140, 0)],
   } },
-  // 19. 多分校：總部分派 → 板橋主任只看得到板橋
+  // 19. 多分校：總部分派 → 板橋主任只看得到板橋 → 人員與角色
   { pillar: 5, shot: {
-    figs: [['branches', 0], ['branches', 1]], dur: 210, views: [{ at: 0, show: [0] }, { at: 100, show: [1] }],
+    figs: [['branches', 0], ['branches', 1], ['branches', 2]], dur: 210, views: [{ at: 0, show: [0] }, { at: 76, show: [1] }, { at: 150, show: [2] }],
     ops: [
-      press(0, '.pool-r .sel', 44, 0), { f: 0, sel: '.pool-r .sel', i: 0, do: 'html', at: 48, v: '<span class="br-b ty">桃園</span>' }, text(0, '.pool b', 48, '待分派 1'),
-      hl(0, '.tb', 60, 30),
-      ...seq(1, '.tb tr', [1, 2], 112, 6), hl(1, '.brsw', 124, 40), hl(1, '.rule', 172, 30),
+      press(0, '.pool-r .sel', 32, 0), { f: 0, sel: '.pool-r .sel', i: 0, do: 'html', at: 36, v: '<span class="br-b ty">桃園</span>' }, text(0, '.pool b', 36, '待分派 1'),
+      hl(0, '.pool-r', 40, 26, 0),
+      ...seq(1, '.tb tr', [1, 2], 86, 6), hl(1, '.brsw', 96, 40),
+      hl(2, '.tb tr td:nth-child(2)', 164, 40),
     ],
-    cur: [click(0, '.pool-r .sel', 44, 0)],
+    cur: [click(0, '.pool-r .sel', 32, 0)],
   } },
 ];

@@ -15,7 +15,7 @@ const add = (s: Omit<Scene, 'from'>) => { scenes.push({ ...s, from: t }); t += s
 
 add({ key: 'open', kind: 'open', dur: 150, bg: PAPER });
 SEGMENTS.forEach((seg, n) => {
-  if (n === 0 || SEGMENTS[n - 1].pillar !== seg.pillar) add({ key: `cover-${seg.pillar}`, kind: 'cover', p: seg.pillar, dur: 150, bg: PILLARS[seg.pillar].bg });
+  if (n === 0 || SEGMENTS[n - 1].pillar !== seg.pillar) add({ key: `cover-${seg.pillar}`, kind: 'cover', p: seg.pillar, dur: seg.coverDur ?? 150, bg: PILLARS[seg.pillar].bg });
   add({ key: `seg-${n + 1}`, kind: 'demo', p: seg.pillar, shot: seg.shot, dur: seg.shot.dur, bg: PILLARS[seg.pillar].bg });
 });
 add({ key: 'end', kind: 'end', dur: 210, bg: PAPER });

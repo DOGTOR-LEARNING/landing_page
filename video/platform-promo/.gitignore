@@ -1,2 +1,4 @@
 node_modules
 out
+# 口白人像影片超過 GitHub 100MB 上限，由 narration/build.py 從原始錄影重新產出
+public/narration/talk.mp4
