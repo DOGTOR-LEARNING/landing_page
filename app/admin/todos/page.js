@@ -11,7 +11,7 @@ import CommitDialog from './CommitDialog'
 import ReminderDialog from './ReminderDialog'
 import ContributionReview from './ContributionReview'
 import Timeline from './Timeline'
-import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
+import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, linkedTodo, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
@@ -118,11 +118,18 @@ function TodosPage() {
     }).catch(() => {})
     return () => clearInterval(timer)
   }, [syncNotion])
+  // A link to /admin/todos?todo=<id> (bell, push, another page) opens that to-do once, then drops
+  // the parameter: left in the URL, every 15-second reload reopened the dialog after it was closed.
+  const openedLink = useRef(null)
   useEffect(() => {
-    const wanted = Number(params.get('todo'))
-    const found = wanted && todos.find(t => t.id === wanted)
-    if (found && !editing) setEditing(toEditing(found))
-  }, [params, todos]) // eslint-disable-line react-hooks/exhaustive-deps
+    const step = linkedTodo(params.get('todo'), openedLink.current, todos)
+    openedLink.current = step.handled
+    if (!step.open) return
+    setEditing(toEditing(step.open))
+    const url = new URL(window.location.href)
+    url.searchParams.delete('todo')
+    window.history.replaceState(window.history.state, '', url)
+  }, [params, todos])
 
   async function move(todo, status) {
     // Show the card in its new column right away; the reload settles the details.

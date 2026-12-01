@@ -1,7 +1,7 @@
 // Run: node --test app/admin/todos/filters.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { byUrgency, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday, weekRange } from './filters.mjs'
+import { byUrgency, linkedTodo, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday, weekRange } from './filters.mjs'
 
 const TODAY = '2026-11-25' // a Wednesday
 const todo = (id, extra = {}) => ({ id, status: 'todo', priority: 'normal', due_date: null, assignee: null, ...extra })
@@ -68,4 +68,18 @@ test('open counts per assignee skip finished work', () => {
 test('points add up as hours, unestimated count as zero', () => {
   assert.equal(sumPoints([todo(1, { estimate_points: 3 }), todo(2), todo(3, { estimate_points: 10 })]), 13)
   assert.equal(sumPoints([]), 0)
+})
+
+test('a ?todo link opens its to-do once, and again only after the link changes', () => {
+  const todos = [{ id: 5 }, { id: 6 }]
+  let step = linkedTodo('5', null, [])
+  assert.deepEqual(step, { open: null, handled: null }) // list not loaded yet
+  step = linkedTodo('5', step.handled, todos)
+  assert.equal(step.open.id, 5)
+  // The list reloads while the URL still has the id: stays closed.
+  assert.deepEqual(linkedTodo('5', step.handled, todos), { open: null, handled: 5 })
+  // The parameter is dropped, then a new link to the same to-do opens it again.
+  step = linkedTodo(null, step.handled, todos)
+  assert.equal(linkedTodo('5', step.handled, todos).open.id, 5)
+  assert.equal(linkedTodo('6', 5, todos).open.id, 6)
 })
