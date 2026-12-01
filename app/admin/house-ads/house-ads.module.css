@@ -13,8 +13,6 @@
 .tab { background: none; border: 0; padding: 10px 14px; font-size: 15px; font-weight: 700; color: var(--ws-muted, #6b7785); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
 .tabActive { color: var(--ws-text, #18374a); border-bottom-color: #f59b03; }
 
-.bannerThumb { width: 120px; aspect-ratio: 4 / 1; border-radius: 6px; overflow: hidden; background: #f2f4f7; }
-.bannerThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .videoThumb { position: relative; width: 72px; aspect-ratio: 9 / 16; max-height: 96px; border-radius: 6px; overflow: hidden; background: #102031; }
 .videoThumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .videoThumb span { position: absolute; right: 4px; bottom: 4px; font-size: 11px; font-weight: 700; color: #fff; background: rgba(16, 32, 49, 0.75); border-radius: 4px; padding: 0 4px; }
@@ -26,7 +24,7 @@
 
 .videoPreview { width: 100%; max-height: 320px; border-radius: 12px; background: #102031; }
 /* Same proportions as the app's chapter-list slot (about 4:1, cropped). */
-.bannerPreview { width: 100%; max-width: 420px; aspect-ratio: 4 / 1; border-radius: 12px; overflow: hidden; border: 1px solid #e3e8ee; background: #f2f4f7; }
+.bannerPreview { width: 100%; max-width: 560px; aspect-ratio: 4 / 1; border-radius: 12px; overflow: hidden; border: 1px solid #e3e8ee; background: #f2f4f7; }
 .bannerPreview img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -43,6 +41,7 @@
 .statusStack { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; max-width: 220px; }
 .pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; background: #eef1f4; color: #4b5866; }
 .pillOk { background: #e6f4ea; color: #1e7b34; }
+.pillScheduled { background: #eaf1fb; color: #274a70; }
 .pillWarn { background: #fff4e0; color: #9a5b00; }
 .pillDanger { background: #fdecec; color: #b3261e; }
 .reason { font-size: 12px; color: #b3261e; line-height: 1.4; }
@@ -138,6 +137,8 @@
 .emptyCard { background: #fff; border: 1px dashed #d5dce4; border-radius: 16px; padding: 24px; text-align: center; }
 .cardHead { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
 .cardHead > :first-child { flex: none; }
+.bannerHead { display: grid; grid-template-columns: minmax(0, min(58%, 560px)) minmax(0, 1fr); gap: 20px; align-items: center; }
+.bannerHead .bannerPreview { min-width: 0; }
 .cardTitle { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .cardTitle strong { font-size: 16px; }
 .cardTitle .statusStack { margin-top: 4px; max-width: none; }
@@ -147,9 +148,13 @@
 .cardFacts dd { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.5; }
 .cardActions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid #eef1f4; }
 
+@media (max-width: 900px) {
+  .bannerHead { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .bannerHead .cardTitle { order: -1; }
+}
+
 @media (max-width: 720px) {
   .card { padding: 14px; }
-  .cardHead .bannerThumb { width: 96px; }
   .cardHead .videoThumb { width: 56px; }
   .cardFacts { grid-template-columns: 1fr; }
   .cardActions > button { flex: 1 1 auto; justify-content: center; }

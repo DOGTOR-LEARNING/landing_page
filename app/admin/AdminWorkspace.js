@@ -34,6 +34,14 @@ export const NAV = [
 const ADVERTISER_PERMISSIONS = ['admin.access', 'ads.submit']
 export const isAdvertiserOnly = user => user?.role === 'staff' && user.permissions.includes('ads.submit')
   && user.permissions.every(code => ADVERTISER_PERMISSIONS.includes(code))
+export const adminHome = user => isAdvertiserOnly(user) ? '/admin/house-ads' : '/admin'
+
+const advertiserAdsPage = {
+  ...NAV.find(item => item.href === '/admin/house-ads'),
+  title: '我的廣告',
+  desc: '提交廣告素材，查看審核進度與投放成效。',
+}
+const advertiserNav = [advertiserAdsPage, NAV.find(item => item.href === '/admin/settings')]
 
 /**
  * Whether the user may open a NAV item. Its `permission` is one code, or a
@@ -104,6 +112,13 @@ export default function AdminWorkspace({ children }) {
   const [serviceError, setServiceError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
   const login = pathname === '/admin/login' || pathname === '/admin/activate'
+  const advertiser = isAdvertiserOnly(user)
+  const home = adminHome(user)
+  const redirectToAds = advertiser && pathname === '/admin'
+
+  useEffect(() => {
+    if (redirectToAds) router.replace(home)
+  }, [redirectToAds, home, router])
 
   useEffect(() => {
     let active = true
@@ -151,8 +166,13 @@ export default function AdminWorkspace({ children }) {
   }
   if (login) return <div className={styles.workspace}><AdminContext.Provider value={{ user, setUser }}>{children}</AdminContext.Provider></div>
   if (loading || !user) return <div className={styles.workspace}><div className={styles.sessionLoading} role="status">{serviceError || '正在確認登入狀態…'}{serviceError && <button className={styles.btnSecondary} onClick={() => window.location.reload()}>重新連線</button>}</div></div>
+  if (redirectToAds) return <div className={styles.workspace}><div className={styles.sessionLoading} role="status">正在開啟我的廣告…</div></div>
   const current = NAV.find(item => item.href === pathname) || NAV[0]
   const allowed = permits(user, current.permission, current)
+  const navigation = advertiser ? advertiserNav : NAV
+  const heading = advertiser ? advertiserNav.find(item => item.href === pathname) || advertiserAdsPage : current
+  const workspaceTitle = advertiser ? 'Dogtor 廣告合作' : '團隊工作台'
+  const roleLabel = advertiser ? '廣告合作夥伴' : ({ super_admin: '超級管理員', admin: '管理員', staff: '團隊成員' })[user.role]
 
   // The chat is a full-screen app on phones (no page heading, only the messages scroll).
   const immersive = pathname === '/admin/ai-team'
@@ -161,23 +181,23 @@ export default function AdminWorkspace({ children }) {
     <div className={`${styles.workspace} ${immersive ? styles.immersive : ''}`}>
       {mobileOpen && <button className={styles.mobileScrim} onClick={() => setMobileOpen(false)} aria-label="關閉導航" />}
       <aside className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ''}`}>
-        <Link href="/admin" className={styles.brand}><img src="/dogtor_eng_logo.svg" alt="Dogtor" /><img src="/dogtor_logo.svg" alt="逗課" /><span className={styles.brandCaption}>TEAM WORKSPACE</span></Link>
+        <Link href={home} className={styles.brand}><img src="/dogtor_eng_logo.svg" alt="Dogtor" /><img src="/dogtor_logo.svg" alt="逗課" /><span className={styles.brandCaption}>{advertiser ? 'AD PARTNERS' : 'TEAM WORKSPACE'}</span></Link>
         <button className={styles.mobileClose} aria-label="關閉導航" onClick={() => setMobileOpen(false)}><X size={20} /></button>
         <p className={styles.navLabel}>工作空間</p>
         <nav aria-label="後台導航" className={styles.navList}>
-          {NAV.filter(item => permits(user, item.permission, item)).map(({ href, title, icon: Icon, divider }) => <Link key={href} href={href} className={`${styles.navItem} ${divider ? styles.navDivider : ''} ${pathname === href ? styles.navActive : ''}`} aria-current={pathname === href ? 'page' : undefined}><Icon size={19} /><span>{title}</span>{pathname === href && <ChevronRight size={16} />}</Link>)}
+          {navigation.filter(item => permits(user, item.permission, item)).map(({ href, title, icon: Icon, divider }) => <Link key={href} href={href} className={`${styles.navItem} ${divider ? styles.navDivider : ''} ${pathname === href ? styles.navActive : ''}`} aria-current={pathname === href ? 'page' : undefined}><Icon size={19} /><span>{title}</span>{pathname === href && <ChevronRight size={16} />}</Link>)}
         </nav>
         <div className={styles.sidebarFoot}>
           <Link href="/" className={styles.websiteLink}>前往 Dogtor 官網<ArrowUpRight size={16} /></Link>
-          <div className={styles.profile}><span className={styles.avatar}>{user.display_name.slice(0, 1)}</span><div><strong>{user.display_name}</strong><span>{({ super_admin: '超級管理員', admin: '管理員', staff: '團隊成員' })[user.role]}</span></div><button onClick={logout} disabled={loggingOut} aria-label="登出" title="登出"><LogOut size={18} /></button></div>
+          <div className={styles.profile}><span className={styles.avatar}>{user.display_name.slice(0, 1)}</span><div><strong>{user.display_name}</strong><span>{roleLabel}</span></div><button onClick={logout} disabled={loggingOut} aria-label="登出" title="登出"><LogOut size={18} /></button></div>
         </div>
       </aside>
       <div className={styles.workArea}>
-        <header className={styles.topbar}><div><button className={styles.mobileMenu} onClick={() => setMobileOpen(true)} aria-label="開啟導航"><Menu size={21} /></button><span>團隊工作台</span><ChevronRight size={14} /><strong>{current.title}</strong></div><div className={styles.topbarRight}><span className={styles.internalBadge}><span />內部管理系統</span><NotificationBell /></div></header>
+        <header className={styles.topbar}><div><button className={styles.mobileMenu} onClick={() => setMobileOpen(true)} aria-label="開啟導航"><Menu size={21} /></button><span>{workspaceTitle}</span><ChevronRight size={14} /><strong>{heading.title}</strong></div>{!advertiser && <div className={styles.topbarRight}><span className={styles.internalBadge}><span />內部管理系統</span><NotificationBell /></div>}</header>
         <main className={`${styles.workMain} ${knowledge ? styles.knowledgeMain : ''}`} id="admin-content">
-          {(!knowledge || !allowed) && <div className={styles.pageHeading}><div><p className={styles.eyebrow}>DOGTOR / WORKSPACE</p><h1>{current.title}</h1><p>{current.desc}</p></div><span className={styles.dateLabel}>{new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())}</span></div>}
+          {(!knowledge || !allowed) && <div className={styles.pageHeading}><div><p className={styles.eyebrow}>DOGTOR / WORKSPACE</p><h1>{heading.title}</h1><p>{heading.desc}</p></div><span className={styles.dateLabel}>{new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())}</span></div>}
           {serviceError && <p role="alert" className={styles.loginError}>{serviceError}</p>}
-          {allowed ? children : <div className={styles.emptyState}><ShieldCheck size={32} /><h2>此功能尚未開放給你的帳號</h2><p>請聯絡管理員調整存取權限。</p><Link href="/admin">回工作總覽</Link></div>}
+          {allowed ? children : <div className={styles.emptyState}><ShieldCheck size={32} /><h2>此功能尚未開放給你的帳號</h2><p>請聯絡管理員調整存取權限。</p><Link href={home}>{advertiser ? '回我的廣告' : '回工作總覽'}</Link></div>}
           <p className={styles.workspaceFooter}>Dogtor 逗課 · 讓學習更有趣，也讓工作更輕鬆。</p>
         </main>
       </div>

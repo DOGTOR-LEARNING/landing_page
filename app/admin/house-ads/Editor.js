@@ -100,7 +100,7 @@ export default function Editor({ market, form, setForm, meta, onClose, onSaved, 
           : '儲存後下一次有人點廣告就生效；banner 在 App 每 10 分鐘更新一次。'}
       </p>
       {advertiser && form.review_status === 'rejected' && form.review_note && <p className={page.notice}>上次退回原因：{form.review_note}</p>}
-      {resubmit && <p className={page.notice}>這則廣告已上線。修改後要重新審核，審核通過前會暫停投放。</p>}
+      {resubmit && <p className={page.notice}>這則廣告已核准。送出修改後會重新審核，審核期間將暫停投放。</p>}
       <form onSubmit={submit} className={styles.form}>
         <div className={styles.formColumns}>
           <Field label="名稱" hint="只有後台看得到"><input className={styles.input} maxLength={100} value={form.name} onChange={e => set({ name: e.target.value })} placeholder="例：高雄國三衝刺班影片" /></Field>
