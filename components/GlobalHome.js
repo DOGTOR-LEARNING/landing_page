@@ -5,6 +5,8 @@ import Link from 'next/link'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import StoreButtons from '@/components/StoreButtons'
+import { Trophy, Swords, Clock, BadgeDollarSign, Check, Calculator } from 'lucide-react'
+import { trackCTAClick, trackGuideArticleClick } from '@/lib/analytics'
 import { useMessages } from '@/components/LocaleProvider'
 import styles from '@/app/page.module.css'
 
@@ -15,6 +17,7 @@ import styles from '@/app/page.module.css'
  */
 export default function GlobalHome() {
   const m = useMessages()
+  const proofIcons = { Trophy, Swords, Clock, BadgeDollarSign }
   const h = m.home
 
   return (
@@ -28,6 +31,10 @@ export default function GlobalHome() {
               <div className={styles.heroContent}>
                 <div className={styles.badgeRow}>
                   <span className={`${styles.badge} ${styles.badgeStatic}`}>{h.badge}</span>
+                  <span className={`${styles.badge} ${styles.badgeOutline} ${styles.badgeStatic} ${styles.rankBadge}`}>
+                    <Trophy size={14} strokeWidth={2.4} aria-hidden="true" />
+                    {h.rankBadge}
+                  </span>
                 </div>
                 <h1 className={styles.heroTitle}>
                   {h.heroTitle1}<br />
@@ -70,6 +77,27 @@ export default function GlobalHome() {
           </div>
         </section>
 
+        <section className={styles.proofStrip} aria-label="Why students trust Dogtor">
+          <div className="container">
+            <ul className={styles.proofGrid}>
+              {h.proofItems.map((item) => {
+                const Icon = proofIcons[item.icon] || Trophy
+                return (
+                  <li key={item.value} className={styles.proofItem}>
+                    <span className={styles.proofIcon}>
+                      <Icon size={22} strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <span className={styles.proofText}>
+                      <strong className={styles.proofValue}>{item.value}</strong>
+                      <span className={styles.proofLabel}>{item.label}</span>
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </section>
+
         <section className={styles.globalSubjects} id="subjects">
           <div className="container">
             <div className={styles.sectionHeader}>
@@ -82,6 +110,24 @@ export default function GlobalHome() {
               ))}
             </ul>
             <p className={styles.subjectsNote}>{h.subjectsCustom}</p>
+          </div>
+        </section>
+
+        <section className={styles.stepsSection} id="how-it-works">
+          <div className="container">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>{h.stepsTitle}</h2>
+              <p className={styles.sectionSubtitle}>{h.stepsSubtitle}</p>
+            </div>
+            <ol className={styles.stepsGrid}>
+              {h.steps.map((step, i) => (
+                <li key={step.title} className={styles.stepCard}>
+                  <span className={styles.stepNumber} aria-hidden="true">{i + 1}</span>
+                  <h3 className={styles.stepTitle}>{step.title}</h3>
+                  <p className={styles.stepDesc}>{step.desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -111,6 +157,97 @@ export default function GlobalHome() {
                   </div>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.storySection} id="story">
+          <div className="container">
+            <div className={styles.storyContainer}>
+              <div className={styles.storyMedia}>
+                <Image
+                  src="/feature_1.png"
+                  alt="Dogtor learning island, the game map students in Taiwan play through"
+                  width={560}
+                  height={560}
+                  className={styles.storyImg}
+                />
+                <div className={styles.storyRank}>
+                  <Trophy size={28} strokeWidth={2.2} aria-hidden="true" />
+                  <span>
+                    <strong>#1</strong>
+                    <small>Education · Taiwan</small>
+                  </span>
+                </div>
+              </div>
+              <div className={styles.storyContent}>
+                <span className={styles.giftBadge}>{h.storyBadge}</span>
+                <h2 className={styles.storyTitle}>{h.storyTitle}</h2>
+                <p className={styles.storyText}>{h.storyP1}</p>
+                <p className={styles.storyText}>{h.storyP2}</p>
+                <ul className={styles.storyPoints}>
+                  {h.storyPoints.map((point) => (
+                    <li key={point}>
+                      <Check size={18} strokeWidth={2.6} aria-hidden="true" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/about" className={styles.techLink}>{h.storyLink}</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.giftSection} id="ap-score-calculator">
+          <div className="container">
+            <div className={styles.giftCard}>
+              <div className={styles.giftContent}>
+                <span className={styles.giftBadge}>
+                  <Calculator size={16} strokeWidth={2.4} aria-hidden="true" />
+                  {h.calcBadge}
+                </span>
+                <h2 className={styles.giftTitle}>{h.calcTitle}</h2>
+                <p className={styles.giftDesc}>{h.calcDesc}</p>
+              </div>
+              <div className={styles.giftActions}>
+                <Link
+                  href="/ap-score-calculator"
+                  className="btn btn-primary"
+                  onClick={() => trackCTAClick('ap_score_calculator', 'home_section')}
+                >
+                  <Calculator size={18} strokeWidth={2.4} aria-hidden="true" />
+                  {h.calcButton}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.guideSection} id="guides">
+          <div className="container">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>{h.guidesTitle}</h2>
+              <p className={styles.sectionSubtitle}>{h.guidesSubtitle}</p>
+            </div>
+            <div className={styles.guideGrid}>
+              {h.guides.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/guide/${guide.slug}`}
+                  className={styles.guideCard}
+                  onClick={() => trackGuideArticleClick(guide.slug, guide.category)}
+                >
+                  <span className={styles.guideCategory}>{guide.category}</span>
+                  <h3 className={styles.guideTitle}>{guide.title}</h3>
+                  <p className={styles.guideExcerpt}>{guide.excerpt}</p>
+                </Link>
+              ))}
+            </div>
+            <div className={styles.guideCta}>
+              <Link href="/guide" className="btn btn-secondary" onClick={() => trackCTAClick('view_all_guides', 'home_guides')}>
+                {h.guidesAll}
+              </Link>
             </div>
           </div>
         </section>
