@@ -10,6 +10,14 @@ import { AP_CALCULATORS, CALCULATOR_BASE_PATH } from '@/lib/apScoreCalculators'
 // /download is noindex (it just bounces to the right store) and /invite is a
 // personal link; listing noindex pages here sends Search Console conflicting signals.
 const NOT_INDEXED = new Set(['/invite', '/download'])
+// Last real content change per page; bump when a page's content changes so
+// Search Console re-crawls it after the sitemap is resubmitted.
+const LAST_MODIFIED = {
+  '/': '2026-12-02',
+  '/about': '2026-12-02',
+  '/faq': '2026-12-02',
+  '/technology': '2026-12-02',
+}
 const PRIORITY = { '/': 1, '/guide': 0.8, '/faq': 0.8, '/about': 0.7, '/technology': 0.7, '/support': 0.6, '/ap-score-calculator': 0.9 }
 
 export function GET() {
@@ -17,7 +25,8 @@ export function GET() {
   const pageUrls = GLOBAL_PATHS.filter((path) => !NOT_INDEXED.has(path))
     .map((path) => {
       const priority = PRIORITY[path] ?? 0.3
-      return `  <url><loc>${base}${path}</loc><priority>${priority}</priority></url>`
+      const lastmod = LAST_MODIFIED[path] ? `<lastmod>${LAST_MODIFIED[path]}</lastmod>` : ''
+      return `  <url><loc>${base}${path}</loc>${lastmod}<priority>${priority}</priority></url>`
     })
   const articleUrls = getAllGlobalArticles().map(
     (a) => `  <url><loc>${base}/guide/${a.slug}</loc><lastmod>${a.updateDate || a.publishDate}</lastmod><priority>${a.priority ?? 0.6}</priority></url>`
