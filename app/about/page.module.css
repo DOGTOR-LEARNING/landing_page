@@ -208,3 +208,45 @@
     justify-content: center;
   }
 }
+
+.storeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.beliefGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .beliefGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.beliefCard {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.beliefEmoji {
+  font-size: 1.75rem;
+}
+
+.beliefTitle {
+  margin: 0.5rem 0;
+  font-size: 1.1rem;
+  color: var(--text-white);
+}
+
+.beliefText {
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.65;
+  font-size: 0.95rem;
+}

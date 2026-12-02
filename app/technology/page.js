@@ -3,7 +3,8 @@ import { headers } from 'next/headers'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { getTechnologyMessages } from '@/lib/i18n/technologyMessages'
-import { normalizeMarket, storeLinks } from '@/lib/market'
+import { normalizeMarket } from '@/lib/market'
+import StoreButtons from '@/components/StoreButtons'
 import styles from './page.module.css'
 
 const SECTION_ORDER = ['method', 'graph', 'pipeline', 'tutor', 'custom', 'mastery', 'parent', 'cloud', 'responsible']
@@ -33,7 +34,6 @@ export default async function Technology() {
   const h = await headers()
   const t = getTechnologyMessages(h.get('x-locale') || 'zh-TW', normalizeMarket(h.get('x-app-market')))
   const s = t.sections
-  const APP_STORE_URL = storeLinks(normalizeMarket(h.get('x-app-market'))).appStore
 
   return (
     <>
@@ -176,9 +176,7 @@ export default async function Technology() {
               <h2 className={styles.ctaTitle}>{t.ctaTitle}</h2>
               <p className={styles.ctaText}>{t.ctaText}</p>
               <div className={styles.ctaButtons}>
-                <a href={APP_STORE_URL} className="btn btn-primary" target="_blank" rel="noreferrer">
-                  App Store
-                </a>
+                <StoreButtons location="technology_cta" className={styles.ctaButtons} />
                 <Link href="/about" className="btn btn-secondary">
                   {t.ctaAbout}
                 </Link>

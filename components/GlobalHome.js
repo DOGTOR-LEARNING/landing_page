@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import StoreButtons from '@/components/StoreButtons'
+import PhoneFrame from '@/components/PhoneFrame'
 import { Trophy, Swords, Clock, BadgeDollarSign, Check, Calculator } from 'lucide-react'
 import { trackCTAClick, trackGuideArticleClick } from '@/lib/analytics'
 import { useMessages } from '@/components/LocaleProvider'
@@ -36,29 +37,33 @@ export default function GlobalHome() {
                     {h.rankBadge}
                   </span>
                 </div>
-                <h1 className={styles.heroTitle}>
+                <h1 className={`${styles.heroTitle} ${styles.heroTitleGlobal}`}>
                   {h.heroTitle1}<br />
                   <span className="gradient-text">{h.heroTitle2}</span>
                 </h1>
                 <p className={styles.heroTagline}>{h.heroTagline}</p>
                 <p className={styles.heroSubtitle}>{h.heroSubtitle}</p>
                 <StoreButtons location="hero" className={styles.heroCta} />
+                <p className={styles.heroNote}>{h.heroNote}</p>
               </div>
 
               <div className={styles.heroMedia}>
-                {/* The Taiwan site shows an app screenshot here; it is in
-                    Chinese, so this site uses the mascot until an English
-                    screenshot is added. */}
-                <div className={styles.heroIllustration}>
-                  <Image
-                    src="/feature_2.png"
-                    alt={h.heroImgAlt}
-                    width={656}
-                    height={542}
+                <div className={styles.heroPhones}>
+                  <PhoneFrame
+                    src="/global/screen-pet-nest.webp"
+                    alt={h.petNestImgAlt}
+                    className={styles.heroPhoneBack}
                     priority
-                    className={styles.heroIllustrationImg}
+                    sizes="(max-width: 768px) 1px, 260px"
                   />
-                  <div className={styles.floatingCard}>
+                  <PhoneFrame
+                    src="/global/screen-battle.webp"
+                    alt={h.battleImgAlt}
+                    priority
+                    className={styles.heroPhoneFront}
+                    sizes="(max-width: 768px) 64vw, 300px"
+                  />
+                  <div className={`${styles.floatingCard} ${styles.heroFloat}`}>
                     <Image
                       src="/question-corgi.png"
                       alt={h.floatImgAlt}
@@ -95,6 +100,44 @@ export default function GlobalHome() {
                 )
               })}
             </ul>
+          </div>
+        </section>
+
+        <section className={styles.showcase} id="battles">
+          <div className="container">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>{h.showcaseTitle}</h2>
+              <p className={styles.sectionSubtitle}>{h.showcaseSubtitle}</p>
+            </div>
+            {h.showcase.map((item, i) => (
+              <div
+                key={item.title}
+                className={`${styles.showcaseRow} ${i % 2 === 1 ? styles.showcaseRowReverse : ''}`}
+              >
+                <div className={styles.showcaseMedia}>
+                  <div className={styles.showcaseGlow} aria-hidden="true" />
+                  <PhoneFrame
+                    src={item.image}
+                    alt={item.imageAlt}
+                    className={styles.showcasePhone}
+                    sizes="(max-width: 768px) 62vw, 290px"
+                  />
+                </div>
+                <div className={styles.showcaseContent}>
+                  <span className={styles.giftBadge}>{item.badge}</span>
+                  <h3 className={styles.showcaseTitle}>{item.title}</h3>
+                  <p className={styles.showcaseText}>{item.desc}</p>
+                  <ul className={styles.storyPoints}>
+                    {item.points.map((point) => (
+                      <li key={point}>
+                        <Check size={18} strokeWidth={2.6} aria-hidden="true" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -165,12 +208,11 @@ export default function GlobalHome() {
           <div className="container">
             <div className={styles.storyContainer}>
               <div className={styles.storyMedia}>
-                <Image
-                  src="/feature_1.png"
-                  alt="Dogtor learning island, the game map students in Taiwan play through"
-                  width={560}
-                  height={560}
-                  className={styles.storyImg}
+                <PhoneFrame
+                  src="/global/screen-splash.webp"
+                  alt={h.splashImgAlt}
+                  className={styles.storyPhone}
+                  sizes="(max-width: 768px) 60vw, 280px"
                 />
                 <div className={styles.storyRank}>
                   <Trophy size={28} strokeWidth={2.2} aria-hidden="true" />

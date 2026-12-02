@@ -3,20 +3,13 @@
 import { useEffect, useState } from 'react'
 import { STORE_LINKS, normalizeMarket } from '../../lib/market'
 import { trackDownloadClick, trackLeavingEvent } from '../../lib/analytics'
+import { detectPlatform } from '../../lib/platform'
 
 // Play passes `referrer` through to install attribution; the App Store needs a
 // provider token for campaign links, so iOS gets the plain link.
 function playUrl(base, from) {
   const referrer = `utm_source=dogtor_link&utm_campaign=${from}`
   return `${base}&referrer=${encodeURIComponent(referrer)}`
-}
-
-function detectPlatform() {
-  const ua = navigator.userAgent || ''
-  if (/android/i.test(ua)) return 'android'
-  // iPadOS reports itself as a Mac; touch support tells the two apart.
-  if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios'
-  return 'other'
 }
 
 const COPY = {

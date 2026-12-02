@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useLocale, useMarket, useMessages } from './LocaleProvider'
-import { trackDownloadClick, trackNavClick } from '@/lib/analytics'
-import { MARKET_GLOBAL, MARKET_TW, siteUrl, storeLinks } from '@/lib/market'
+import { trackNavClick } from '@/lib/analytics'
+import { MARKET_GLOBAL, MARKET_TW, siteUrl } from '@/lib/market'
+import GetAppLink from './GetAppLink'
 import styles from './Header.module.css'
 
 function GlobeIcon() {
@@ -26,7 +27,6 @@ export default function Header() {
   const m = useMessages()
   const market = useMarket()
   const isGlobal = market === MARKET_GLOBAL
-  const APP_STORE_URL = storeLinks(market).appStore
 
   useEffect(() => {
     const handleScroll = () => {
@@ -167,15 +167,9 @@ export default function Header() {
               <GlobeIcon />
               <span>{m.common.langShort}</span>
             </button>
-            <a
-              href={APP_STORE_URL}
-              className={styles.downloadBtn}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => trackDownloadClick('app_store', 'header')}
-            >
+            <GetAppLink location="header" className={styles.downloadBtn}>
               {m.common.downloadApp}
-            </a>
+            </GetAppLink>
             {!isGlobal && (
               <Link href="/parent-pro" className={styles.parentProBtn} onClick={() => trackNavClick('parent_pro')}>
                 {m.header.parentPro}
@@ -183,14 +177,19 @@ export default function Header() {
             )}
           </nav>
 
-          <button
-            className={`${styles.mobileMenuToggle} ${isMenuOpen ? styles.open : ''}`}
-            onClick={toggleMenu}
-            aria-label={m.header.menuLabel}
-            aria-expanded={isMenuOpen}
-          >
-            <span className={styles.menuIcon}></span>
-          </button>
+          <div className={styles.mobileActions}>
+            <GetAppLink location="header_mobile" className={styles.mobileGetApp}>
+              {m.common.downloadApp}
+            </GetAppLink>
+            <button
+              className={`${styles.mobileMenuToggle} ${isMenuOpen ? styles.open : ''}`}
+              onClick={toggleMenu}
+              aria-label={m.header.menuLabel}
+              aria-expanded={isMenuOpen}
+            >
+              <span className={styles.menuIcon}></span>
+            </button>
+          </div>
 
           <div className={`${styles.mobileNav} ${isMenuOpen ? styles.open : ''}`}>
             <p className={styles.mobileGroupLabel}>{m.header.about}</p>
@@ -225,15 +224,9 @@ export default function Header() {
               <GlobeIcon />
               {m.common.langSwitch}
             </button>
-            <a
-              href={APP_STORE_URL}
-              className={styles.mobileDownloadBtn}
-              onClick={() => { closeMenu(); trackDownloadClick('app_store', 'mobile_nav') }}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <GetAppLink location="mobile_nav" className={styles.mobileDownloadBtn} onClick={closeMenu}>
               {m.common.downloadApp}
-            </a>
+            </GetAppLink>
             {!isGlobal && (
               <Link
                 href="/parent-pro"

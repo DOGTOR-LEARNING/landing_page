@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Accordion from '@/components/Accordion'
+import StoreButtons from '@/components/StoreButtons'
 import { getMessages } from '@/lib/i18n/messages'
 import { MARKET_GLOBAL, normalizeMarket, siteUrl } from '@/lib/market'
 import styles from './page.module.css'
@@ -99,6 +100,13 @@ export default async function FAQ() {
                     <Accordion items={section.items} defaultOpen={-1} />
                   </div>
                 ))}
+              </div>
+            )}
+
+            {m.faq.downloadCta && (
+              <div className={`${styles.ctaBox} ${styles.downloadBox}`}>
+                <p className={styles.ctaText}>{m.faq.downloadCta}</p>
+                <StoreButtons location="faq_cta" className={styles.storeButtons} />
               </div>
             )}
 

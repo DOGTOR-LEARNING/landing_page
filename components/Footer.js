@@ -6,6 +6,7 @@ import { useLocale, useMarket, useMessages } from './LocaleProvider'
 import { MARKET_GLOBAL, MARKET_TW, siteUrl } from '@/lib/market'
 import { COMPANY, getCompanyAddress } from '@/lib/company'
 import CompanyLink from './CompanyLink'
+import GetAppBar from './GetAppBar'
 import styles from './Footer.module.css'
 
 export default function Footer() {
@@ -77,6 +78,7 @@ export default function Footer() {
           </p>
         </div>
       </div>
+      {isGlobal && m.common.getAppBar && <GetAppBar {...m.common.getAppBar} />}
     </footer>
   )
 }

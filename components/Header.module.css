@@ -443,3 +443,35 @@
 .mobileLangSwitch:hover {
   color: var(--accent-orange-light);
 }
+
+/* Phones and tablets: keep a download button next to the menu toggle. */
+.mobileActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobileGetApp {
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--gradient-button);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(230, 114, 43, 0.35);
+}
+
+.mobileGetApp:hover {
+  color: #ffffff;
+}
+
+@media (min-width: 1024px) {
+  .mobileActions {
+    display: contents;
+  }
+
+  .mobileGetApp {
+    display: none;
+  }
+}

@@ -79,3 +79,19 @@
   margin-bottom: var(--space-md);
   font-weight: 500;
 }
+
+.downloadBox {
+  background: linear-gradient(135deg, rgba(245, 155, 3, 0.16) 0%, rgba(30, 56, 117, 0.35) 100%);
+  border-color: rgba(255, 163, 104, 0.35);
+}
+
+.downloadBox + .ctaBox {
+  margin-top: var(--space-lg);
+}
+
+.storeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
