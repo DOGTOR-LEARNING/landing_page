@@ -1,12 +1,13 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
 import styles from '../admin.module.css'
 import page from './todos.module.css'
 import { taipeiToday, weekRange } from './filters.mjs'
+import Avatar from './Avatar'
 
 const MAX_POINTS = 10
-const POINTS = Array.from({ length: MAX_POINTS }, (_, index) => index + 1)
+const POINTS = Array.from({ length: MAX_POINTS + 1 }, (_, index) => index) // 0–10
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 const dateLabel = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' })
 const formatDate = value => dateLabel.format(new Date(value.length === 10 ? `${value}T00:00:00+08:00` : value))
@@ -43,36 +44,77 @@ function changeLines(event, names) {
     key === 'description' || key === 'title' ? `${FIELD[key]}改為「${describe(key, after, names)}」` : `${FIELD[key] || key}：${describe(key, before, names)} → ${describe(key, after, names)}`)
 }
 
-export default function ContributionReview({ api, send, canManage, onOpenTodo }) {
+// Kept across view switches: going back to a week shows what was already loaded while a
+// fresh copy loads quietly behind it.
+const weekCache = new Map() // week_start -> data
+const historyCache = new Map() // todo id -> { stamp, events }
+const POLL_EVERY = 15000 // a teammate's new score shows up within this long
+const reviewStamp = review => review ? JSON.stringify([review.allocations, review.reason]) : ''
+const historyStamp = task => `${task.todo.updated_at || ''}|${task.completed_at || ''}`
+
+export default function ContributionReview({ api, send, canManage, onOpenTodo, colors = {} }) {
   const [offset, setOffset] = useState(0)
-  const [revision, setRevision] = useState(0)
-  const [result, setResult] = useState(null)
+  const [, setTick] = useState(0)
+  const [errors, setErrors] = useState({})
   const [editing, setEditing] = useState(null)
   const [message, setMessage] = useState('')
+  const [flash, setFlash] = useState(() => new Set())
+  const savedByMe = useRef(new Set())
   const week = weekRange(taipeiToday(Date.now() + offset * WEEK_MS))
+  const data = weekCache.get(week.start)
+  const error = errors[week.start]
 
+  const refresh = useCallback(async (weekStart, signal) => {
+    try {
+      const { data: fresh } = await api(`/api/admin/todos/contributions?week_start=${weekStart}`, { signal })
+      if (signal?.aborted) return
+      const before = weekCache.get(weekStart)
+      weekCache.set(weekStart, fresh)
+      setErrors(current => current[weekStart] ? { ...current, [weekStart]: null } : current)
+      setTick(value => value + 1)
+      if (!before) return
+      // Point out scores someone else just gave or changed.
+      const old = new Map(before.tasks.map(task => [task.todo.id, reviewStamp(task.review)]))
+      const changed = fresh.tasks.filter(task => task.review && old.has(task.todo.id) && old.get(task.todo.id) !== reviewStamp(task.review))
+      const theirs = changed.filter(task => !savedByMe.current.delete(task.todo.id))
+      if (!changed.length) return
+      setFlash(new Set(changed.map(task => task.todo.id)))
+      setTimeout(() => setFlash(new Set()), 2400)
+      if (theirs.length) setMessage(theirs.length === 1 ? `${theirs[0].review.reviewer} 剛更新了「${theirs[0].todo.title}」的評分` : `${theirs.length} 件任務的評分剛被更新`)
+    } catch (error) {
+      if (!signal?.aborted && !weekCache.has(weekStart)) setErrors(current => ({ ...current, [weekStart]: error.message }))
+    }
+  }, [api])
+
+  // Load the week (cached copy first), then keep it in step with teammates while the tab is visible.
   useEffect(() => {
     const controller = new AbortController()
-    api(`/api/admin/todos/contributions?week_start=${week.start}`, { signal: controller.signal })
-      .then(({ data }) => { if (!controller.signal.aborted) setResult({ week: week.start, revision, data }) })
-      .catch(error => { if (!controller.signal.aborted) setResult({ week: week.start, revision, error: error.message }) })
-    return () => controller.abort()
-  }, [api, week.start, revision])
+    const poll = () => { if (document.visibilityState === 'visible') refresh(week.start, controller.signal) }
+    refresh(week.start, controller.signal).then(() => {
+      const previous = weekRange(taipeiToday(Date.parse(`${week.start}T12:00:00+08:00`) - WEEK_MS)).start
+      if (!controller.signal.aborted && !weekCache.has(previous)) refresh(previous, controller.signal)
+    })
+    const timer = setInterval(poll, POLL_EVERY)
+    document.addEventListener('visibilitychange', poll)
+    return () => { controller.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', poll) }
+  }, [refresh, week.start])
 
-  const [history, setHistory] = useState({})
+  // Progress history for tasks still waiting for a score, fetched once per task until the task changes.
+  const historyKey = data?.tasks.filter(task => !task.review).map(task => `${task.todo.id}:${historyStamp(task)}`).join(',') || ''
   useEffect(() => {
-    const ids = result?.data?.tasks.filter(task => !task.review).map(task => task.todo.id) || []
-    if (!ids.length) return
+    const tasks = (weekCache.get(week.start)?.tasks || []).filter(task => !task.review && historyCache.get(task.todo.id)?.stamp !== historyStamp(task))
+    if (!tasks.length) return
     const controller = new AbortController()
-    Promise.all(ids.map(id => api(`/api/admin/todos/${id}/events`, { signal: controller.signal })
-      .then(({ data }) => [id, data]).catch(() => [id, null])))
-      .then(entries => { if (!controller.signal.aborted) setHistory(Object.fromEntries(entries)) })
+    Promise.all(tasks.map(task => api(`/api/admin/todos/${task.todo.id}/events`, { signal: controller.signal })
+      .then(({ data }) => historyCache.set(task.todo.id, { stamp: historyStamp(task), events: data }))
+      .catch(() => { if (!controller.signal.aborted && !historyCache.has(task.todo.id)) historyCache.set(task.todo.id, { stamp: '', events: null }) })))
+      .then(() => { if (!controller.signal.aborted) setTick(value => value + 1) })
     return () => controller.abort()
-  }, [api, result])
+  }, [api, week.start, historyKey])
+  const history = id => historyCache.get(id)?.events
 
-  const current = result?.week === week.start && result.revision === revision ? result : null
-  const data = current?.data
   const members = new Map(data?.members.map(member => [member.id, member.name]))
+  const person = id => ({ type: 'user', id, name: members.get(id) || `#${id}` })
   const pending = data?.tasks.filter(task => !task.review).length
 
   function changeWeek(next) {
@@ -84,7 +126,7 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo })
   return <div className={page.contributionView}>
     <section className={styles.tableCard} aria-labelledby="contributions-title">
       <div className={`${styles.tableToolbar} ${page.contributionToolbar}`}>
-        <div><h2 id="contributions-title">每週貢獻點數</h2><p>按任務完成週統計（台灣時間）。點數取自審核紀錄，待評分的任務會另列。</p></div>
+        <div><h2 id="contributions-title">每週貢獻點數</h2><p>按任務完成週統計（台灣時間）。點數取自審核紀錄，待評分的任務會另列；其他人改的評分會自動同步。</p></div>
         <div className={page.weekControl}>
           <button type="button" className={styles.smallButton} onClick={() => changeWeek(offset - 1)} aria-label="上一週"><ChevronLeft size={16} /></button>
           <span aria-live="polite">{week.start.slice(0, 4)} 年 {formatDate(week.start)}–{formatDate(week.end)}</span>
@@ -92,13 +134,14 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo })
           {offset !== 0 && <button type="button" className={styles.smallButton} onClick={() => changeWeek(0)}>回本週</button>}
         </div>
       </div>
-      {!current && <p className={styles.emptyState} role="status">正在載入點數表…</p>}
-      {current?.error && <div className={styles.emptyState}><p role="alert">{current.error}</p><button type="button" className={styles.btnSecondary} onClick={() => setRevision(value => value + 1)}>重新載入</button></div>}
+      {!data && !error && <p className={styles.emptyState} role="status">正在載入點數表…</p>}
+      {!data && error && <div className={styles.emptyState}><p role="alert">{error}</p><button type="button" className={styles.btnSecondary} onClick={() => refresh(week.start)}>重新載入</button></div>}
       {data && <>
         <table className={`${styles.dataTable} ${page.contributionTable}`} aria-label="各成員本週點數">
           <thead><tr><th scope="col">成員</th><th scope="col">已評任務</th><th scope="col">待評任務</th><th scope="col">貢獻點數</th></tr></thead>
           <tbody>{data.members.map(member => <tr key={member.id}>
-            <th scope="row">{member.name}</th><td>{member.reviewed}</td><td>{member.pending}</td><td><strong>{member.points} 點</strong></td>
+            <th scope="row"><span className={page.contributionMember}><Avatar assignee={person(member.id)} colors={colors} size={28} title="" />{member.name}</span></th>
+            <td>{member.reviewed}</td><td>{member.pending}</td><td><strong>{member.points} 點</strong></td>
           </tr>)}</tbody>
         </table>
         {data.unassigned > 0 && <p className={page.contributionFootnote}>{data.unassigned} 件待評任務尚無可列入統計的負責人，可在評分時指定貢獻者。</p>}
@@ -112,21 +155,21 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo })
       </div>
       {data.tasks.length === 0 ? <p className={styles.emptyState}>這一週沒有完成的任務。</p> : <ul className={page.contributionTasks}>
         {data.tasks.map(task => (
-          <li key={task.todo.id} className={page.contributionTask}>
+          <li key={task.todo.id} className={`${page.contributionTask} ${flash.has(task.todo.id) ? page.contributionFlash : ''}`}>
             <div>
               <button type="button" className={`${page.linkButton} ${page.contributionTaskName}`} onClick={() => onOpenTodo(task.todo)}>#{task.todo.id} {task.todo.title}</button>
-              <p>{formatDate(task.completed_at)} 完成 · {task.todo.assignee?.name || '未指派'}{task.todo.status !== 'done' && ' · 任務狀態已變更'}</p>
-              {!task.review && <TaskHistory events={history[task.todo.id]} names={members} />}
+              <p className={page.contributionMeta}><Avatar assignee={task.todo.assignee} colors={colors} size={20} />{formatDate(task.completed_at)} 完成 · {task.todo.assignee?.name || '未指派'}{task.todo.status !== 'done' && ' · 任務狀態已變更'}</p>
+              {!task.review && <TaskHistory events={history(task.todo.id)} names={members} />}
             </div>
             <div>
               {task.review ? <>
                 <strong>{sumPoints(task.review.allocations)} 點</strong>
-                <p>{task.review.allocations.map(item => `${members.get(item.user_id)} ${item.points} 點`).join(' · ')}</p>
+                <p className={page.contributionAllocations}>{task.review.allocations.map(item => <span key={item.user_id}><Avatar assignee={person(item.user_id)} colors={colors} size={20} title="" />{members.get(item.user_id)} {item.points} 點</span>)}</p>
                 <p className={page.contributionReason}>{task.review.reason}</p>
                 <p>評分人 {task.review.reviewer}</p>
               </> : <>
                 <span className={page.pointsPending}>待評分</span>
-                <EstimateNote todo={task.todo} events={history[task.todo.id]} />
+                <EstimateNote todo={task.todo} events={history(task.todo.id)} />
               </>}
             </div>
             {canManage && <button type="button" className={styles.smallButton} onClick={() => setEditing(task)} aria-label={`${task.review ? '調整評分' : '評分'}：${task.todo.title}`}>{task.review ? '調整評分' : '評分'}</button>}
@@ -135,8 +178,8 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo })
       </ul>}
     </section>}
 
-    {editing && data && <ReviewDialog task={editing} estimate={history[editing.todo.id] ? originalEstimate(history[editing.todo.id]) ?? editing.todo.estimate_points : editing.todo.estimate_points} members={data.members} week={week.start} send={send} onClose={() => setEditing(null)}
-      onSaved={() => { setEditing(null); setMessage('貢獻點數已儲存'); setRevision(value => value + 1) }} />}
+    {editing && data && <ReviewDialog task={editing} estimate={history(editing.todo.id) ? originalEstimate(history(editing.todo.id)) ?? editing.todo.estimate_points : editing.todo.estimate_points} members={data.members} colors={colors} week={week.start} send={send} onClose={() => setEditing(null)}
+      onSaved={() => { savedByMe.current.add(editing.todo.id); setEditing(null); setMessage('貢獻點數已儲存'); refresh(week.start) }} />}
   </div>
 }
 
@@ -164,34 +207,33 @@ function TaskHistory({ events, names }) {
   </ol>
 }
 
-function ReviewDialog({ task, estimate, members, week, send, onClose, onSaved }) {
+function ReviewDialog({ task, estimate, members, colors, week, send, onClose, onSaved }) {
   const previous = task.review?.allocations || []
   const selectable = members.filter(member => member.selectable || previous.some(item => item.user_id === member.id))
   const assignee = selectable.find(member => member.id === task.todo.assignee?.id && task.todo.assignee.type === 'user')
-  const [rows, setRows] = useState(() => previous.length ? previous.map(item => ({ ...item, key: item.user_id })) : [{ user_id: assignee?.id || '', points: '', key: 0 }])
-  const [nextKey, setNextKey] = useState(-1)
+  const [rows, setRows] = useState(() => previous.length ? previous.map(item => ({ user_id: item.user_id, points: item.points }))
+    : assignee ? [{ user_id: assignee.id, points: '' }] : [])
   const [reason, setReason] = useState(task.review?.reason || '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const total = sumPoints(rows)
+  const others = selectable.filter(member => !rows.some(row => row.user_id === member.id))
+  const nameOf = id => members.find(member => member.id === id)?.name || `#${id}`
 
-  function changeRow(key, field, value) {
-    setRows(current => current.map(row => row.key === key ? { ...row, [field]: value } : row))
-  }
+  const setPoints = (id, points) => setRows(current => current.map(row => row.user_id === id ? { ...row, points } : row))
 
   async function save(event) {
     event.preventDefault()
-    if (!reason.trim() || total < 1 || total > MAX_POINTS) {
-      setError('請填寫評分理由，並讓這項任務的總點數介於 1–10 點。')
-      return
-    }
+    if (!rows.length || rows.some(row => row.points === '')) { setError('請為每位貢獻者選擇點數。'); return }
+    if (!reason.trim() || total < 1 || total > MAX_POINTS) { setError('請填寫評分理由，並讓這項任務的總點數介於 1–10 點。'); return }
     setError('')
     setBusy(true)
     try {
       await send(`/api/admin/todos/${task.todo.id}/contribution`, 'PUT', {
         week_start: week,
         reason: reason.trim(),
-        allocations: rows.map(row => ({ user_id: Number(row.user_id), points: Number(row.points) })),
+        // 0 點的人不列入分配。
+        allocations: rows.filter(row => row.points > 0).map(row => ({ user_id: row.user_id, points: row.points })),
       })
       onSaved()
     } catch (error) { setError(error.message) }
@@ -199,28 +241,30 @@ function ReviewDialog({ task, estimate, members, week, send, onClose, onSaved })
   }
 
   return <div className={styles.modalOverlay}>
-    <form className={`${styles.modal} ${styles.employeeModal}`} role="dialog" aria-modal="true" aria-labelledby="contribution-review-title" onSubmit={save}>
+    <form className={`${styles.modal} ${styles.employeeModal} ${page.reviewModal}`} role="dialog" aria-modal="true" aria-labelledby="contribution-review-title" onSubmit={save}>
       <button type="button" className={styles.modalClose} disabled={busy} onClick={onClose} aria-label="關閉"><X size={18} /></button>
       <h2 id="contribution-review-title">#{task.todo.id} {task.todo.title}</h2>
-      <p className={styles.hint}>每項成果共 1–10 點。多人協作時，可在同一項任務內分配。{estimate ? ` 這項任務原預估 ${estimate} 點。` : ''}</p>
+      <p className={styles.hint}>每項成果共 1–10 點，多人協作時可在同一項任務內分配。{estimate ? ` 原預估 ${estimate} 點。` : ''}</p>
       <div className={styles.form}>
-        {rows.map((row, index) => <div className={page.contributionInputRow} key={row.key}>
-          <div className={styles.fieldGroup}><label className={styles.label} htmlFor={`contribution-person-${row.key}`}>貢獻者 {index + 1}</label>
-            <select id={`contribution-person-${row.key}`} className={styles.input} value={row.user_id} required disabled={busy} onChange={event => changeRow(row.key, 'user_id', Number(event.target.value) || '')}>
-              <option value="">選擇成員</option>
-              {selectable.map(member => <option key={member.id} value={member.id} disabled={rows.some(other => other.key !== row.key && other.user_id === member.id)}>{member.name}</option>)}
-            </select>
+        {rows.length === 0 && <p className={page.reviewEmpty}>從下方選擇貢獻者。</p>}
+        {rows.map(row => <div className={page.reviewRow} key={row.user_id}>
+          <span className={page.reviewWho}><Avatar assignee={{ type: 'user', id: row.user_id, name: nameOf(row.user_id) }} colors={colors} size={30} title="" /><span>{nameOf(row.user_id)}</span></span>
+          <div className={page.pointPicker} role="radiogroup" aria-label={`${nameOf(row.user_id)} 的點數`}>
+            {POINTS.map(points => <button key={points} type="button" role="radio" aria-checked={row.points === points} disabled={busy}
+              className={`${page.pointChoice} ${row.points === points ? page.pointChoiceActive : ''} ${estimate === points && row.points !== points ? page.pointChoiceEstimate : ''}`}
+              title={estimate === points ? '原預估點數' : undefined} onClick={() => setPoints(row.user_id, points)}>{points}</button>)}
           </div>
-          <div className={styles.fieldGroup}><label className={styles.label} htmlFor={`contribution-points-${row.key}`}>點數</label>
-            <select id={`contribution-points-${row.key}`} className={styles.input} value={row.points} required disabled={busy} onChange={event => changeRow(row.key, 'points', Number(event.target.value) || '')}>
-              <option value="">—</option>{POINTS.map(points => <option key={points} value={points}>{points}</option>)}
-            </select>
-          </div>
-          {rows.length > 1 && <button className={styles.smallButton} type="button" disabled={busy} aria-label={`移除貢獻者 ${index + 1}`} onClick={() => setRows(current => current.filter(item => item.key !== row.key))}><X size={14} /></button>}
+          <button className={page.reviewRemove} type="button" disabled={busy} aria-label={`移除 ${nameOf(row.user_id)}`} onClick={() => setRows(current => current.filter(item => item.user_id !== row.user_id))}><X size={14} /></button>
         </div>)}
+        {others.length > 0 && <div className={page.reviewAdd}>
+          <span><Plus size={13} />{rows.length ? '加入貢獻者' : '貢獻者'}</span>
+          {others.map(member => <button key={member.id} type="button" className={page.reviewAddPerson} disabled={busy} onClick={() => setRows(current => [...current, { user_id: member.id, points: '' }])}>
+            <Avatar assignee={{ type: 'user', id: member.id, name: member.name }} colors={colors} size={22} title="" />{member.name}
+          </button>)}
+        </div>}
         <div className={page.contributionParts}>
-          {rows.length < Math.min(MAX_POINTS, selectable.length) && <button type="button" className={styles.smallButton} disabled={busy} onClick={() => { setRows(current => [...current, { user_id: '', points: '', key: nextKey }]); setNextKey(key => key - 1) }}><Plus size={14} />加入貢獻者</button>}
-          <strong>總計 {total} 點</strong>
+          <span />
+          <strong className={total > MAX_POINTS ? page.reviewOver : undefined}>總計 {total} / {MAX_POINTS} 點</strong>
         </div>
         <label className={styles.fieldGroup}><span className={styles.label}>評分理由</span>
           <textarea className={styles.textarea} rows={3} maxLength={500} value={reason} required disabled={busy} onChange={event => setReason(event.target.value)} placeholder="例如：完成驗收與上線，並補齊測試。" />

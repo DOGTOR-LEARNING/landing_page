@@ -193,7 +193,7 @@ function TodosPage() {
 
   if (view === 'contributions') return <>
     {viewTabs}
-    <ContributionReview api={api} send={send} canManage={canManage} onOpenTodo={todo => setEditing(toEditing(todo))} />
+    <ContributionReview api={api} send={send} canManage={canManage} colors={colors} onOpenTodo={todo => setEditing(toEditing(todo))} />
     {todoDialog}
   </>
 

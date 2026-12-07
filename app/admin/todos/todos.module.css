@@ -174,6 +174,29 @@ i.tlGuess { background: #dbe6f0; }
 .contributionHistory li.contributionUndone span { text-decoration: line-through; }
 .contributionInputRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(66px, 92px) auto; align-items: end; gap: 10px; }
 .contributionInputRow select { min-width: 0; }
+.contributionMember { display: inline-flex; align-items: center; gap: 10px; }
+.contributionTask p.contributionMeta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.contributionTask p.contributionAllocations { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.contributionAllocations span { display: inline-flex; align-items: center; gap: 5px; }
+.contributionTask { transition: background-color .6s; }
+.contributionFlash { background: #fff6e8; }
+.reviewModal { max-width: 560px; }
+.reviewEmpty { margin: 0; color: var(--ws-muted); font-size: 13px; }
+.reviewRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--ws-line); border-radius: 14px; background: #fbfcfd; }
+.reviewWho { display: inline-flex; align-items: center; gap: 8px; max-width: 7.5em; font-weight: 700; font-size: 14px; }
+.reviewWho > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pointPicker { display: flex; flex-wrap: wrap; gap: 4px; }
+.pointChoice { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--ws-line); background: #fff; color: var(--ws-text); font: inherit; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .12s, border-color .12s, color .12s, transform .12s; }
+.pointChoice:hover:not(:disabled) { border-color: var(--ws-orange); transform: translateY(-1px); }
+.pointChoiceEstimate { border-style: dashed; border-color: var(--ws-orange); }
+.pointChoiceActive, .pointChoiceActive:hover:not(:disabled) { background: var(--ws-orange); border-color: var(--ws-orange); color: #fff; box-shadow: 0 2px 8px rgba(245,155,3,.35); }
+.reviewRemove { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--ws-muted); cursor: pointer; }
+.reviewRemove:hover { background: #eef2f5; color: var(--ws-text); }
+.reviewAdd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--ws-muted); }
+.reviewAdd > span { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; margin-right: 2px; }
+.reviewAddPerson { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border: 1px solid var(--ws-line); border-radius: 999px; background: #fff; color: var(--ws-text); font: inherit; font-size: 13px; cursor: pointer; }
+.reviewAddPerson:hover { border-color: var(--ws-orange); }
+.reviewOver { color: #c0392b; }
 .contributionParts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 
 @media (max-width: 640px) {
@@ -185,6 +208,9 @@ i.tlGuess { background: #dbe6f0; }
   .contributionTask > button { grid-column: 2; grid-row: 1; }
   .contributionFootnote { padding-inline: 14px; }
   .contributionHistory li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .reviewRow { grid-template-columns: minmax(0, 1fr) auto; }
+  .reviewRow .pointPicker { grid-column: 1 / -1; grid-row: 2; }
+  .reviewWho { max-width: none; }
 }
 
 .avatar { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; border-radius: 50%; color: #fff; font-weight: 800; line-height: 1; letter-spacing: -.02em; white-space: nowrap; user-select: none; }
