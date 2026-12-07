@@ -3,10 +3,10 @@
 
 export const AREA_STYLE = {
   admin: { tint: '#fff4ea', ink: '#b45a12', sticky: '#ffd9a8', stickyInk: '#5a2d06' },
-  dogtor: { tint: '#f3f1ff', ink: '#5a48c9', sticky: '#d9d3ff', stickyInk: '#2a1f73' },
-  tutoring: { tint: '#ebf8f3', ink: '#147a5c', sticky: '#bdebd9', stickyInk: '#08402f' },
+  dogtor: { tint: '#eef2fb', ink: '#1d3b8f', sticky: '#c8d6f5', stickyInk: '#0e2160' },
+  tutoring: { tint: '#e8f5f6', ink: '#0d6f7c', sticky: '#b4e2e6', stickyInk: '#053e46' },
 }
-export const GROUP_W = 180 // px, the narrowest a category gets on the board
+export const GROUP_W = 220 // px, the narrowest a category gets on the board
 const GAP = 12
 export const BOARD_H = 760 // px, the height a stored board_y (0-1) is measured against
 export const MAX_STICKIES = 4
@@ -55,9 +55,9 @@ export function groupHeight(stats) {
   return 58 + Math.ceil(stickies / 2) * 70 + (stats.doing.length > MAX_STICKIES ? 18 : 0) + 22
 }
 
-// How many columns of categories fit in an area, and how wide each one is.
+// How many columns of categories fit in an area (two at most, so stickies stay readable), and how wide each one is.
 export function columns(width) {
-  const cols = Math.min(3, Math.max(1, Math.floor((width + GAP) / (GROUP_W + GAP))))
+  const cols = Math.min(2, Math.max(1, Math.floor((width + GAP) / (GROUP_W + GAP))))
   return { cols, groupW: Math.floor((width - GAP * (cols - 1)) / cols) }
 }
 

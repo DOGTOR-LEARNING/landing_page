@@ -64,10 +64,11 @@ test('a narrow area stacks every category in one column', () => {
   assert.ok(pos.get(2).y > pos.get(1).y)
 })
 
-test('columns: as many as fit (up to three), sharing the width', () => {
+test('columns: as many as fit (up to two), sharing the width', () => {
   assert.deepEqual(columns(GROUP_W), { cols: 1, groupW: GROUP_W })
-  assert.deepEqual(columns(400), { cols: 2, groupW: 194 })
-  assert.equal(columns(2000).cols, 3)
+  assert.deepEqual(columns(400), { cols: 1, groupW: 400 })
+  assert.deepEqual(columns(460), { cols: 2, groupW: 224 })
+  assert.equal(columns(2000).cols, 2)
 })
 
 test('only a category with nothing open or finished this week is idle', () => {
@@ -79,7 +80,7 @@ test('only a category with nothing open or finished this week is idle', () => {
 test('a dropped position is stored as fractions and clamped to the area', () => {
   const width = GROUP_W + 100 // one column, 100px to spare
   assert.deepEqual(toFraction(0, (BOARD_H - 80) / 2, width), { board_x: 0, board_y: 0.5 })
-  assert.deepEqual(toFraction(50, 0, 400), { board_x: 0.243, board_y: 0 }) // two columns of 194: 206 to spare
+  assert.deepEqual(toFraction(59, 0, 460), { board_x: 0.25, board_y: 0 }) // two columns of 224: 236 to spare
   assert.deepEqual(toFraction(-40, 99999, width), { board_x: 0, board_y: 1 })
 })
 

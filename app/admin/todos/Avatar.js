@@ -5,13 +5,6 @@ import page from './todos.module.css'
 // same person keeps the same color on every card and in the filter row.
 const COLORS = ['#e8833a', '#5b6ee1', '#1d9e75', '#d4537e', '#8a5cd6', '#c99a14', '#2f8fbf', '#7a8b2e']
 
-// Photos for colleagues who have one, matched by display name until employees can upload their own.
-const PHOTOS = [[['陳冠宇', '冠宇', 'pierre', 'pierre chen'], '/team-avatars/pierre.jpg']]
-export function photoFor(name = '') {
-  const key = name.trim().toLowerCase()
-  return PHOTOS.find(([names]) => names.includes(key))?.[1] || null
-}
-
 export function colorMap(people) {
   return Object.fromEntries([...people].sort((a, b) => a.id - b.id).map((p, i) => [p.id, COLORS[i % COLORS.length]]))
 }
@@ -31,8 +24,6 @@ export default function Avatar({ assignee, colors, size = 24, title }) {
   const label = title ?? (assignee ? assignee.name : '未指派')
   if (!assignee) return <span className={`${page.avatar} ${page.avatarNone}`} style={style} title={label} aria-label={label}><User size={size * 0.55} /></span>
   if (assignee.type === 'agent') return <span className={`${page.avatar} ${page.avatarAgent}`} style={style} title={`AI ${label}`} aria-label={`AI ${label}`}><Bot size={size * 0.6} /></span>
-  const photo = assignee.type === 'user' && photoFor(assignee.name)
-  if (photo) return <img className={page.avatar} src={photo} alt={label} title={label} style={{ ...style, objectFit: 'cover' }} />
   const background = assignee.type === 'user' ? colors[assignee.id] || COLORS[0] : '#9a9a9a'
   return <span className={page.avatar} style={{ ...style, background }} title={label} aria-label={label}>{text}</span>
 }

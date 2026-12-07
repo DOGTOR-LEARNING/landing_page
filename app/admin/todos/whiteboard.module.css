@@ -43,7 +43,7 @@
 .more { padding-top: 4px; color: var(--ws-brand); }
 .foot:hover span:first-child { text-decoration: underline; }
 .people { display: inline-flex; margin-left: auto; }
-.people > * { margin-left: -5px; box-shadow: 0 0 0 2px #fff; }
+.people { gap: 3px; }
 .soft { color: var(--ws-soft); font-weight: 600; }
 .late { color: #c0392b; font-weight: 800; }
 
