@@ -11,18 +11,23 @@ import CommitDialog from './CommitDialog'
 import ReminderDialog from './ReminderDialog'
 import ContributionReview from './ContributionReview'
 import Timeline from './Timeline'
+import Avatar, { colorMap } from './Avatar'
+import Whiteboard from './Whiteboard'
+import { AREA_STYLE } from './whiteboard.mjs'
 import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, linkedTodo, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 const PRIORITY = { high: '高', normal: '中', low: '低' }
-const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估工時', contribution: '貢獻點數' }
-const VIEWS = [['board', '看板'], ['timeline', '時間軸'], ['contributions', '點數表']]
+const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估工時', contribution: '貢獻點數', area_id: '分類' }
+const VIEWS = [['whiteboard', '白板'], ['board', '看板'], ['timeline', '時間軸'], ['contributions', '點數表']]
 const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 const POINTS = Array.from({ length: 10 }, (_, i) => i + 1)
-const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', start_date: '', estimate_points: '' }
+const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', start_date: '', estimate_points: '', area_id: '' }
 const ESTIMATE_EVERY = 60000
 const ESTIMATE_ON_SCREEN_EVERY = 20000 // sooner while to-dos on screen still have no points
+const CLASSIFY_EVERY = 20000
+const CLASSIFY_BACKLOG_EVERY = 6000 // while the AI is still working through a backlog
 const isOpen = t => t.status === 'todo' || t.status === 'doing'
 
 async function api(url, options) {
@@ -37,7 +42,7 @@ function assigneeValue(todo) {
   return todo.assignee ? `${todo.assignee.type}:${todo.assignee.id ?? ''}` : ''
 }
 const toEditing = t => ({ ...t, assignee: assigneeValue(t), due_date: t.due_date || '', start_date: t.start_date || '', external_name: t.assignee?.type === 'external' ? t.assignee.name : null,
-  estimate_points: t.estimate_points || '', original_points: t.estimate_points || '' })
+  estimate_points: t.estimate_points || '', original_points: t.estimate_points || '', area_id: t.area_id || '', original_area: t.area_id || '' })
 function assigneeName(assignee) {
   if (!assignee) return '未指派'
   return assignee.type === 'agent' ? `AI ${assignee.name}` : assignee.type === 'external' ? `${assignee.name}（Notion）` : assignee.name
@@ -58,7 +63,8 @@ function TodosPage() {
   const [people, setPeople] = useState({ people: [], agents: [] })
   const [who, setWho] = useState(() => params.get('who') || 'all')
   const [focus, setFocus] = useState(() => params.get('focus') || 'all')
-  const [view, setView] = useState(() => VIEWS.find(([key]) => key === params.get('view'))?.[0] || 'board')
+  const [view, setView] = useState(() => VIEWS.find(([key]) => key === params.get('view'))?.[0] || 'whiteboard')
+  const [areas, setAreas] = useState([])
   const [showCancelled, setShowCancelled] = useState(false)
   const [editing, setEditing] = useState(null)
   const [message, setMessage] = useState('')
@@ -71,6 +77,8 @@ function TodosPage() {
   const [dropOn, setDropOn] = useState(null)
   const canManage = user.permissions.includes('todos.manage')
   const lastEstimate = useRef(0)
+  const lastClassify = useRef(0)
+  const classifyBacklog = useRef(false)
 
   const load = useCallback(async () => {
     try {
@@ -90,17 +98,33 @@ function TodosPage() {
     send('/api/admin/todos/estimate', 'POST', { ids: screenKey ? screenKey.split(',').map(Number) : [] })
       .then(d => { if (d.data.estimated) load() }).catch(() => {})
   }, [todos, screenKey, load, view])
+  // To-dos with no category get filed by the AI, the ones on screen first. Right after
+  // categories go live there is a backlog, so it keeps going every few seconds until done.
+  const unclassifiedOnScreen = todos.filter(t => t.status !== 'cancelled' && !t.area_id && matchesWho(t, who, user.id))
+    .map(t => t.id).slice(0, 100)
+  const unclassifiedKey = unclassifiedOnScreen.join(',')
+  useEffect(() => {
+    const wait = classifyBacklog.current ? CLASSIFY_BACKLOG_EVERY : CLASSIFY_EVERY
+    if (!areas.length || view === 'contributions' || !unclassifiedKey || Date.now() - lastClassify.current < wait) return
+    lastClassify.current = Date.now()
+    send('/api/admin/todos/classify', 'POST', { ids: unclassifiedKey.split(',').map(Number) })
+      .then(d => {
+        classifyBacklog.current = d.data.classified > 0 && d.data.remaining > 0
+        if (d.data.classified) { load(); api('/api/admin/todos/areas').then(a => setAreas(a.data)).catch(() => {}) }
+      }).catch(() => {})
+  }, [todos, unclassifiedKey, load, view, areas.length])
   // Keep the chosen view in the URL so it survives a reload and can be shared.
   useEffect(() => {
     const url = new URL(window.location.href)
     for (const [key, value] of [['who', who], ['focus', focus], ['view', view]]) {
-      if (value === 'all' || value === 'board') url.searchParams.delete(key)
+      if (value === 'all' || value === 'whiteboard') url.searchParams.delete(key)
       else url.searchParams.set(key, value)
     }
     window.history.replaceState(window.history.state, '', url)
   }, [who, focus, view])
   useEffect(() => { load(); const timer = setInterval(load, 15000); return () => clearInterval(timer) }, [load])
   useEffect(() => { api('/api/admin/todos/assignees').then(d => setPeople(d.data)).catch(() => {}) }, [])
+  useEffect(() => { api('/api/admin/todos/areas').then(d => setAreas(d.data)).catch(e => setMessage(e.message)) }, [])
   // With Notion connected, pull its edits when the board opens and every minute while it stays open.
   const syncNotion = useCallback(async (quiet = true) => {
     setSyncing(true)
@@ -131,18 +155,26 @@ function TodosPage() {
     window.history.replaceState(window.history.state, '', url)
   }, [params, todos])
 
-  async function move(todo, status) {
-    // Show the card in its new column right away; the reload settles the details.
-    setTodos(list => list.map(t => t.id === todo.id ? { ...t, status } : t))
-    try { await send(`/api/admin/todos/${todo.id}`, 'PATCH', { status }) } catch (e) { setMessage(e.message) }
+  async function patchTodo(todo, fields) {
+    // Show the change right away; the reload settles the details.
+    setTodos(list => list.map(t => t.id === todo.id ? { ...t, ...fields } : t))
+    try { await send(`/api/admin/todos/${todo.id}`, 'PATCH', fields) } catch (e) { setMessage(e.message) }
     await load()
   }
+  const move = (todo, status) => patchTodo(todo, { status })
   const dragged = dragId != null && todos.find(t => t.id === dragId)
   function drop(status) {
     setDropOn(null); setDragId(null)
     if (dragged && dragged.status !== status) move(dragged, status)
   }
 
+  const colors = colorMap(people.people)
+  const areaById = new Map(areas.map(a => [a.id, a]))
+  const areaChip = id => {
+    const area = areaById.get(id), top = area && areaById.get(area.parent_id)
+    if (!area) return null
+    return <span className={page.areaChip} style={{ background: (AREA_STYLE[top?.key] || AREA_STYLE.dogtor).tint, color: (AREA_STYLE[top?.key] || AREA_STYLE.dogtor).ink }} title={`${top?.name}／${area.name}`}>{area.name}</span>
+  }
   const today = taipeiToday()
   const counts = openCounts(todos)
   const forWho = todos.filter(t => matchesWho(t, who, user.id))
@@ -156,7 +188,7 @@ function TodosPage() {
   const doneOrder = (a, b) => (b.completed_at || b.updated_at || '').localeCompare(a.completed_at || a.updated_at || '')
   const viewTabs = <div className={`${styles.langTabs} ${page.viewToggle}`} aria-label="待辦檢視">{VIEWS.map(([value, label]) =>
     <button key={value} className={`${styles.langTab} ${view === value ? styles.langTabActive : ''}`} onClick={() => setView(value)} aria-pressed={view === value}>{label}</button>)}</div>
-  const todoDialog = editing && <TodoDialog todo={editing} setTodo={setEditing} people={people} canManage={canManage}
+  const todoDialog = editing && <TodoDialog todo={editing} setTodo={setEditing} people={people} areas={areas} canManage={canManage}
     onSaved={async text => { setEditing(null); setMessage(text); await load() }} />
 
   if (view === 'contributions') return <>
@@ -177,6 +209,17 @@ function TodosPage() {
           <optgroup label="其他"><option value="none">未指派{count('none')}</option><option value="external">Notion 上的非後台成員{count('external')}</option></optgroup>
         </select>
       </label>
+      <div className={page.avatarRow} aria-label="依負責人篩選">
+        {people.people.filter(p => counts[`user:${p.id}`]).map(p => {
+          const key = p.id === user.id ? 'me' : `user:${p.id}`
+          const active = who === key || who === `user:${p.id}`
+          return <button key={p.id} className={`${page.avatarPick} ${active ? page.avatarPickActive : ''}`} aria-pressed={active} aria-label={`${p.display_name}，${counts[`user:${p.id}`]} 件未完成`}
+            title={`${p.display_name}：${counts[`user:${p.id}`]} 件未完成`} onClick={() => setWho(active ? 'all' : key)}>
+            <Avatar assignee={{ type: 'user', id: p.id, name: p.display_name }} colors={colors} size={30} title="" />
+            <span className={page.avatarCount}>{counts[`user:${p.id}`]}</span>
+          </button>
+        })}
+      </div>
       <div className={styles.langTabs}>{FOCUS.map(([value, label]) => <button key={value} title={FOCUS_HINT[value] || ''} className={`${styles.langTab} ${focus === value ? styles.langTabActive : ''}`} onClick={() => setFocus(value)}>{label}</button>)}</div>
       <span className={page.summary}>{open.length} 件未完成{openPoints > 0 && ` · 預估 ${openPoints} 小時`}{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
       <label className={page.check}><input type="checkbox" checked={showCancelled} onChange={e => setShowCancelled(e.target.checked)} />顯示已取消</label>
@@ -190,13 +233,16 @@ function TodosPage() {
       {canManage && <button className={page.notionChip} onClick={() => setCommitsOpen(true)} title="Team Lead 讀最近的 commit，關閉已經做完的待辦"><GitCommitHorizontal size={14} />從 commit 檢查</button>}
       {canManage && <button className={styles.btnPrimary} onClick={() => setEditing({ ...EMPTY })}><Plus size={16} />新增待辦</button>}
     </div>
-    {(FOCUS_HINT[focus] || (canManage && view === 'board')) && <p className={page.focusHint}>
+    {(FOCUS_HINT[focus] || (canManage && (view === 'board' || view === 'whiteboard'))) && <p className={page.focusHint}>
       {FOCUS_HINT[focus]}
       {focus === 'week' && noDue > 0 && <> 還有 <button className={page.linkButton} onClick={() => setFocus('nodue')}>{noDue} 件沒設期限</button>，不會出現在這裡。</>}
       {canManage && view === 'board' && <span className={page.dragTip}>可以把卡片拖到其他欄改狀態。</span>}
+      {canManage && view === 'whiteboard' && <span className={page.dragTip}>便利貼是進行中的任務：拖到其他分類就改分類，拖到下方的狀態列就改狀態；按住分類名稱左邊的把手可以移動整組。</span>}
     </p>}
     {message && <p className={styles.inlineMessage} role="status">{message}<button className={page.dismiss} onClick={() => setMessage('')} aria-label="關閉"><X size={14} /></button></p>}
-    {view === 'timeline' ? <Timeline todos={visible} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
+    {view === 'whiteboard' ? <Whiteboard todos={visible} areas={areas} setAreas={setAreas} colors={colors} canManage={canManage} today={today} send={send}
+      onOpen={t => setEditing(toEditing(t))} onNew={areaId => setEditing({ ...EMPTY, area_id: areaId })} onPatchTodo={patchTodo} onMessage={setMessage} />
+      : view === 'timeline' ? <Timeline todos={visible} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
       onShowNoDue={() => { setFocus('nodue'); setView('board') }} /> : <div className={page.board}>
       {COLUMNS.map(([status, label]) => {
         const items = visible.filter(t => t.status === status || (status === 'done' && t.status === 'cancelled'))
@@ -219,9 +265,10 @@ function TodosPage() {
                 : isOpen(t) && <span className={page.pointsPending} title="AI 稍後會預估工時，也可以手動設定">估工時中</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
               <h3>{t.title}</h3>
               <div className={page.meta}>
-                <span className={page.who}>{assigneeName(t.assignee)}</span>
+                <span className={page.who}><Avatar assignee={t.assignee} colors={colors} size={26} />{assigneeName(t.assignee)}</span>
                 {t.due_date && <span className={overdue ? page.overdue : ''}><CalendarDays size={12} />{t.due_date.slice(5).replace('-', '/')}</span>}
                 {t.room_name && <span><Hash size={12} />{t.room_name}</span>}
+                {areaChip(t.area_id)}
               </div>
               {canManage && (t.status === 'todo' || t.status === 'doing') && <div className={page.quick} onClick={e => e.stopPropagation()}>
                 {t.status === 'todo' && <button onClick={() => move(t, 'doing')}><Play size={11} />開始</button>}
@@ -240,7 +287,7 @@ function TodosPage() {
   </>
 }
 
-function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
+function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved }) {
   const [events, setEvents] = useState([])
   const [estimating, setEstimating] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -252,6 +299,7 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
   const names = { user: Object.fromEntries(people.people.map(p => [p.id, p.display_name])), agent: Object.fromEntries(people.agents.map(a => [a.id, a.display_name])) }
   function show(key, value) {
     if (value === null || value === '' || value === undefined) return '（空）'
+    if (key === 'area_id') { const a = areas.find(x => x.id === value); return a ? a.name : `#${value}` }
     if (key === 'contribution') return `${value.allocations.map(item => `${names.user[item.user_id] || `#${item.user_id}`} ${item.points} 點`).join('、')}（${value.reason}）`
     return key === 'status' ? STATUS[value] : key === 'priority' ? PRIORITY[value] : key === 'assignee_user_id' ? names.user[value] || `#${value}`
       : key === 'assignee_agent_id' ? `AI ${names.agent[value] || value}` : key === 'estimate_points' ? `${value} 小時` : String(value).slice(0, 40)
@@ -265,6 +313,8 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
     const body = { title: todo.title, description: todo.description || null, status: todo.status, priority: todo.priority, due_date: todo.due_date || null, start_date: todo.start_date || null, ...(keepExternal ? {} : assigneeFields(todo.assignee || '')) }
     // Points are sent only when changed here: resending an AI estimate would turn it into a manual one.
     if (String(todo.estimate_points || '') !== String(todo.original_points || '')) body.estimate_points = todo.estimate_points ? Number(todo.estimate_points) : null
+    // Same for the category: resending an empty one would undo the AI filing it while the dialog was open.
+    if (String(todo.area_id || '') !== String(todo.original_area || '')) body.area_id = todo.area_id ? Number(todo.area_id) : null
     try {
       if (todo.id) await send(`/api/admin/todos/${todo.id}`, 'PATCH', body)
       else await send('/api/admin/todos', 'POST', body)
@@ -293,6 +343,10 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
       <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-name">標題</label><input id="todo-name" className={styles.input} required maxLength={200} value={todo.title} onChange={e => setTodo({ ...todo, title: e.target.value })} /></div>
       <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-desc">說明</label><textarea id="todo-desc" className={styles.textarea} rows={3} maxLength={4000} value={todo.description || ''} onChange={e => setTodo({ ...todo, description: e.target.value })} /></div>
       <div className={styles.formColumns}>
+        <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-area">分類</label><select id="todo-area" className={styles.input} value={todo.area_id || ''} onChange={e => setTodo({ ...todo, area_id: e.target.value })}>
+          <option value="">{todo.original_area ? '未分類' : '交給 AI 分類'}</option>
+          {areas.filter(a => !a.parent_id).map(top => <optgroup key={top.id} label={top.name}>{areas.filter(a => a.parent_id === top.id).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</optgroup>)}
+        </select></div>
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-who">負責人</label><select id="todo-who" className={styles.input} value={todo.assignee || ''} onChange={e => setTodo({ ...todo, assignee: e.target.value })}>
           <option value="">未指派</option>
           {todo.assignee?.startsWith?.('external:') && <option value={todo.assignee}>{assigneeName({ type: 'external', name: todo.external_name })}</option>}
@@ -322,7 +376,7 @@ function TodoDialog({ todo, setTodo, people, canManage, onSaved }) {
     </fieldset>
     {events.length > 0 && <div className={page.history}><h3>變更紀錄</h3><ul>{events.map(ev => <li key={ev.id}>
       <span className={ev.by_ai ? page.ai : page.human}>{ev.by_ai && <Bot size={11} />}{ev.actor || (ev.action === 'imported' || ev.action === 'synced' ? 'Notion' : '系統')}</span>
-      <span>{ev.action === 'created' ? '建立' : ev.action === 'imported' ? '從 Notion 匯入' : (ev.action === 'estimated' ? 'AI ' : '') + Object.entries(ev.changes).filter(([k]) => !HIDDEN_CHANGES.has(k)).map(([k, [a, b]]) => `${FIELD[k] || k}：${show(k, a)} → ${show(k, b)}`).join('；')}</span>
+      <span>{ev.action === 'created' ? '建立' : ev.action === 'imported' ? '從 Notion 匯入' : (ev.action === 'estimated' || ev.action === 'classified' ? 'AI ' : '') + Object.entries(ev.changes).filter(([k]) => !HIDDEN_CHANGES.has(k)).map(([k, [a, b]]) => `${FIELD[k] || k}：${show(k, a)} → ${show(k, b)}`).join('；')}</span>
       {ev.undone ? <em>已復原</em> : canManage && ev.action !== 'contribution' && <button type="button" onClick={() => undo(ev)}><RotateCcw size={11} />{ev.action === 'created' || ev.action === 'imported' ? '取消這個待辦' : '復原'}</button>}
     </li>)}</ul></div>}
     {error && <p role="alert" className={styles.loginError}>{error}</p>}

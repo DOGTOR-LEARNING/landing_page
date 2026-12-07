@@ -8,8 +8,8 @@ async function forward(request, { params }) {
   const search = new URL(request.url).search
   const route = path.join('/')
   const slow = route === 'commits/check'
-  // Estimating waits for Team Lead's model too (a batch of up to 20 to-dos).
-  const estimating = route === 'estimate' || route.endsWith('/reestimate')
+  // Estimating and classifying wait for Team Lead's model too (a batch of to-dos).
+  const estimating = route === 'estimate' || route === 'classify' || route.endsWith('/reestimate')
   return adminProxy(request, ['/admin/todos', ...path.map(encodeURIComponent)].join('/') + search, authBackend(),
     slow ? { timeoutMs: 140000 } : estimating ? { timeoutMs: 90000 } : {})
 }
