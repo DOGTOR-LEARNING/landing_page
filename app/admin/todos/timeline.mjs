@@ -10,9 +10,9 @@ export const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - 
 // The Taiwan date of a UTC timestamp.
 export const taipeiDate = iso => iso ? new Date(Date.parse(iso) + 8 * 3600 * 1000).toISOString().slice(0, 10) : null
 
-// `weeks` weeks starting the Monday before this week, moved by `offset` weeks.
+// `weeks` weeks starting two weeks before this week's Monday, moved by `offset` weeks.
 export function range(today, weeks, offset = 0) {
-  const start = addDays(weekRange(today).start, (offset - 1) * 7)
+  const start = addDays(weekRange(today).start, (offset - 2) * 7)
   return { start, days: weeks * 7, end: addDays(start, weeks * 7 - 1) }
 }
 

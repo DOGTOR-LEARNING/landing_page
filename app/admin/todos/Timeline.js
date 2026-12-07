@@ -11,7 +11,7 @@ const HIDDEN_KEY = 'todoTimelineHidden'
 const TIP_WIDTH = 280
 
 export default function Timeline({ todos, today, name, onOpen, onShowNoDue }) {
-  const [weeks, setWeeks] = useState(8)
+  const [weeks, setWeeks] = useState(4)
   const [offset, setOffset] = useState(0)
   const [hidden, setHidden] = useState(() => new Set())
   const [tip, setTip] = useState(null)

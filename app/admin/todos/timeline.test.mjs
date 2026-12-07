@@ -6,9 +6,9 @@ import { bar, dueText, kind, lanes, place, range, taipeiDate } from './timeline.
 const TODAY = '2026-12-02' // a Wednesday
 const todo = (id, extra = {}) => ({ id, status: 'todo', due_date: null, start_date: null, created_at: '2026-11-20T02:00:00Z', assignee: null, ...extra })
 
-test('range starts the Monday before this week', () => {
-  assert.deepEqual(range(TODAY, 4), { start: '2026-11-23', days: 28, end: '2026-12-20' })
-  assert.equal(range(TODAY, 4, 1).start, '2026-11-30')
+test('range starts two weeks before this week', () => {
+  assert.deepEqual(range(TODAY, 4), { start: '2026-11-16', days: 28, end: '2026-12-13' })
+  assert.equal(range(TODAY, 4, 1).start, '2026-11-23')
 })
 
 test('taipei date of a timestamp', () => {
@@ -25,7 +25,7 @@ test('a bar runs from the start date, or the creation day, to the due date', () 
 })
 
 test('bars are clipped to the range', () => {
-  const r = range(TODAY, 4)
+  const r = range(TODAY, 4, 1) // 11/23 – 12/20
   assert.deepEqual(place({ start: '2026-11-25', end: '2026-11-27' }, r), { left: 2, span: 3, cutLeft: false, cutRight: false })
   assert.deepEqual(place({ start: '2026-11-01', end: '2026-11-24' }, r), { left: 0, span: 2, cutLeft: true, cutRight: false })
   assert.deepEqual(place({ start: '2026-12-19', end: '2027-01-10' }, r), { left: 26, span: 2, cutLeft: false, cutRight: true })
