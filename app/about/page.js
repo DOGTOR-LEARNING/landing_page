@@ -5,7 +5,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import CompanyInfo from '@/components/CompanyInfo'
 import { getMessages } from '@/lib/i18n/messages'
-import { MARKET_GLOBAL, normalizeMarket } from '@/lib/market'
+import { MARKET_GLOBAL, MARKET_TW, normalizeMarket, siteUrl } from '@/lib/market'
 import StoreButtons from '@/components/StoreButtons'
 import styles from './page.module.css'
 
@@ -120,6 +120,25 @@ export default async function About() {
                 ))}
               </div>
             </section>
+
+            {/* 兩個市場的網站在正文互相引用（footer 之外），讓搜尋引擎與 AI
+                把 dogtor 與 global 兩站視為同一個品牌的兩個版本。 */}
+            {m.about.editions && (
+              <section className={styles.section}>
+                <h2 className={styles.sectionTitle}>{m.about.editions.title}</h2>
+                <p className={styles.text}>
+                  {m.about.editions.before}
+                  <a
+                    href={siteUrl(isGlobal ? MARKET_TW : MARKET_GLOBAL)}
+                    hrefLang={isGlobal ? 'zh-TW' : 'en'}
+                    className={styles.inlineLink}
+                  >
+                    {m.about.editions.linkText}
+                  </a>
+                  {m.about.editions.after}
+                </p>
+              </section>
+            )}
 
             <CompanyInfo messages={m} locale={locale} />
 

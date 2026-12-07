@@ -250,3 +250,13 @@
   line-height: 1.65;
   font-size: 0.95rem;
 }
+
+.inlineLink {
+  color: var(--accent-orange-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inlineLink:hover {
+  color: #fff;
+}
