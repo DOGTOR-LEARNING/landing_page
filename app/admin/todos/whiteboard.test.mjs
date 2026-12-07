@@ -1,7 +1,7 @@
 // Run: node --test app/admin/todos/whiteboard.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BOARD_H, GROUP_W, byCategory, columns, isIdle, groupHeight, groupStats, hotCategories, layout, peopleIn, titleSize, toFraction } from './whiteboard.mjs'
+import { GROUP_W, byCategory, columns, isIdle, groupHeight, groupStats, hotCategories, layout, peopleIn, titleSize } from './whiteboard.mjs'
 
 const NOW = Date.parse('2026-12-07T04:00:00Z')
 const AREAS = [
@@ -37,23 +37,28 @@ test('title size grows with heat and stops at 26px', () => {
 })
 
 test('hot categories are the busiest ones with any heat, at most three', () => {
-  const stats = new Map([[10, { heat: 2 }], [11, { heat: 5 }], [12, { heat: 0 }]])
+  const stats = new Map([[10, { heat: 2, rank: 2 }], [11, { heat: 5, rank: 5 }], [12, { heat: 0, rank: 4 }]])
   assert.deepEqual(hotCategories(AREAS, stats).map(a => a.id), [11, 10])
 })
 
-test('unplaced categories fill the shortest column, below placed ones', () => {
-  const empty = { doing: [], todo: [], done: [] }
+test('categories are laid out by rank: the most important and busiest on top', () => {
+  const stats = new Map([[10, { doing: [], todo: [], done: [], rank: 0 }], [11, { doing: [], todo: [], done: [], rank: 6 }], [12, { doing: [], todo: [], done: [], rank: 2 }]])
   const width = GROUP_W * 2 + 20 // room for two columns
-  const cats = [
-    { id: 10, board_x: 0, board_y: 0 },
-    { id: 11, board_x: null, board_y: null },
-    { id: 12, board_x: null, board_y: null },
-  ]
-  const pos = layout(cats, () => empty, width)
-  assert.deepEqual(pos.get(10), { x: 0, y: 0 })
-  assert.deepEqual(pos.get(11), { x: width - columns(width).groupW, y: 0 }) // the empty column
-  assert.equal(pos.get(12).x, 0)
-  assert.equal(pos.get(12).y, groupHeight(empty) + 16) // under the placed one
+  const pos = layout([{ id: 10, sort_order: 0 }, { id: 11, sort_order: 1 }, { id: 12, sort_order: 2 }], id => stats.get(id), width)
+  assert.deepEqual(pos.get(11), { x: 0, y: 0 })
+  assert.deepEqual(pos.get(12), { x: width - columns(width).groupW, y: 0 })
+  assert.equal(pos.get(10).y, groupHeight(stats.get(11)) + 16) // the quietest goes last
+})
+
+test('rank adds two per open high-priority to-do; stickies list the important ones first', () => {
+  const stats = groupStats([
+    todo(1, { status: 'doing', priority: 'normal', due_date: '2026-12-08' }),
+    todo(2, { status: 'doing', priority: 'high' }),
+    todo(3, { priority: 'high' }),
+    todo(4, { status: 'doing', priority: 'normal', due_date: '2026-12-01' }),
+  ], NOW)
+  assert.equal(stats.rank, 3 * 2 + 2 * 2)
+  assert.deepEqual(stats.doing.map(t => t.id), [2, 4, 1])
 })
 
 test('a narrow area stacks every category in one column', () => {
@@ -75,13 +80,6 @@ test('only a category with nothing open or finished this week is idle', () => {
   assert.ok(isIdle({ doing: [], todo: [], done: [] }))
   assert.ok(!isIdle({ doing: [], todo: [todo(1)], done: [] }))
   assert.ok(!isIdle({ doing: [], todo: [], done: [todo(1)] }))
-})
-
-test('a dropped position is stored as fractions and clamped to the area', () => {
-  const width = GROUP_W + 100 // one column, 100px to spare
-  assert.deepEqual(toFraction(0, (BOARD_H - 80) / 2, width), { board_x: 0, board_y: 0.5 })
-  assert.deepEqual(toFraction(59, 0, 460), { board_x: 0.25, board_y: 0 }) // two columns of 224: 236 to spare
-  assert.deepEqual(toFraction(-40, 99999, width), { board_x: 0, board_y: 1 })
 })
 
 test('stickies make a category taller, two to a row, at most four shown', () => {

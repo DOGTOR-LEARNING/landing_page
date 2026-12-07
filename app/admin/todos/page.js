@@ -237,7 +237,7 @@ function TodosPage() {
       {FOCUS_HINT[focus]}
       {focus === 'week' && noDue > 0 && <> 還有 <button className={page.linkButton} onClick={() => setFocus('nodue')}>{noDue} 件沒設期限</button>，不會出現在這裡。</>}
       {canManage && view === 'board' && <span className={page.dragTip}>可以把卡片拖到其他欄改狀態。</span>}
-      {canManage && view === 'whiteboard' && <span className={page.dragTip}>便利貼是進行中的任務：拖到其他分類就改分類，拖到下方的狀態列就改狀態；按住分類名稱左邊的把手可以移動整組。</span>}
+      {canManage && view === 'whiteboard' && <span className={page.dragTip}>便利貼是進行中的任務：拖到其他分類就改分類，拖到下方的狀態列就改狀態；分類依重要度與熱度自動排，越重要越上面；拖分類把手可以把整組移到其他大區塊。</span>}
     </p>}
     {message && <p className={styles.inlineMessage} role="status">{message}<button className={page.dismiss} onClick={() => setMessage('')} aria-label="關閉"><X size={14} /></button></p>}
     {view === 'whiteboard' ? <Whiteboard todos={visible} areas={areas} setAreas={setAreas} colors={colors} canManage={canManage} today={today} send={send}

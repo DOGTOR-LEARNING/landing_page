@@ -189,6 +189,7 @@ i.tlGuess { background: #dbe6f0; }
 
 .avatar { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; border-radius: 50%; color: #fff; font-weight: 800; line-height: 1; letter-spacing: -.02em; white-space: nowrap; user-select: none; }
 .avatarAgent { background: #3f4756; }
+.avatarPhoto { background-size: cover; background-position: center; background-repeat: no-repeat; text-shadow: 0 0 3px rgba(0,0,0,.85), 0 1px 2px rgba(0,0,0,.7); }
 .avatarNone { background: transparent; color: var(--ws-muted); border: 1.5px dashed var(--ws-line); }
 .avatarRow { display: inline-flex; align-items: center; gap: 4px; }
 .avatarPick { position: relative; display: inline-flex; padding: 2px; border: 2px solid transparent; border-radius: 50%; background: none; cursor: pointer; transition: border-color .15s, transform .15s; }

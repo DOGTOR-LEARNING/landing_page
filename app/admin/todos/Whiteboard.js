@@ -5,7 +5,7 @@ import styles from '../admin.module.css'
 import wb from './whiteboard.module.css'
 import Avatar from './Avatar'
 import { isOverdue } from './filters.mjs'
-import { AREA_STYLE, BOARD_H, GROUP_W, MAX_STICKIES, byCategory, categoriesOf, columns, groupHeight, isIdle, groupStats, hotCategories, layout, peopleIn, tilt, titleSize, toFraction, topAreas } from './whiteboard.mjs'
+import { AREA_STYLE, GROUP_W, MAX_STICKIES, byCategory, byRank, categoriesOf, columns, groupHeight, isIdle, groupStats, hotCategories, layout, peopleIn, tilt, titleSize, topAreas } from './whiteboard.mjs'
 
 const EMPTY = { doing: [], todo: [], done: [], heat: 0 }
 const DROP_STATUS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
@@ -13,8 +13,8 @@ const shortDate = d => d.slice(5).replace('-', '/')
 
 // The to-do board as a company whiteboard: three areas, the categories in each written
 // on the board, and every to-do in progress as a sticky note. Drag a sticky onto another
-// category to refile it, or onto the tray at the bottom to change its status; drag a
-// category by its handle to move it on the board, into another area if need be.
+// category to refile it, or onto the tray at the bottom to change its status. Categories
+// are ordered by importance and heat; drag one by its handle to move it into another area.
 export default function Whiteboard({ todos, areas, setAreas, colors, canManage, today, send, onOpen, onNew, onPatchTodo, onMessage }) {
   const [now] = useState(() => Date.now())
   const [drawer, setDrawer] = useState(null) // a category id, or 'none' for the unclassified pile
@@ -24,7 +24,6 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
   const [adding, setAdding] = useState(null) // the area a new category is being typed into
   const [widths, setWidths] = useState({})
   const canvases = useRef({})
-  const layouts = useRef({}) // area id -> { pos, width } as last drawn
 
   useEffect(() => {
     const observer = new ResizeObserver(entries => setWidths(w => {
@@ -85,9 +84,7 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
     if (getComputedStyle(groupEl).position === 'static') { setDrawer(cat.id); return }
     e.preventDefault()
     const start = { x: e.clientX, y: e.clientY }
-    const rect = groupEl.getBoundingClientRect()
-    const grab = { x: e.clientX - rect.left, y: e.clientY - rect.top }
-    let moved = false
+        let moved = false
     const onMove = ev => {
       const dx = ev.clientX - start.x, dy = ev.clientY - start.y
       if (!moved && Math.hypot(dx, dy) < 4) return
@@ -104,18 +101,8 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
         const r = canvases.current[top.id]?.getBoundingClientRect()
         return r && ev.clientX >= r.left && ev.clientX <= r.right
       }) || topOf(cat)
-      const box = canvases.current[target.id].getBoundingClientRect()
-      const fraction = toFraction(ev.clientX - box.left - grab.x, ev.clientY - box.top - grab.y, box.width)
-      // Pin the categories still placed automatically where they are now, or moving one would reshuffle the rest.
-      for (const areaId of new Set([cat.parent_id, target.id])) {
-        const drawn = layouts.current[areaId]
-        if (!drawn) continue
-        for (const other of categoriesOf(areas, areaId)) {
-          const at = drawn.pos.get(other.id)
-          if (other.id !== cat.id && at && (other.board_x == null || other.board_y == null)) saveArea(other.id, toFraction(at.x, at.y, drawn.width), true)
-        }
-      }
-      saveArea(cat.id, { ...fraction, ...(target.id !== cat.parent_id ? { parent_id: target.id } : {}) }, true)
+      // The board orders categories itself (most important on top), so a drop only changes the area.
+      if (target.id !== cat.parent_id) saveArea(cat.id, { parent_id: target.id })
     }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
@@ -155,12 +142,11 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
         const style = AREA_STYLE[top.key] || AREA_STYLE.dogtor
         const all = categoriesOf(areas, top.id)
         // Keep a category on the board while a sticky is being dragged out of it, so the drop has somewhere to go back to.
-        const cats = all.filter(c => !isIdle(statsOf(c.id)) || dragTodo?.area_id === c.id)
+        const cats = all.filter(c => !isIdle(statsOf(c.id)) || dragTodo?.area_id === c.id).sort(byRank(statsOf))
         const idle = all.filter(c => !cats.includes(c))
         const width = widths[top.id] || GROUP_W
         const { groupW } = columns(width)
         const pos = layout(cats, statsOf, width)
-        layouts.current[top.id] = { pos, width }
         const height = Math.max(cats.length ? 260 : 40, ...cats.map(c => pos.get(c.id).y + groupHeight(statsOf(c.id)) + 30))
         const openCount = all.reduce((n, c) => n + statsOf(c.id).doing.length + statsOf(c.id).todo.length, 0)
         return <section key={top.id} className={wb.zone} style={{ background: style.tint }}>
