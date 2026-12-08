@@ -1,11 +1,31 @@
 .wrap { position: relative; }
 .hot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
-.hotLabel { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #b9481e; margin-right: 4px; }
-.hotChip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 14px; border: 1px solid var(--ws-line); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
+.hotLabel { display: inline-flex; align-items: center; gap: 5px; margin: 0 4px 0 0; font-size: 13px; font-weight: 800; color: #b9481e; }
+.hotList { display: contents; }
+.hotChip { display: flex; max-width: 100%; padding: 8px 14px; border: 1px solid var(--ws-line); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
 .hotChip:hover { border-color: var(--ws-orange); transform: translateY(-1px); }
-.hotChip span { font-size: 11px; font-weight: 800; }
+.hotChip:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: -2px; }
+.hotDetails { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.hotArea { font-size: 11px; font-weight: 800; }
 .hotChip strong { font-size: 15px; font-weight: 800; color: var(--ws-text); }
-.hotChip em { font-style: normal; font-size: 12px; color: var(--ws-muted); }
+.hotStats { font-size: 12px; color: var(--ws-muted); }
+.hotChevron { display: none; }
+
+@media (max-width: 760px) {
+  .hot { display: grid; gap: 8px; margin-bottom: 16px; }
+  .hotLabel { margin: 0; padding-inline: 2px; gap: 6px; font-size: 14px; color: var(--ws-text); }
+  .hotLabel svg { color: var(--ws-orange-dark); }
+  .hotList { display: grid; min-width: 0; border: 1px solid var(--ws-line); border-radius: 14px; background: #fff; }
+  .hotChip { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 12px; border: 0; border-radius: 0; background: transparent; transition: background-color .15s; }
+  .hotChip:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+  .hotChip:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+  .hotChip + .hotChip { border-top: 1px solid var(--ws-line); }
+  .hotChip:hover { border-color: var(--ws-line); background: #f7fafc; transform: none; }
+  .hotDetails { gap: 2px; }
+  .hotChip strong { line-height: 1.35; }
+  .hotStats { line-height: 1.4; }
+  .hotChevron { display: block; color: var(--ws-muted); }
+}
 
 .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .zone { border-radius: 22px; padding: 14px 14px 18px; min-width: 0; }

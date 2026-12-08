@@ -28,7 +28,7 @@ const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 const ACTION = { created: '建立任務', imported: '從 Notion 匯入', synced: 'Notion 同步', estimated: '預估', pm_progress: '回報進度' }
 // Reorganizing the board (putting to-dos together, taking them apart) is not progress.
 const NOT_PROGRESS = new Set(['classified', 'merged', 'merged_away', 'unmerged', 'merge_reason', 'merge', 'contribution'])
-const HISTORY_SHOWN = 4 // the newest rows; the rest open on request
+const HISTORY_SHOWN = 10
 
 // Each owner's own estimated hours of a task: their parts when it has parts, else all of it
 // for the assignee. { userId: hours }

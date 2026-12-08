@@ -1,6 +1,6 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
-import { Archive, Flame, GripVertical, Plus, Sparkles, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Archive, ChevronRight, Flame, GripVertical, Plus, Sparkles, X } from 'lucide-react'
 import styles from '../admin.module.css'
 import wb from './whiteboard.module.css'
 import Avatar from './Avatar'
@@ -17,6 +17,7 @@ const shortDate = d => d.slice(5).replace('-', '/')
 // category to refile it, or onto the tray at the bottom to change its status. Categories
 // are ordered by importance and heat; drag one by its handle to move it into another area.
 export default function Whiteboard({ todos, areas, setAreas, colors, canManage, today, send, onOpen, onNew, onPatchTodo, onMessage }) {
+  const hotTitleId = useId()
   const [now] = useState(() => Date.now())
   const [drawer, setDrawer] = useState(null) // a category id, or 'none' for the unclassified pile
   const [dragTodo, setDragTodo] = useState(null)
@@ -128,18 +129,26 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
   if (!tops.length) return <p className={styles.emptyState}>正在載入白板…</p>
 
   return <div className={wb.wrap}>
-    {hot.length > 0 && <div className={wb.hot}>
-      <span className={wb.hotLabel}><Flame size={15} />本週主力方向</span>
-      {hot.map(cat => {
-        const s = statsOf(cat.id), style = AREA_STYLE[topOf(cat)?.key] || AREA_STYLE.dogtor
-        const people = peopleIn([...s.doing, ...s.todo]).length
-        return <button key={cat.id} type="button" className={wb.hotChip} onClick={() => setDrawer(cat.id)}>
-          <span style={{ color: style.ink }}>{topOf(cat)?.name}</span>
-          <strong>{cat.name}</strong>
-          <em>{[people && `${people} 人`, s.doing.length && `${s.doing.length} 件進行中`, s.done.length && `本週完成 ${s.done.length}`].filter(Boolean).join(' · ')}</em>
-        </button>
-      })}
-    </div>}
+    {hot.length > 0 && <section className={wb.hot} aria-labelledby={hotTitleId}>
+      <h2 id={hotTitleId} className={wb.hotLabel}><Flame size={15} aria-hidden="true" />本週主力方向</h2>
+      <div className={wb.hotList}>
+        {hot.map(cat => {
+          const top = topOf(cat)
+          const style = AREA_STYLE[top?.key] || AREA_STYLE.dogtor
+          const s = statsOf(cat.id)
+          const people = peopleIn([...s.doing, ...s.todo]).length
+          const summary = [people && `${people} 人`, s.doing.length && `${s.doing.length} 件進行中`, s.done.length && `本週完成 ${s.done.length}`].filter(Boolean).join(' · ')
+          return <button key={cat.id} type="button" className={wb.hotChip} onClick={() => setDrawer(cat.id)}>
+            <span className={wb.hotDetails}>
+              <span className={wb.hotArea} style={{ color: style.ink }}>{top?.name}</span>
+              <strong>{cat.name}</strong>
+              <span className={wb.hotStats}>{summary}</span>
+            </span>
+            <ChevronRight size={17} className={wb.hotChevron} aria-hidden="true" />
+          </button>
+        })}
+      </div>
+    </section>}
 
     <div className={wb.board}>
       {tops.map(top => {
