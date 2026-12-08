@@ -76,3 +76,6 @@
   .canvas { min-height: 0 !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 10px; }
   .group { position: static; width: auto !important; transform: none !important; }
 }
+
+.stickyPeople { display: inline-flex; align-items: center; gap: 4px; }
+.stickySteps { padding: 0 5px; border-radius: 999px; background: rgba(255,255,255,.55); font-size: 10px; font-weight: 800; line-height: 16px; }

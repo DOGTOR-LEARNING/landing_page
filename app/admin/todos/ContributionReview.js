@@ -5,7 +5,7 @@ import styles from '../admin.module.css'
 import page from './todos.module.css'
 import { taipeiToday, weekRange } from './filters.mjs'
 import Avatar from './Avatar'
-import { MAX_POINTS, fillPoints } from './contributions.mjs'
+import { MAX_POINTS, defaultContributors, fillPoints } from './contributions.mjs'
 import AreaTag from './AreaTag'
 import { AREA_STYLE, groupByArea } from './whiteboard.mjs'
 
@@ -224,9 +224,8 @@ function TaskHistory({ events, names }) {
 function ReviewDialog({ task, estimate, members, colors, week, send, onClose, onSaved }) {
   const previous = task.review?.allocations || []
   const selectable = members.filter(member => member.selectable || previous.some(item => item.user_id === member.id))
-  const assignee = selectable.find(member => member.id === task.todo.assignee?.id && task.todo.assignee.type === 'user')
   const [rows, setRows] = useState(() => previous.length ? previous.map(item => ({ user_id: item.user_id, points: item.points }))
-    : assignee ? [{ user_id: assignee.id, points: '' }] : [])
+    : defaultContributors(task.todo, selectable).map(user_id => ({ user_id, points: '' })))
   const [reason, setReason] = useState(task.review?.reason || '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -251,7 +250,7 @@ function ReviewDialog({ task, estimate, members, colors, week, send, onClose, on
     event.preventDefault()
     if (!rows.length) { setError('請先選擇貢獻者，或按「不計點」。'); return }
     const filled = fillPoints(rows, estimate)
-    if (!filled) { setError(estimate ? '多人分配時，請為每位貢獻者選擇點數（最多留一位不選，會分到估點剩下的點數）。' : '這項任務沒有估點，請選擇點數。'); return }
+    if (!filled) { setError(estimate ? '估點剩下的點數不夠分給沒選點的人（每人至少 1 點），請為他們選擇點數。' : '這項任務沒有估點，請選擇點數。'); return }
     const sum = sumPoints(filled)
     if (sum < 1 || sum > MAX_POINTS) { setError('這項任務的總點數要介於 1–10 點。'); return }
     submit(filled.map(row => ({ user_id: row.user_id, points: Number(row.points) })), reason.trim() || DEFAULT_REASON)
@@ -272,7 +271,8 @@ function ReviewDialog({ task, estimate, members, colors, week, send, onClose, on
   }
 
   const addReason = text => setReason(current => current.includes(text) ? current : current.trim() ? `${current.trim()}，${text}` : text)
-  const fallback = rows.length === 1 && rows[0].points === '' && estimate
+  const guessed = rows.some(row => row.points === '') && estimate ? fillPoints(rows, estimate) : null
+  const fallback = Boolean(guessed)
 
   return <div className={styles.modalOverlay}>
     <form className={`${styles.modal} ${styles.employeeModal} ${page.reviewModal}`} role="dialog" aria-modal="true" aria-labelledby="contribution-review-title" onSubmit={save}>
@@ -298,7 +298,7 @@ function ReviewDialog({ task, estimate, members, colors, week, send, onClose, on
         </div>}
         <div className={page.contributionParts}>
           <span />
-          <strong className={total > MAX_POINTS ? page.reviewOver : undefined}>總計 {fallback ? `${estimate}（照估點）` : total} / {MAX_POINTS} 點</strong>
+          <strong className={total > MAX_POINTS ? page.reviewOver : undefined}>總計 {fallback ? `${sumPoints(guessed)}（照估點分）` : total} / {MAX_POINTS} 點</strong>
         </div>
         <label className={styles.fieldGroup}><span className={styles.label}>評分理由</span>
           <div className={page.quickReasons}>{QUICK_REASONS.map(text => <button key={text} type="button" disabled={busy}

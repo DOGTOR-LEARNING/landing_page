@@ -120,14 +120,18 @@ export function groupByArea(items, areas, areaIdOf) {
 // A small, stable tilt per sticky so the board looks hand-placed.
 export const tilt = id => ((id * 37) % 7 - 3) * 0.6
 
-// People working on a category, most to-dos first.
+// People working on a category (assignees and step owners), most to-dos first.
 export function peopleIn(todos) {
   const count = new Map()
   for (const t of todos) {
-    if (t.assignee?.type !== 'user') continue
-    const entry = count.get(t.assignee.id) || { assignee: t.assignee, n: 0 }
-    entry.n += 1
-    count.set(t.assignee.id, entry)
+    const hands = new Map()
+    if (t.assignee?.type === 'user') hands.set(t.assignee.id, t.assignee)
+    for (const s of t.steps || []) if (s.assignee?.id && !hands.has(s.assignee.id)) hands.set(s.assignee.id, s.assignee)
+    for (const [id, assignee] of hands) {
+      const entry = count.get(id) || { assignee, n: 0 }
+      entry.n += 1
+      count.set(id, entry)
+    }
   }
   return [...count.values()].sort((a, b) => b.n - a.n).map(e => e.assignee)
 }

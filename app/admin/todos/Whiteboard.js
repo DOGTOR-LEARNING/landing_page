@@ -4,6 +4,7 @@ import { Archive, Flame, GripVertical, Plus, Sparkles, X } from 'lucide-react'
 import styles from '../admin.module.css'
 import wb from './whiteboard.module.css'
 import Avatar from './Avatar'
+import { stepProgress } from './steps.mjs'
 import { isOverdue } from './filters.mjs'
 import { AREA_STYLE, GROUP_W, MAX_STICKIES, byCategory, byRank, categoriesOf, columns, groupHeight, isIdle, groupStats, hotCategories, layout, peopleIn, tilt, titleSize, topAreas } from './whiteboard.mjs'
 
@@ -115,7 +116,8 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
       onDragStart={e => startDrag(e, t)} onDragEnd={endDrag} onClick={e => { e.stopPropagation(); onOpen(t) }} title={t.title}>
       <span className={wb.stickyTitle}>{t.title}</span>
       <span className={wb.stickyFoot}>
-        <Avatar assignee={t.assignee} colors={colors} size={20} />
+        <span className={wb.stickyPeople}><Avatar assignee={t.assignee} colors={colors} size={20} />
+          {t.steps?.length > 0 && <span className={wb.stickySteps} title="步驟（完成／全部）">{stepProgress(t.steps)}</span>}</span>
         {t.due_date && <span className={overdue ? wb.late : ''}>{shortDate(t.due_date)}</span>}
       </span>
     </button>
