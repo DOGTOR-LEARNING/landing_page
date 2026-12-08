@@ -2,10 +2,12 @@
 
 export const MAX_POINTS = 10
 
-// The points each contributor gets when the reviewer leaves some unpicked: what the estimate
-// leaves after the picked ones, split evenly over the unpicked (earlier rows get the remainder),
-// each at least 1. Returns the rows with points filled in, or null when that cannot be worked out.
+// The points each contributor gets when the reviewer leaves some unpicked: their own part's
+// estimate when they have one; the others share what the estimate leaves after that, evenly
+// (earlier rows get the remainder), each at least 1. Returns the rows with points filled in,
+// or null when that cannot be worked out.
 export function fillPoints(rows, estimate) {
+  rows = rows.map(row => row.points === '' && row.estimate ? { ...row, points: row.estimate } : row)
   const blank = rows.filter(row => row.points === '')
   if (!blank.length) return rows
   const picked = rows.reduce((total, row) => total + (row.points === '' ? 0 : Number(row.points)), 0)
@@ -21,15 +23,16 @@ export function fillPoints(rows, estimate) {
   })
 }
 
-// Who to list by default and with how many points: every part's owner (in part order) with
-// their own parts' hours, else the assignee (points left to the estimate: '').
+// Who to list by default: every part's owner (in part order) with their own parts' hours as
+// `estimate`, else the assignee. Points are left unpicked (''): scoring without picking gives
+// each person their own estimate.
 export function defaultContributors(todo, members) {
   const rows = []
   for (const s of todo.steps || []) {
     if (!s.assignee?.id) continue
     let row = rows.find(r => r.user_id === s.assignee.id)
     if (!row) rows.push(row = { user_id: s.assignee.id, points: '' })
-    if (s.estimate_points) row.points = Math.min((row.points || 0) + s.estimate_points, MAX_POINTS)
+    if (s.estimate_points) row.estimate = Math.min((row.estimate || 0) + s.estimate_points, MAX_POINTS)
   }
   if (!rows.length && todo.assignee?.type === 'user') rows.push({ user_id: todo.assignee.id, points: '' })
   return rows.filter(row => members.some(m => m.id === row.user_id))

@@ -7,6 +7,7 @@ import { taipeiToday, weekRange } from './filters.mjs'
 import Avatar from './Avatar'
 import { MAX_POINTS, defaultContributors, fillPoints, pointsLimit } from './contributions.mjs'
 import AreaTag from './AreaTag'
+import { pointsByOwner } from './steps.mjs'
 import { AREA_STYLE, groupByArea } from './whiteboard.mjs'
 
 const POINTS = Array.from({ length: MAX_POINTS }, (_, index) => index + 1) // 1–10; a task worth nothing is「不計點」
@@ -25,6 +26,17 @@ const PRIORITY = { high: '高', normal: '中', low: '低' }
 const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估點數', contribution: '貢獻點數' }
 const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 const ACTION = { created: '建立任務', imported: '從 Notion 匯入', synced: 'Notion 同步', estimated: '預估', pm_progress: '回報進度' }
+// Reorganizing the board (putting to-dos together, taking them apart) is not progress.
+const NOT_PROGRESS = new Set(['classified', 'merged', 'merged_away', 'unmerged', 'merge_reason', 'merge', 'contribution'])
+const HISTORY_SHOWN = 4 // the newest rows; the rest open on request
+
+// Each owner's own estimated hours of a task: their parts when it has parts, else all of it
+// for the assignee. { userId: hours }
+export function ownerHours(todo) {
+  const own = pointsByOwner(todo.steps)
+  if (Object.keys(own).length) return own
+  return todo.assignee?.type === 'user' && todo.estimate_points ? { [todo.assignee.id]: todo.estimate_points } : {}
+}
 
 // The first estimate a task ever had, before anyone changed it.
 export function originalEstimate(events) {
@@ -123,6 +135,9 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
   const members = new Map(data?.members.map(member => [member.id, member.name]))
   const person = id => ({ type: 'user', id, name: members.get(id) || `#${id}` })
   const pending = data?.tasks.filter(task => !task.review).length
+  // Each person's own estimated hours across the tasks still waiting for a score.
+  const pendingHours = {}
+  for (const task of data?.tasks || []) if (!task.review) for (const [id, hours] of Object.entries(ownerHours(task.todo))) pendingHours[id] = (pendingHours[id] || 0) + hours
 
   function changeWeek(next) {
     setMessage('')
@@ -145,10 +160,10 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
       {!data && error && <div className={styles.emptyState}><p role="alert">{error}</p><button type="button" className={styles.btnSecondary} onClick={() => refresh(week.start)}>重新載入</button></div>}
       {data && <>
         <table className={`${styles.dataTable} ${page.contributionTable}`} aria-label="各成員本週點數">
-          <thead><tr><th scope="col">成員</th><th scope="col">已評任務</th><th scope="col">待評任務</th><th scope="col">貢獻點數</th></tr></thead>
+          <thead><tr><th scope="col">成員</th><th scope="col">已評任務</th><th scope="col">待評任務</th><th scope="col">待評估點</th><th scope="col">貢獻點數</th></tr></thead>
           <tbody>{data.members.map(member => <tr key={member.id}>
             <th scope="row"><span className={page.contributionMember}><Avatar assignee={person(member.id)} colors={colors} size={28} title="" />{member.name}</span></th>
-            <td>{member.reviewed}</td><td>{member.pending}</td><td><strong>{member.points} 點</strong></td>
+            <td>{member.reviewed}</td><td>{member.pending}</td><td>{pendingHours[member.id] ? `${pendingHours[member.id]} 點` : '—'}</td><td><strong>{member.points} 點</strong></td>
           </tr>)}</tbody>
         </table>
         {data.unassigned > 0 && <p className={page.contributionFootnote}>{data.unassigned} 件待評任務尚無可列入統計的負責人，可在評分時指定貢獻者。</p>}
@@ -171,7 +186,8 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
           <li key={task.todo.id} className={`${page.contributionTask} ${flash.has(task.todo.id) ? page.contributionFlash : ''}`}>
             <div>
               <button type="button" className={`${page.linkButton} ${page.contributionTaskName}`} onClick={() => onOpenTodo(task.todo)}>#{task.todo.id} {task.todo.title}</button>
-              <p className={page.contributionMeta}><Avatar assignee={task.todo.assignee} colors={colors} size={20} />{formatDate(task.completed_at)} 完成 · {task.todo.assignee?.name || '未指派'}{task.todo.status !== 'done' && ' · 任務狀態已變更'}</p>
+              <p className={page.contributionMeta}>{formatDate(task.completed_at)} 完成{task.todo.status !== 'done' && ' · 任務狀態已變更'}</p>
+              <TaskOwners todo={task.todo} colors={colors} />
               {!task.review && <TaskHistory events={history(task.todo.id)} names={members} />}
             </div>
             <div>
@@ -182,7 +198,7 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
                 <p>評分人 {task.review.reviewer}</p>
               </> : <>
                 <span className={page.pointsPending}>待評分</span>
-                <EstimateNote todo={task.todo} events={history(task.todo.id)} />
+                <EstimateNote todo={task.todo} events={history(task.todo.id)} names={members} />
               </>}
             </div>
             {canManage && <button type="button" className={styles.smallButton} onClick={() => setEditing(task)} aria-label={`${task.review ? '調整評分' : '評分'}：${task.todo.title}`}>{task.review ? '調整評分' : '評分'}</button>}
@@ -197,23 +213,46 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
   </div>
 }
 
-function EstimateNote({ todo, events }) {
+// Who did the task and how: side by side with「＋」when they did it together, in order with
+// 「→」when one handed it to the next; each with their own part and hours.
+function TaskOwners({ todo, colors }) {
+  const steps = todo.steps || []
+  if (!steps.length) return <p className={page.contributionOwners}><span className={page.ownerPart}><Avatar assignee={todo.assignee} colors={colors} size={22} />
+    <span>{todo.assignee?.name || '未指派'}</span>{todo.estimate_points ? <b>{todo.estimate_points} 點</b> : null}</span></p>
+  const relay = todo.steps_mode === 'relay'
+  return <p className={page.contributionOwners} aria-label={relay ? '接力' : '一起做'}>
+    <em className={relay ? page.flowRelay : page.flowTogether}>{relay ? '接力' : '一起做'}</em>
+    {steps.map((s, i) => <span key={s.id} className={page.ownerPart}>
+      {i > 0 && <i className={page.flowJoin} aria-hidden="true">{relay ? '→' : '＋'}</i>}
+      {s.assignee ? <Avatar assignee={s.assignee} colors={colors} size={22} /> : <span className={page.stepNobody} />}
+      <span><strong>{s.assignee?.name || '未指派'}</strong>{relay || steps.some(x => x.title !== s.title) ? <small>{s.title}</small> : null}</span>
+      {s.estimate_points ? <b>{s.estimate_points} 點</b> : null}
+    </span>)}
+  </p>
+}
+
+function EstimateNote({ todo, events, names }) {
   const now = todo.estimate_points || null
   const original = events ? originalEstimate(events) ?? now : now
   if (!now) return <p>沒有預估點數</p>
-  return <p className={page.contributionEstimate}>估點 <strong>{now} 點</strong>{original && original !== now && `（原預估 ${original} 點）`}
+  const own = Object.entries(pointsByOwner(todo.steps))
+  return <p className={page.contributionEstimate}>估點 <strong>{now} 點</strong>
+    {own.length > 1 ? `（${own.map(([id, hours]) => `${names.get(Number(id)) || `#${id}`} ${hours}`).join('、')}）` : original && original !== now && `（原預估 ${original} 點）`}
     {todo.estimate_source === 'ai' && todo.estimate_reason && <span>AI：{todo.estimate_reason}</span>}</p>
 }
 
 function TaskHistory({ events, names }) {
+  const [all, setAll] = useState(false)
   if (events === undefined) return <p className={page.contributionHistoryNote}>正在載入進度紀錄…</p>
   if (events === null) return <p className={page.contributionHistoryNote}>進度紀錄載入失敗</p>
-  const rows = [...events].filter(event => event.action !== 'contribution').sort((a, b) => a.id - b.id)
+  const rows = [...events].filter(event => !NOT_PROGRESS.has(event.action) && !event.undone).sort((a, b) => a.id - b.id)
     .map(event => ({ event, lines: changeLines(event, names) }))
     .filter(({ event, lines }) => lines.length || event.action === 'created' || event.action === 'imported')
   if (!rows.length) return <p className={page.contributionHistoryNote}>沒有進度紀錄</p>
+  const hidden = all ? 0 : Math.max(0, rows.length - HISTORY_SHOWN)
   return <ol className={page.contributionHistory} aria-label="進度紀錄">
-    {rows.map(({ event, lines }) => <li key={event.id} className={event.undone ? page.contributionUndone : undefined}>
+    {hidden > 0 && <li><button type="button" className={page.linkButton} onClick={() => setAll(true)}>顯示較早的 {hidden} 筆</button></li>}
+    {rows.slice(hidden).map(({ event, lines }) => <li key={event.id} className={event.undone ? page.contributionUndone : undefined}>
       <time dateTime={event.created_at}>{event.created_at ? timeLabel.format(new Date(event.created_at)) : ''}</time>
       <span><b>{event.actor || (event.action === 'imported' || event.action === 'synced' ? 'Notion' : '系統')}</b>
         {' '}{ACTION[event.action] && (lines.length ? `${ACTION[event.action]}：` : ACTION[event.action])}{lines.join('；')}{event.undone && '（已復原）'}</span>
@@ -234,6 +273,8 @@ function ReviewDialog({ task, estimate, members, colors, week, send, onClose, on
   const others = selectable.filter(member => !rows.some(row => row.user_id === member.id))
   const nameOf = id => members.find(member => member.id === id)?.name || `#${id}`
 
+  // The dashed mark: the person's own part, or the task's estimate when one person does it all.
+  const rowEstimate = row => row.estimate || (rows.length === 1 && !rows.some(r => r.estimate) ? estimate : null)
   const setPoints = (id, points) => setRows(current => current.map(row => row.user_id === id ? { ...row, points } : row))
 
   async function submit(allocations, text, done) {
@@ -279,15 +320,16 @@ function ReviewDialog({ task, estimate, members, colors, week, send, onClose, on
     <form className={`${styles.modal} ${styles.employeeModal} ${page.reviewModal}`} role="dialog" aria-modal="true" aria-labelledby="contribution-review-title" onSubmit={save}>
       <button type="button" className={styles.modalClose} disabled={busy} onClick={onClose} aria-label="關閉"><X size={18} /></button>
       <h2 id="contribution-review-title">#{task.todo.id} {task.todo.title}</h2>
-      <p className={styles.hint}>每項成果共 1–10 點，多人協作時可在同一項任務內分配。{estimate ? ` 目前估點 ${estimate} 點（橘色虛線）；沒選點數直接評分，就照估點給分。` : ''}</p>
+      <p className={styles.hint}>{rows.some(row => row.estimate) ? '每個人的橘色虛線是他自己那格的估點；沒選點數直接評分，就照各自的估點給分。每人最多 10 點。'
+        : `每項成果共 1–10 點，多人協作時可在同一項任務內分配。${estimate ? ` 目前估點 ${estimate} 點（橘色虛線）；沒選點數直接評分，就照估點給分。` : ''}`}</p>
       <div className={styles.form}>
         {rows.length === 0 && <p className={page.reviewEmpty}>從下方選擇貢獻者。</p>}
         {rows.map(row => <div className={page.reviewRow} key={row.user_id}>
-          <span className={page.reviewWho}><Avatar assignee={{ type: 'user', id: row.user_id, name: nameOf(row.user_id) }} colors={colors} size={30} title="" /><span>{nameOf(row.user_id)}</span></span>
+          <span className={page.reviewWho}><Avatar assignee={{ type: 'user', id: row.user_id, name: nameOf(row.user_id) }} colors={colors} size={30} title="" /><span>{nameOf(row.user_id)}{row.estimate ? <small>估 {row.estimate} 點</small> : null}</span></span>
           <div className={page.pointPicker} role="radiogroup" aria-label={`${nameOf(row.user_id)} 的點數`}>
             {POINTS.map(points => <button key={points} type="button" role="radio" aria-checked={row.points === points} disabled={busy}
-              className={`${page.pointChoice} ${row.points === points ? page.pointChoiceActive : ''} ${estimate === points && row.points !== points ? page.pointChoiceEstimate : ''}`}
-              title={estimate === points ? '目前估點' : undefined} onClick={() => setPoints(row.user_id, points)}>{points}</button>)}
+              className={`${page.pointChoice} ${row.points === points ? page.pointChoiceActive : ''} ${rowEstimate(row) === points && row.points !== points ? page.pointChoiceEstimate : ''}`}
+              title={rowEstimate(row) === points ? '估點' : undefined} onClick={() => setPoints(row.user_id, points)}>{points}</button>)}
           </div>
           <button className={page.reviewRemove} type="button" disabled={busy} aria-label={`移除 ${nameOf(row.user_id)}`} onClick={() => setRows(current => current.filter(item => item.user_id !== row.user_id))}><X size={14} /></button>
         </div>)}

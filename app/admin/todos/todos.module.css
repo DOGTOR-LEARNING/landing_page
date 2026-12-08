@@ -292,3 +292,14 @@ i.tlGuessEnd { background: #dbe6f0; border-left: 0; }
 .ownerNames { font-size: 12px; font-weight: 700; color: var(--ws-text, #1f2933); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
 .ownerTurn > * { box-shadow: 0 0 0 2px var(--ws-orange) !important; }
 .partsTotal { align-self: center; font-size: 13px; font-weight: 700; color: var(--ws-muted); }
+.contributionOwners { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin: 6px 0 0; font-size: 12px; color: var(--ws-muted); }
+.ownerPart { display: inline-flex; align-items: center; gap: 5px; }
+.ownerPart > span { display: inline-flex; flex-direction: column; line-height: 1.25; }
+.ownerPart strong { color: var(--ws-text, #1f2933); font-size: 12px; }
+.ownerPart small { color: var(--ws-soft); font-size: 11px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ownerPart b { padding: 0 6px; border-radius: 999px; background: #fff4e0; color: #9a5a00; font-size: 11px; }
+.flowJoin { margin: 0 6px 0 2px; font-style: normal; font-weight: 800; color: var(--ws-orange); font-size: 14px; }
+.flowTogether, .flowRelay { margin-right: 4px; padding: 1px 8px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 800; }
+.flowTogether { background: #e7f6ef; color: #17805d; }
+.flowRelay { background: #eef0ff; color: #4b55c4; }
+.reviewWho small { display: block; font-size: 11px; color: #9a5a00; font-weight: 700; }
