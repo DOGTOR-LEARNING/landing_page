@@ -1,7 +1,7 @@
 // Run: node --test app/admin/todos/whiteboard.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { GROUP_W, byCategory, columns, isIdle, groupHeight, groupStats, hotCategories, layout, peopleIn, titleSize } from './whiteboard.mjs'
+import { GROUP_W, byCategory, groupByArea, columns, isIdle, groupHeight, groupStats, hotCategories, layout, peopleIn, titleSize } from './whiteboard.mjs'
 
 const NOW = Date.parse('2026-12-07T04:00:00Z')
 const AREAS = [
@@ -107,4 +107,15 @@ test('stickies are the open to-dos of this week: dated into it, undated and rece
     todo(5, { ...base, status: 'doing', due_date: '2026-12-10' }),
   ], NOW, today)
   assert.deepEqual(stats.week.map(t => t.id), [5, 3, 1, 2]) // in progress first, then by due date
+})
+
+test('groupByArea: areas in order, categories in order, unclassified last', () => {
+  const areas = [
+    { id: 1, parent_id: null, sort_order: 1 }, { id: 2, parent_id: null, sort_order: 0 },
+    { id: 10, parent_id: 1, sort_order: 0 }, { id: 20, parent_id: 2, sort_order: 1 }, { id: 21, parent_id: 2, sort_order: 0 },
+  ]
+  const items = [{ id: 'a', area: 10 }, { id: 'b', area: null }, { id: 'c', area: 20 }, { id: 'd', area: 21 }, { id: 'e', area: 20 }, { id: 'f', area: 1 }]
+  const groups = groupByArea(items, areas, i => i.area)
+  assert.deepEqual(groups.map(g => [g.area?.id ?? null, g.items.map(i => i.id)]), [[21, ['d']], [20, ['c', 'e']], [10, ['a']], [null, ['b', 'f']]])
+  assert.equal(groups[0].top.id, 2)
 })

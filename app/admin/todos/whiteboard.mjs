@@ -98,6 +98,25 @@ export function layout(categories, statsOf, width) {
   return placed
 }
 
+// Items grouped by category, in board order: area by area, each area's categories in
+// their own order; items with no (or an unknown) category last, under area null.
+// Returns [{ area, top, items }], keeping each group's items in the order given.
+export function groupByArea(items, areas, areaIdOf) {
+  const byId = new Map(areas.map(a => [a.id, a]))
+  const groups = new Map()
+  for (const item of items) {
+    const area = byId.get(areaIdOf(item))
+    const key = area?.parent_id ? area.id : null
+    if (!groups.has(key)) groups.set(key, { area: key ? area : null, top: key ? byId.get(area.parent_id) : null, items: [] })
+    groups.get(key).items.push(item)
+  }
+  const rank = g => g.area ? [g.top?.sort_order ?? 0, g.area.sort_order ?? 0, g.area.id] : [Infinity, 0, 0]
+  return [...groups.values()].sort((a, b) => {
+    const [x, y] = [rank(a), rank(b)]
+    return (x[0] - y[0]) || (x[1] - y[1]) || (x[2] - y[2]) || 0
+  })
+}
+
 // A small, stable tilt per sticky so the board looks hand-placed.
 export const tilt = id => ((id * 37) % 7 - 3) * 0.6
 

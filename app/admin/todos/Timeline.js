@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import styles from '../admin.module.css'
 import page from './todos.module.css'
+import AreaTag from './AreaTag'
 import { KINDS, SPANS, addDays, daysBetween, dueText, lanes, md, place, range } from './timeline.mjs'
 
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成' }
@@ -10,7 +11,7 @@ const PRIORITY = { high: '高', low: '低' }
 const HIDDEN_KEY = 'todoTimelineHidden'
 const TIP_WIDTH = 280
 
-export default function Timeline({ todos, today, name, onOpen, onShowNoDue }) {
+export default function Timeline({ todos, today, name, onOpen, onShowNoDue, areas = [] }) {
   const [weeks, setWeeks] = useState(4)
   const [offset, setOffset] = useState(0)
   const [hidden, setHidden] = useState(() => new Set())
@@ -68,7 +69,7 @@ export default function Timeline({ todos, today, name, onOpen, onShowNoDue }) {
           const due = <span className={`${page.tlDue} ${kind === 'late' ? page.tlDueLate : ''}`}>{t.status === 'done' ? '✓ ' : ''}{md(bar.end)}</span>
           const hover = { onMouseEnter: e => setTip({ t, bar, kind, name: g.name, x: e.clientX, y: e.clientY }), onMouseMove: e => setTip(p => p && { ...p, x: e.clientX, y: e.clientY }), onMouseLeave: () => setTip(null) }
           return <div key={t.id} className={`${page.tlRow} ${tip?.t.id === t.id ? page.tlRowHover : ''}`}>
-            <button className={page.tlLabel} onClick={() => onOpen(t)} {...hover}><span className={page.id}>#{t.id}</span> {t.title}</button>
+            <button className={page.tlLabel} onClick={() => onOpen(t)} {...hover}><AreaTag areas={areas} id={t.area_id} /><span className={page.id}>#{t.id}</span> {t.title}</button>
             <div className={page.tlTrack} style={{ ...cols, ...track }}>
               {todayAt >= 0 && todayAt < r.days && <span className={page.tlToday} style={{ left: `calc(100% * ${todayAt + 0.5} / ${r.days})` }} />}
               <button className={`${page.tlBar} ${KIND_CLASS[kind]} ${bar.guessedStart ? page.tlGuess : ''} ${bar.guessedEnd ? page.tlGuessEnd : ''} ${at.cutLeft ? page.tlCutLeft : ''} ${at.cutRight ? page.tlCutRight : page.tlEnd}`}

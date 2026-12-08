@@ -5,6 +5,8 @@ import styles from '../admin.module.css'
 import page from './todos.module.css'
 import { taipeiToday, weekRange } from './filters.mjs'
 import Avatar from './Avatar'
+import AreaTag from './AreaTag'
+import { AREA_STYLE, groupByArea } from './whiteboard.mjs'
 
 const MAX_POINTS = 10
 const POINTS = Array.from({ length: MAX_POINTS + 1 }, (_, index) => index) // 0–10
@@ -52,7 +54,7 @@ const POLL_EVERY = 15000 // a teammate's new score shows up within this long
 const reviewStamp = review => review ? JSON.stringify([review.allocations, review.reason]) : ''
 const historyStamp = task => `${task.todo.updated_at || ''}|${task.completed_at || ''}`
 
-export default function ContributionReview({ api, send, canManage, onOpenTodo, colors = {} }) {
+export default function ContributionReview({ api, send, canManage, onOpenTodo, colors = {}, areas = [] }) {
   const [offset, setOffset] = useState(0)
   const [, setTick] = useState(0)
   const [errors, setErrors] = useState({})
@@ -151,10 +153,16 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
     {message && <p className={styles.inlineMessage} role="status">{message}</p>}
     {data && <section className={styles.tableCard} aria-labelledby="contribution-tasks-title">
       <div className={`${styles.tableToolbar} ${page.contributionToolbar}`}>
-        <div><h2 id="contribution-tasks-title">任務審核明細</h2><p>{data.tasks.length} 件任務 · {pending} 件待評</p></div>
+        <div><h2 id="contribution-tasks-title">任務審核明細</h2><p>{data.tasks.length} 件任務 · {pending} 件待評 · 依分類排列，相關的任務放在一起比較</p></div>
       </div>
       {data.tasks.length === 0 ? <p className={styles.emptyState}>這一週沒有完成的任務。</p> : <ul className={page.contributionTasks}>
-        {data.tasks.map(task => (
+        {groupByArea(data.tasks, areas, task => task.todo.area_id).flatMap(group => {
+          const scored = group.items.filter(task => task.review)
+          const style = AREA_STYLE[group.top?.key] || AREA_STYLE.dogtor
+          return [<li key={`area-${group.area?.id ?? 'none'}`} className={page.contributionGroup} style={{ borderLeft: `4px solid ${group.area ? style.ink : '#c3ccd5'}` }}>
+            {group.area ? <><span className={page.contributionGroupArea} style={{ color: style.ink }}>{group.top?.name}</span><strong>{group.area.name}</strong></> : <strong>未分類</strong>}
+            <em>{group.items.length} 件{scored.length ? ` · 已評 ${scored.reduce((n, task) => n + sumPoints(task.review.allocations), 0)} 點` : ''}{scored.length < group.items.length ? ` · ${group.items.length - scored.length} 件待評` : ''}</em>
+          </li>, ...group.items.map(task => (
           <li key={task.todo.id} className={`${page.contributionTask} ${flash.has(task.todo.id) ? page.contributionFlash : ''}`}>
             <div>
               <button type="button" className={`${page.linkButton} ${page.contributionTaskName}`} onClick={() => onOpenTodo(task.todo)}>#{task.todo.id} {task.todo.title}</button>
@@ -174,7 +182,8 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
             </div>
             {canManage && <button type="button" className={styles.smallButton} onClick={() => setEditing(task)} aria-label={`${task.review ? '調整評分' : '評分'}：${task.todo.title}`}>{task.review ? '調整評分' : '評分'}</button>}
           </li>
-        ))}
+        ))]
+        })}
       </ul>}
     </section>}
 

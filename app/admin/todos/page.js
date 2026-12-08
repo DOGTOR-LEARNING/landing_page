@@ -192,7 +192,7 @@ function TodosPage() {
 
   if (view === 'contributions') return <>
     {viewTabs}
-    <ContributionReview api={api} send={send} canManage={canManage} colors={colors} onOpenTodo={todo => setEditing(toEditing(todo))} />
+    <ContributionReview api={api} send={send} canManage={canManage} colors={colors} areas={areas} onOpenTodo={todo => setEditing(toEditing(todo))} />
     {todoDialog}
   </>
 
@@ -240,7 +240,7 @@ function TodosPage() {
     {message && <p className={styles.inlineMessage} role="status">{message}<button className={page.dismiss} onClick={() => setMessage('')} aria-label="關閉"><X size={14} /></button></p>}
     {view === 'whiteboard' ? <Whiteboard todos={visible} areas={areas} setAreas={setAreas} colors={colors} canManage={canManage} today={today} send={send}
       onOpen={t => setEditing(toEditing(t))} onNew={areaId => setEditing({ ...EMPTY, area_id: areaId })} onPatchTodo={patchTodo} onMessage={setMessage} />
-      : view === 'timeline' ? <Timeline todos={visible} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
+      : view === 'timeline' ? <Timeline todos={visible} areas={areas} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
       onShowNoDue={() => { setFocus('nodue'); setView('board') }} /> : <div className={page.board}>
       {COLUMNS.map(([status, label]) => {
         const items = visible.filter(t => t.status === status || (status === 'done' && t.status === 'cancelled'))
