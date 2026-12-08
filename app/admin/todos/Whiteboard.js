@@ -7,7 +7,7 @@ import Avatar from './Avatar'
 import { isOverdue } from './filters.mjs'
 import { AREA_STYLE, GROUP_W, MAX_STICKIES, byCategory, byRank, categoriesOf, columns, groupHeight, isIdle, groupStats, hotCategories, layout, peopleIn, tilt, titleSize, topAreas } from './whiteboard.mjs'
 
-const EMPTY = { doing: [], todo: [], done: [], heat: 0 }
+const EMPTY = { doing: [], todo: [], done: [], week: [], heat: 0, rank: 0 }
 const DROP_STATUS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const shortDate = d => d.slice(5).replace('-', '/')
 
@@ -36,7 +36,7 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
   }, [areas.length])
 
   const grouped = byCategory(todos.filter(t => t.status !== 'cancelled'), areas)
-  const stats = new Map([...grouped].map(([key, list]) => [key, groupStats(list, now)]))
+  const stats = new Map([...grouped].map(([key, list]) => [key, groupStats(list, now, today)]))
   const statsOf = id => stats.get(id) || EMPTY
   const tops = topAreas(areas)
   const hot = hotCategories(areas, stats)
@@ -110,7 +110,7 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
 
   const sticky = (t, style) => {
     const overdue = isOverdue(t, today)
-    return <button type="button" key={t.id} className={wb.sticky} draggable={canManage}
+    return <button type="button" key={t.id} className={`${wb.sticky} ${t.status === 'todo' ? wb.stickyTodo : ''}`} draggable={canManage}
       style={{ background: style.sticky, color: style.stickyInk, transform: `rotate(${tilt(t.id)}deg)` }}
       onDragStart={e => startDrag(e, t)} onDragEnd={endDrag} onClick={e => { e.stopPropagation(); onOpen(t) }} title={t.title}>
       <span className={wb.stickyTitle}>{t.title}</span>
@@ -178,10 +178,10 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
                   {s.heat >= 4 && <Flame size={14} className={wb.flame} />}
                   {cat.created_by_ai && <span className={wb.aiMade} title="AI 建立的分類"><Sparkles size={12} /></span>}
                 </div>
-                {s.doing.length > 0 && <div className={wb.stickies}>{s.doing.slice(0, MAX_STICKIES).map(t => sticky(t, style))}</div>}
-                {s.doing.length > MAX_STICKIES && <button type="button" className={wb.more} onClick={() => setDrawer(cat.id)}>＋{s.doing.length - MAX_STICKIES} 張進行中</button>}
+                {s.week.length > 0 && <div className={wb.stickies}>{s.week.slice(0, MAX_STICKIES).map(t => sticky(t, style))}</div>}
+                {s.week.length > MAX_STICKIES && <button type="button" className={wb.more} onClick={() => setDrawer(cat.id)}>＋{s.week.length - MAX_STICKIES} 張本週任務</button>}
                 <button type="button" className={wb.foot} onClick={() => setDrawer(cat.id)}>
-                  {s.todo.length > 0 ? <span>{s.doing.length ? '還有 ' : ''}{s.todo.length} 件待辦</span> : !s.doing.length && <span className={wb.soft}>沒有未完成的事</span>}
+                  {s.doing.length + s.todo.length > s.week.length ? <span>{s.week.length ? '還有 ' : ''}{s.doing.length + s.todo.length - s.week.length} 件不在本週</span> : !s.week.length && <span className={wb.soft}>沒有未完成的事</span>}
                   {lateCount > 0 && <span className={wb.late}>{lateCount} 件逾期</span>}
                   {quiet && s.todo.length > 0 && <span className={wb.soft}>沒人在做</span>}
                   {people.length > 0 && <span className={wb.people}>{people.slice(0, 3).map(a => <Avatar key={a.id} assignee={a} colors={colors} size={20} />)}</span>}

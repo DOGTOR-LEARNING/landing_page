@@ -83,3 +83,14 @@ test('a ?todo link opens its to-do once, and again only after the link changes',
   assert.equal(linkedTodo('5', step.handled, todos).open.id, 5)
   assert.equal(linkedTodo('6', 5, todos).open.id, 6)
 })
+
+test('this week: any to-do whose days touch the week, dates or not', () => {
+  const t = (extra) => ({ id: 1, status: 'todo', priority: 'normal', due_date: null, start_date: null, created_at: '2026-11-20T02:00:00Z', ...extra })
+  const today = '2026-12-02' // week 11/30 – 12/6
+  assert.ok(matchesFocus(t({ start_date: '2026-12-05', due_date: '2026-12-20' }), 'week', today)) // starts this week, due later
+  assert.ok(matchesFocus(t({ start_date: '2026-11-01', due_date: '2027-01-10' }), 'week', today)) // runs across the week
+  assert.ok(!matchesFocus(t({ start_date: '2026-12-07', due_date: '2026-12-20' }), 'week', today)) // starts next week
+  assert.ok(matchesFocus(t({ created_at: '2026-11-25T02:00:00Z' }), 'week', today)) // no dates: 11/25 – 12/2
+  assert.ok(!matchesFocus(t({ created_at: '2026-11-10T02:00:00Z' }), 'week', today)) // no dates: ended 11/17
+  assert.ok(matchesFocus(t({ due_date: '2026-11-01' }), 'week', today)) // overdue stays
+})

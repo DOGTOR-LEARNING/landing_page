@@ -1,14 +1,13 @@
 // Timeline view: a bar from each to-do's start date to its due date, one lane per assignee.
 // Dates are YYYY-MM-DD in Taiwan time.
-import { weekRange, whoKey } from './filters.mjs'
+import { span, taipeiDate, weekRange, whoKey } from './filters.mjs'
+export { taipeiDate }
 
 const DAY = 86400000
 export const SPANS = [[4, '4 週'], [8, '8 週'], [13, '3 個月']]
 
 export const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10)
 export const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY)
-// The Taiwan date of a UTC timestamp.
-export const taipeiDate = iso => iso ? new Date(Date.parse(iso) + 8 * 3600 * 1000).toISOString().slice(0, 10) : null
 
 // `weeks` weeks starting two weeks before this week's Monday, moved by `offset` weeks.
 export function range(today, weeks, offset = 0) {
@@ -16,14 +15,8 @@ export function range(today, weeks, offset = 0) {
   return { start, days: weeks * 7, end: addDays(start, weeks * 7 - 1) }
 }
 
-// Start and end of a to-do's bar, or null when it has no end yet (no due date and not done).
-export function bar(todo) {
-  const end = todo.due_date || (todo.status === 'done' ? taipeiDate(todo.completed_at) : null)
-  if (!end) return null
-  const created = taipeiDate(todo.created_at)
-  const start = todo.start_date || (created && created < end ? created : end)
-  return { start, end, guessedStart: !todo.start_date }
-}
+// Start and end of a to-do's bar: its span, so one without dates runs 7 days from its start.
+export const bar = span
 
 // Where a bar sits in the range, in days from its start; null when it is outside.
 export function place(b, r) {

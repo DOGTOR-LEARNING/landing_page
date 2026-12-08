@@ -83,7 +83,7 @@ test('only a category with nothing open or finished this week is idle', () => {
 })
 
 test('stickies make a category taller, two to a row, at most four shown', () => {
-  const stats = n => ({ doing: Array(n).fill(todo(0)), todo: [], done: [] })
+  const stats = n => ({ doing: [], todo: [], done: [], week: Array(n).fill(todo(0)) })
   assert.ok(groupHeight(stats(2)) > groupHeight(stats(0)))
   assert.equal(groupHeight(stats(3)), groupHeight(stats(4)))
   assert.ok(groupHeight(stats(9)) > groupHeight(stats(4))) // the "+N more" line
@@ -94,4 +94,17 @@ test('people in a category are colleagues only, busiest first', () => {
   const b = { type: 'user', id: 2, name: 'B' }
   const people = peopleIn([todo(1, { assignee: b }), todo(2, { assignee: a }), todo(3, { assignee: b }), todo(4, { assignee: { type: 'agent', id: 9 } })])
   assert.deepEqual(people.map(p => p.id), [2, 1])
+})
+
+test('stickies are the open to-dos of this week: dated into it, undated and recent, or overdue', () => {
+  const today = '2026-12-07' // week 12/7 – 12/13
+  const base = { created_at: '2026-11-01T02:00:00Z', start_date: null, due_date: null, priority: 'normal' }
+  const stats = groupStats([
+    todo(1, { ...base, start_date: '2026-12-08', due_date: '2026-12-30' }), // moved into this week
+    todo(2, { ...base, created_at: '2026-12-05T02:00:00Z' }), // no dates: 12/5 – 12/12
+    todo(3, { ...base, due_date: '2026-12-01' }), // overdue
+    todo(4, { ...base, status: 'doing', start_date: '2026-12-20', due_date: '2026-12-30' }), // later
+    todo(5, { ...base, status: 'doing', due_date: '2026-12-10' }),
+  ], NOW, today)
+  assert.deepEqual(stats.week.map(t => t.id), [5, 3, 1, 2]) // in progress first, then by due date
 })

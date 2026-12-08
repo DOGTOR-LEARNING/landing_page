@@ -1,6 +1,8 @@
 // Whiteboard logic: which category each to-do sits in, how busy each category is,
 // and where a category goes on the board when nobody has placed it yet.
 
+import { isOverdue, taipeiToday, touchesWeek } from './filters.mjs'
+
 export const AREA_STYLE = {
   admin: { tint: '#fff4ea', ink: '#b45a12', sticky: '#ffd9a8', stickyInk: '#5a2d06' },
   dogtor: { tint: '#eef2fb', ink: '#1d3b8f', sticky: '#c8d6f5', stickyInk: '#0e2160' },
@@ -24,14 +26,17 @@ export const byImportance = (a, b) => (PRIORITY_RANK[a.priority] ?? 1) - (PRIORI
 
 // Everything the board needs about one category: its to-dos split by status, how busy it
 // is (heat) and where it ranks on the board (rank: heat plus its open high-priority work).
-export function groupStats(todos, now) {
+// week: the open to-dos on the board as stickies, the ones whose days touch this week or
+// that are overdue; in progress first, then by importance. `today` is YYYY-MM-DD (Taiwan).
+export function groupStats(todos, now, today = taipeiToday(now)) {
   const doing = todos.filter(t => t.status === 'doing').sort(byImportance)
   const todo = todos.filter(t => t.status === 'todo').sort(byImportance)
+  const week = [...doing, ...todo].filter(t => touchesWeek(t, today) || isOverdue(t, today))
   const done = todos.filter(t => doneRecently(t, now))
   const high = [...doing, ...todo].filter(t => t.priority === 'high').length
   // Work in progress counts double: it is what the team is pushing right now.
   const heat = doing.length * 2 + done.length
-  return { doing, todo, done, heat, rank: heat + high * 2 }
+  return { doing, todo, done, week, heat, rank: heat + high * 2 }
 }
 
 // to-dos by category id; to-dos with no (or an unknown) category go under null.
@@ -58,8 +63,9 @@ export function hotCategories(areas, groups, limit = 3) {
 
 // Rough rendered height of a category, for laying out the ones nobody has placed.
 export function groupHeight(stats) {
-  const stickies = Math.min(stats.doing.length, MAX_STICKIES)
-  return 58 + Math.ceil(stickies / 2) * 70 + (stats.doing.length > MAX_STICKIES ? 18 : 0) + 22
+  const shown = stats.week || []
+  const stickies = Math.min(shown.length, MAX_STICKIES)
+  return 58 + Math.ceil(stickies / 2) * 70 + (shown.length > MAX_STICKIES ? 18 : 0) + 22
 }
 
 // How many columns of categories fit in an area (two at most, so stickies stay readable), and how wide each one is.

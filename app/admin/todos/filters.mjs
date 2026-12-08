@@ -1,13 +1,13 @@
 // Board filters: whose to-dos to show and which ones need attention first.
 // Dates are YYYY-MM-DD in Taiwan time; a week runs Monday to Sunday.
 
-export const FOCUS = [['all', '全部'], ['week', '本週到期'], ['overdue', '已逾期'], ['high', '高優先'], ['nodue', '未設期限']]
+export const FOCUS = [['all', '全部'], ['week', '本週'], ['overdue', '已逾期'], ['high', '高優先'], ['nodue', '未設期限']]
 // One line under the tabs saying what each filter shows.
 export const FOCUS_HINT = {
-  week: '期限在本週日以前（含已逾期）的待辦、進行中的高優先，以及本週完成的事項。',
+  week: '從開始到結束有碰到本週的待辦（沒設日期的從建立日起算 7 天）、已逾期的、進行中的高優先，以及本週完成的事項。',
   overdue: '已經過了期限、還沒完成的待辦。',
   high: '優先度設為「高」、還沒完成的待辦。',
-  nodue: '還沒設期限的待辦。設了期限，才會出現在「本週到期」和提醒裡。',
+  nodue: '還沒設期限的待辦。畫面上先當作從建立日（或開始日）起算 7 天；要提醒或算逾期，還是要設期限。',
 }
 const OPEN = new Set(['todo', 'doing'])
 const PRIORITY_RANK = { high: 0, normal: 1, low: 2 }
@@ -23,6 +23,30 @@ function shift(day, days) {
 export function weekRange(today) {
   const weekday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7 // Monday = 0
   return { start: shift(today, -weekday), end: shift(today, 6 - weekday) }
+}
+
+// The Taiwan date of a UTC timestamp.
+export const taipeiDate = iso => iso ? new Date(Date.parse(iso) + 8 * 3600 * 1000).toISOString().slice(0, 10) : null
+
+// Without dates a to-do counts as running a week.
+export const DEFAULT_DAYS = 7
+
+// The days a to-do covers. Start: its start date, else the day it was created. End: its
+// due date, else the day it was finished, else 7 days after the start. A start after the
+// end is pulled back to the end. guessedStart / guessedEnd say which end was filled in.
+export function span(todo) {
+  const from = todo.start_date || taipeiDate(todo.created_at)
+  const end = todo.due_date || (todo.status === 'done' ? taipeiDate(todo.completed_at) : null) || (from ? shift(from, DEFAULT_DAYS) : null)
+  if (!end) return null
+  return { start: from && from <= end ? from : end, end, guessedStart: !todo.start_date, guessedEnd: !todo.due_date && todo.status !== 'done' }
+}
+
+// Whether a to-do's days (see span) overlap this week, Monday to Sunday.
+export function touchesWeek(todo, today) {
+  const s = span(todo)
+  if (!s) return false
+  const { start, end } = weekRange(today)
+  return s.start <= end && s.end >= start
 }
 
 export function whoKey(todo) {
@@ -50,8 +74,8 @@ export function matchesFocus(todo, focus, today) {
   if (focus === 'overdue') return isOverdue(todo, today)
   if (focus === 'high') return todo.priority === 'high'
   if (focus === 'nodue') return !todo.due_date
-  // This week: due by Sunday (overdue included), or high priority work already in progress.
-  return (!!todo.due_date && todo.due_date <= end) || (todo.status === 'doing' && todo.priority === 'high')
+  // This week: its days touch this week, it is overdue, or it is high priority work in progress.
+  return touchesWeek(todo, today) || isOverdue(todo, today) || (todo.status === 'doing' && todo.priority === 'high')
 }
 
 // Most urgent first: overdue, then priority, then nearest due date, newest last.

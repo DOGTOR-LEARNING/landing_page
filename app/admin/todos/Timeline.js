@@ -52,6 +52,7 @@ export default function Timeline({ todos, today, name, onOpen, onShowNoDue }) {
         {KINDS.map(([k, label]) => <button key={k} className={`${page.legendToggle} ${hidden.has(k) ? page.legendOff : ''}`} onClick={() => toggle(k)}
           aria-pressed={!hidden.has(k)} title={hidden.has(k) ? `顯示${label}` : `隱藏${label}`}><i className={KIND_CLASS[k]} />{label}<b>{counts[k]}</b></button>)}
         <span className={page.legendNote}><i className={page.tlGuess} />開始日未設（用建立日）</span>
+        <span className={page.legendNote}><i className={page.tlGuessEnd} />期限未設（先算 7 天）</span>
       </span>
     </div>
     <div className={page.timeline}>
@@ -70,7 +71,7 @@ export default function Timeline({ todos, today, name, onOpen, onShowNoDue }) {
             <button className={page.tlLabel} onClick={() => onOpen(t)} {...hover}><span className={page.id}>#{t.id}</span> {t.title}</button>
             <div className={page.tlTrack} style={{ ...cols, ...track }}>
               {todayAt >= 0 && todayAt < r.days && <span className={page.tlToday} style={{ left: `calc(100% * ${todayAt + 0.5} / ${r.days})` }} />}
-              <button className={`${page.tlBar} ${KIND_CLASS[kind]} ${bar.guessedStart ? page.tlGuess : ''} ${at.cutLeft ? page.tlCutLeft : ''} ${at.cutRight ? page.tlCutRight : page.tlEnd}`}
+              <button className={`${page.tlBar} ${KIND_CLASS[kind]} ${bar.guessedStart ? page.tlGuess : ''} ${bar.guessedEnd ? page.tlGuessEnd : ''} ${at.cutLeft ? page.tlCutLeft : ''} ${at.cutRight ? page.tlCutRight : page.tlEnd}`}
                 style={{ gridColumn: `${at.left + 1} / span ${at.span}`, gridRow: 1 }} onClick={() => onOpen(t)} {...hover}>
                 <span className={page.tlTitle}>{at.span > 2 ? t.title : ''}</span>{!outsideLabel && !at.cutRight && due}
               </button>
@@ -82,7 +83,7 @@ export default function Timeline({ todos, today, name, onOpen, onShowNoDue }) {
       {!rows.length && <p className={page.empty}>這段時間沒有排到期限的待辦。</p>}
     </div>
     <p className={page.focusHint}>
-      {noDue > 0 && <>有 <button className={page.linkButton} onClick={onShowNoDue}>{noDue} 件沒設期限</button>，不在時間軸上。</>}
+      {noDue > 0 && <>有 <button className={page.linkButton} onClick={onShowNoDue}>{noDue} 件沒設期限</button>，先畫成 7 天（右端虛線）。</>}
       {outside > 0 && <> {outside} 件不在這段時間內，用左右箭頭移動。</>}
       <span className={page.dragTip}>長條從開始日畫到期限，右邊的日期就是期限；滑過看細節，點一下編輯。圖例可以點來隱藏或顯示。</span>
     </p>
@@ -112,7 +113,7 @@ export function Tip({ t, bar, kind, name, x, y, today }) {
     <div className={page.tlTipDates}>
       <span><small>開始</small>{md(bar.start)}{bar.guessedStart && <em>（建立日）</em>}</span>
       <span className={page.tlTipArrow}>→</span>
-      <span><small>{t.due_date ? '期限' : '完成'}</small>{md(bar.end)}</span>
+      <span><small>{t.due_date ? '期限' : t.status === 'done' ? '完成' : '預設結束'}</small>{md(bar.end)}{bar.guessedEnd && <em>（未設期限）</em>}</span>
       <span className={page.tlTipSpan}>共 {days} 天</span>
     </div>
     <div className={page.tlTipFoot}>{name} · 點一下編輯</div>

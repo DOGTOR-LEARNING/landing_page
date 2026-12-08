@@ -16,11 +16,13 @@ test('taipei date of a timestamp', () => {
 })
 
 test('a bar runs from the start date, or the creation day, to the due date', () => {
-  assert.deepEqual(bar(todo(1, { start_date: '2026-12-01', due_date: '2026-12-05' })), { start: '2026-12-01', end: '2026-12-05', guessedStart: false })
-  assert.deepEqual(bar(todo(2, { due_date: '2026-12-05' })), { start: '2026-11-20', end: '2026-12-05', guessedStart: true })
+  assert.deepEqual(bar(todo(1, { start_date: '2026-12-01', due_date: '2026-12-05' })), { start: '2026-12-01', end: '2026-12-05', guessedStart: false, guessedEnd: false })
+  assert.deepEqual(bar(todo(2, { due_date: '2026-12-05' })), { start: '2026-11-20', end: '2026-12-05', guessedStart: true, guessedEnd: false })
   // Created after its due date: a one-day bar on the due date.
-  assert.deepEqual(bar(todo(3, { due_date: '2026-11-10' })), { start: '2026-11-10', end: '2026-11-10', guessedStart: true })
-  assert.equal(bar(todo(4)), null)
+  assert.deepEqual(bar(todo(3, { due_date: '2026-11-10' })), { start: '2026-11-10', end: '2026-11-10', guessedStart: true, guessedEnd: false })
+  // No dates: 7 days from the creation day (or the start date).
+  assert.deepEqual(bar(todo(4)), { start: '2026-11-20', end: '2026-11-27', guessedStart: true, guessedEnd: true })
+  assert.deepEqual(bar(todo(6, { start_date: '2026-12-03' })), { start: '2026-12-03', end: '2026-12-10', guessedStart: false, guessedEnd: true })
   assert.equal(bar(todo(5, { status: 'done', completed_at: '2026-11-25T03:00:00Z' })).end, '2026-11-25')
 })
 
@@ -42,7 +44,7 @@ test('one lane per person, unassigned last, bars by deadline', () => {
     todo(4, { assignee: amy }),
   ]
   const result = lanes(items, t => t.assignee?.name || '未指派', TODAY)
-  assert.deepEqual(result.map(l => [l.name, l.items.map(i => i.todo.id)]), [['Amy', [3, 1]], ['未指派', [2]]])
+  assert.deepEqual(result.map(l => [l.name, l.items.map(i => i.todo.id)]), [['Amy', [4, 3, 1]], ['未指派', [2]]]) // 4 has no dates: 11/20 – 11/27
 })
 
 test('overdue and in-progress bars come before to-dos, done bars last', () => {
