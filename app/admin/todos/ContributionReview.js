@@ -5,11 +5,16 @@ import styles from '../admin.module.css'
 import page from './todos.module.css'
 import { taipeiToday, weekRange } from './filters.mjs'
 import Avatar from './Avatar'
+import { MAX_POINTS, fillPoints } from './contributions.mjs'
 import AreaTag from './AreaTag'
 import { AREA_STYLE, groupByArea } from './whiteboard.mjs'
 
-const MAX_POINTS = 10
-const POINTS = Array.from({ length: MAX_POINTS + 1 }, (_, index) => index) // 0–10
+const POINTS = Array.from({ length: MAX_POINTS }, (_, index) => index + 1) // 1–10; a task worth nothing is「不計點」
+// One tap each in the reason box; several can be combined.
+export const QUICK_REASONS = ['一致通過', '符合估點', '超出預期', '品質很好', '花的時間比預期多', '只完成一部分', '需要再修正']
+const DEFAULT_REASON = '一致通過'
+const NO_POINTS_REASON = '不計點'
+
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 const dateLabel = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric' })
 const formatDate = value => dateLabel.format(new Date(value.length === 10 ? `${value}T00:00:00+08:00` : value))
@@ -171,7 +176,7 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
             </div>
             <div>
               {task.review ? <>
-                <strong>{sumPoints(task.review.allocations)} 點</strong>
+                <strong>{task.review.allocations.length ? `${sumPoints(task.review.allocations)} 點` : '不計點'}</strong>
                 <p className={page.contributionAllocations}>{task.review.allocations.map(item => <span key={item.user_id}><Avatar assignee={person(item.user_id)} colors={colors} size={20} title="" />{members.get(item.user_id)} {item.points} 點</span>)}</p>
                 <p className={page.contributionReason}>{task.review.reason}</p>
                 <p>評分人 {task.review.reviewer}</p>
@@ -187,16 +192,16 @@ export default function ContributionReview({ api, send, canManage, onOpenTodo, c
       </ul>}
     </section>}
 
-    {editing && data && <ReviewDialog task={editing} estimate={history(editing.todo.id) ? originalEstimate(history(editing.todo.id)) ?? editing.todo.estimate_points : editing.todo.estimate_points} members={data.members} colors={colors} week={week.start} send={send} onClose={() => setEditing(null)}
-      onSaved={() => { savedByMe.current.add(editing.todo.id); setEditing(null); setMessage('貢獻點數已儲存'); refresh(week.start) }} />}
+    {editing && data && <ReviewDialog task={editing} estimate={editing.todo.estimate_points || null} members={data.members} colors={colors} week={week.start} send={send} onClose={() => setEditing(null)}
+      onSaved={text => { savedByMe.current.add(editing.todo.id); setEditing(null); setMessage(text || '貢獻點數已儲存'); refresh(week.start) }} />}
   </div>
 }
 
 function EstimateNote({ todo, events }) {
   const now = todo.estimate_points || null
   const original = events ? originalEstimate(events) ?? now : now
-  if (!original) return <p>沒有預估點數</p>
-  return <p className={page.contributionEstimate}>原預估 <strong>{original} 點</strong>{now && now !== original && `（後來改為 ${now} 點）`}
+  if (!now) return <p>沒有預估點數</p>
+  return <p className={page.contributionEstimate}>估點 <strong>{now} 點</strong>{original && original !== now && `（原預估 ${original} 點）`}
     {todo.estimate_source === 'ai' && todo.estimate_reason && <span>AI：{todo.estimate_reason}</span>}</p>
 }
 
@@ -231,29 +236,49 @@ function ReviewDialog({ task, estimate, members, colors, week, send, onClose, on
 
   const setPoints = (id, points) => setRows(current => current.map(row => row.user_id === id ? { ...row, points } : row))
 
-  async function save(event) {
-    event.preventDefault()
-    if (!rows.length || rows.some(row => row.points === '')) { setError('請為每位貢獻者選擇點數。'); return }
-    if (!reason.trim() || total < 1 || total > MAX_POINTS) { setError('請填寫評分理由，並讓這項任務的總點數介於 1–10 點。'); return }
+  async function submit(allocations, text, done) {
     setError('')
     setBusy(true)
     try {
-      await send(`/api/admin/todos/${task.todo.id}/contribution`, 'PUT', {
-        week_start: week,
-        reason: reason.trim(),
-        // 0 點的人不列入分配。
-        allocations: rows.filter(row => row.points > 0).map(row => ({ user_id: row.user_id, points: row.points })),
-      })
-      onSaved()
+      await send(`/api/admin/todos/${task.todo.id}/contribution`, 'PUT', { week_start: week, reason: text, allocations })
+      onSaved(done)
     } catch (error) { setError(error.message) }
     finally { setBusy(false) }
   }
+
+  // Unpicked points default to the latest estimate, an empty reason to「一致通過」.
+  function save(event) {
+    event.preventDefault()
+    if (!rows.length) { setError('請先選擇貢獻者，或按「不計點」。'); return }
+    const filled = fillPoints(rows, estimate)
+    if (!filled) { setError(estimate ? '多人分配時，請為每位貢獻者選擇點數（最多留一位不選，會分到估點剩下的點數）。' : '這項任務沒有估點，請選擇點數。'); return }
+    const sum = sumPoints(filled)
+    if (sum < 1 || sum > MAX_POINTS) { setError('這項任務的總點數要介於 1–10 點。'); return }
+    submit(filled.map(row => ({ user_id: row.user_id, points: Number(row.points) })), reason.trim() || DEFAULT_REASON)
+  }
+
+  function noPoints() {
+    submit([], reason.trim() || NO_POINTS_REASON, '已標記為不計點')
+  }
+
+  async function sendBack() {
+    setError('')
+    setBusy(true)
+    try {
+      await send(`/api/admin/todos/${task.todo.id}`, 'PATCH', { status: 'doing' })
+      onSaved('已退回進行中')
+    } catch (error) { setError(error.message) }
+    finally { setBusy(false) }
+  }
+
+  const addReason = text => setReason(current => current.includes(text) ? current : current.trim() ? `${current.trim()}，${text}` : text)
+  const fallback = rows.length === 1 && rows[0].points === '' && estimate
 
   return <div className={styles.modalOverlay}>
     <form className={`${styles.modal} ${styles.employeeModal} ${page.reviewModal}`} role="dialog" aria-modal="true" aria-labelledby="contribution-review-title" onSubmit={save}>
       <button type="button" className={styles.modalClose} disabled={busy} onClick={onClose} aria-label="關閉"><X size={18} /></button>
       <h2 id="contribution-review-title">#{task.todo.id} {task.todo.title}</h2>
-      <p className={styles.hint}>每項成果共 1–10 點，多人協作時可在同一項任務內分配。{estimate ? ` 原預估 ${estimate} 點。` : ''}</p>
+      <p className={styles.hint}>每項成果共 1–10 點，多人協作時可在同一項任務內分配。{estimate ? ` 目前估點 ${estimate} 點（橘色虛線）；沒選點數直接評分，就照估點給分。` : ''}</p>
       <div className={styles.form}>
         {rows.length === 0 && <p className={page.reviewEmpty}>從下方選擇貢獻者。</p>}
         {rows.map(row => <div className={page.reviewRow} key={row.user_id}>
@@ -261,7 +286,7 @@ function ReviewDialog({ task, estimate, members, colors, week, send, onClose, on
           <div className={page.pointPicker} role="radiogroup" aria-label={`${nameOf(row.user_id)} 的點數`}>
             {POINTS.map(points => <button key={points} type="button" role="radio" aria-checked={row.points === points} disabled={busy}
               className={`${page.pointChoice} ${row.points === points ? page.pointChoiceActive : ''} ${estimate === points && row.points !== points ? page.pointChoiceEstimate : ''}`}
-              title={estimate === points ? '原預估點數' : undefined} onClick={() => setPoints(row.user_id, points)}>{points}</button>)}
+              title={estimate === points ? '目前估點' : undefined} onClick={() => setPoints(row.user_id, points)}>{points}</button>)}
           </div>
           <button className={page.reviewRemove} type="button" disabled={busy} aria-label={`移除 ${nameOf(row.user_id)}`} onClick={() => setRows(current => current.filter(item => item.user_id !== row.user_id))}><X size={14} /></button>
         </div>)}
@@ -273,16 +298,20 @@ function ReviewDialog({ task, estimate, members, colors, week, send, onClose, on
         </div>}
         <div className={page.contributionParts}>
           <span />
-          <strong className={total > MAX_POINTS ? page.reviewOver : undefined}>總計 {total} / {MAX_POINTS} 點</strong>
+          <strong className={total > MAX_POINTS ? page.reviewOver : undefined}>總計 {fallback ? `${estimate}（照估點）` : total} / {MAX_POINTS} 點</strong>
         </div>
         <label className={styles.fieldGroup}><span className={styles.label}>評分理由</span>
-          <textarea className={styles.textarea} rows={3} maxLength={500} value={reason} required disabled={busy} onChange={event => setReason(event.target.value)} placeholder="例如：完成驗收與上線，並補齊測試。" />
+          <div className={page.quickReasons}>{QUICK_REASONS.map(text => <button key={text} type="button" disabled={busy}
+            className={`${page.quickReason} ${reason.includes(text) ? page.quickReasonActive : ''}`} onClick={() => addReason(text)}>{text}</button>)}</div>
+          <textarea className={styles.textarea} rows={3} maxLength={500} value={reason} disabled={busy} onChange={event => setReason(event.target.value)} placeholder={`不填就寫「${DEFAULT_REASON}」`} />
         </label>
         {error && <p className={styles.loginError} role="alert">{error}</p>}
       </div>
       <div className={styles.modalActions}>
+        {!task.review && task.todo.status === 'done' && <button type="button" className={`${styles.btnSecondary} ${page.reviewSideAction}`} disabled={busy} onClick={sendBack}>退回進行中</button>}
+        <button type="button" className={styles.btnSecondary} disabled={busy} onClick={noPoints}>不計點</button>
         <button type="button" className={styles.btnSecondary} disabled={busy} onClick={onClose}>取消</button>
-        <button className={styles.btnPrimary} disabled={busy}>{busy ? '儲存中…' : '儲存評分'}</button>
+        <button className={styles.btnPrimary} disabled={busy}>{busy ? '儲存中…' : '評分'}</button>
       </div>
     </form>
   </div>
