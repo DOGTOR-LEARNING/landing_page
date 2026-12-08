@@ -354,7 +354,7 @@ function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved }) {
       </div>
       <div className={styles.formColumns}>
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-start">開始日</label><input id="todo-start" type="date" className={styles.input} value={todo.start_date || ''} max={todo.due_date || undefined} onChange={e => setTodo({ ...todo, start_date: e.target.value })} /></div>
-        <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-due">期限</label><input id="todo-due" type="date" className={styles.input} value={todo.due_date || ''} min={todo.start_date || undefined} onChange={e => setTodo({ ...todo, due_date: e.target.value })} /></div>
+        <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-due">期限</label><input id="todo-due" type="date" className={styles.input} value={todo.due_date || ''} min={todo.start_date || undefined} onChange={e => setTodo({ ...todo, due_date: e.target.value })} />{!todo.due_date && ['todo', 'doing'].includes(todo.status) && <span className={styles.hint}>不填就自動設成開始日（沒填就是今天）起 7 天，照樣會算逾期</span>}</div>
       </div>
       <div className={styles.formColumns}>
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-status">狀態</label><select id="todo-status" className={styles.input} value={todo.status} onChange={e => setTodo({ ...todo, status: e.target.value })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
@@ -374,7 +374,7 @@ function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved }) {
     </fieldset>
     {events.length > 0 && <div className={page.history}><h3>變更紀錄</h3><ul>{events.map(ev => <li key={ev.id}>
       <span className={ev.by_ai ? page.ai : page.human}>{ev.by_ai && <Bot size={11} />}{ev.actor || (ev.action === 'imported' || ev.action === 'synced' ? 'Notion' : '系統')}</span>
-      <span>{ev.action === 'created' ? '建立' : ev.action === 'imported' ? '從 Notion 匯入' : (ev.action === 'estimated' || ev.action === 'classified' ? 'AI ' : '') + Object.entries(ev.changes).filter(([k]) => !HIDDEN_CHANGES.has(k)).map(([k, [a, b]]) => `${FIELD[k] || k}：${show(k, a)} → ${show(k, b)}`).join('；')}</span>
+      <span>{ev.action === 'created' ? '建立' : ev.action === 'imported' ? '從 Notion 匯入' : (ev.action === 'estimated' || ev.action === 'classified' ? 'AI ' : ev.action === 'scheduled' ? '自動補期限：' : '') + Object.entries(ev.changes).filter(([k]) => !HIDDEN_CHANGES.has(k)).map(([k, [a, b]]) => `${FIELD[k] || k}：${show(k, a)} → ${show(k, b)}`).join('；')}</span>
       {ev.undone ? <em>已復原</em> : canManage && ev.action !== 'contribution' && <button type="button" onClick={() => undo(ev)}><RotateCcw size={11} />{ev.action === 'created' || ev.action === 'imported' ? '取消這個待辦' : '復原'}</button>}
     </li>)}</ul></div>}
     {error && <p role="alert" className={styles.loginError}>{error}</p>}

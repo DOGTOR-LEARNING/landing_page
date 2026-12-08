@@ -4,10 +4,10 @@
 export const FOCUS = [['all', '全部'], ['week', '本週'], ['overdue', '已逾期'], ['high', '高優先'], ['nodue', '未設期限']]
 // One line under the tabs saying what each filter shows.
 export const FOCUS_HINT = {
-  week: '從開始到結束有碰到本週的待辦（沒設日期的從建立日起算 7 天）、已逾期的、進行中的高優先，以及本週完成的事項。',
+  week: '從開始日到期限有碰到本週的待辦、已逾期的、進行中的高優先，以及本週完成的事項。',
   overdue: '已經過了期限、還沒完成的待辦。',
   high: '優先度設為「高」、還沒完成的待辦。',
-  nodue: '還沒設期限的待辦。畫面上先當作從建立日（或開始日）起算 7 天；要提醒或算逾期，還是要設期限。',
+  nodue: '還沒設期限的待辦。沒填期限的待辦會自動設成開始日起 7 天，所以這裡通常是空的。',
 }
 const OPEN = new Set(['todo', 'doing'])
 const PRIORITY_RANK = { high: 0, normal: 1, low: 2 }
