@@ -26,6 +26,8 @@ const VIEWS = [['whiteboard', '白板'], ['board', '看板'], ['timeline', '時�
 const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 // Step and merge changes are taken back in the steps themselves (or with 拆回來).
 const NOT_UNDOABLE = new Set(['contribution', 'step_added', 'step_updated', 'step_removed', 'merged', 'merged_away', 'unmerged', 'merge_reason'])
+const MERGE_CHECK_EVERY = 60000 // the AI looks at new to-dos for the same piece of work
+const MERGE_CHECK_BACKLOG_EVERY = 8000
 const POINTS = Array.from({ length: 10 }, (_, i) => i + 1)
 const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', start_date: '', estimate_points: '', area_id: '' }
 const ESTIMATE_EVERY = 60000
@@ -81,6 +83,8 @@ function TodosPage() {
   const [dropOn, setDropOn] = useState(null)
   const canManage = user.permissions.includes('todos.manage')
   const lastEstimate = useRef(0)
+  const lastMergeCheck = useRef(0)
+  const mergeBacklog = useRef(true)
   const lastClassify = useRef(0)
   const classifyBacklog = useRef(false)
 
@@ -129,6 +133,20 @@ function TodosPage() {
   useEffect(() => { load(); const timer = setInterval(load, 15000); return () => clearInterval(timer) }, [load])
   useEffect(() => { api('/api/admin/todos/assignees').then(d => setPeople(d.data)).catch(() => {}) }, [])
   useEffect(() => { api('/api/admin/todos/areas').then(d => setAreas(d.data)).catch(e => setMessage(e.message)) }, [])
+  // New to-dos are compared with the board around them: similar ones from the same time are
+  // the same piece of work, and the AI puts them into one to-do, each as a part.
+  useEffect(() => {
+    const wait = mergeBacklog.current ? MERGE_CHECK_BACKLOG_EVERY : MERGE_CHECK_EVERY
+    if (!todos.length || view === 'contributions' || Date.now() - lastMergeCheck.current < wait) return
+    lastMergeCheck.current = Date.now()
+    send('/api/admin/todos/merge-check', 'POST', {}).then(d => {
+      mergeBacklog.current = (d.data.remaining || 0) > 0
+      if (d.data.merged) {
+        load()
+        setMessage('AI 把同一時期類似的待辦整理成一個：' + (d.data.groups || []).map(g => `#${g.keep}（${g.reason}）`).join('；') + '。打開待辦可以把不對的那格拆出來。')
+      }
+    }).catch(() => {})
+  }, [todos, view, load])
   // With Notion connected, pull its edits when the board opens and every minute while it stays open.
   const syncNotion = useCallback(async (quiet = true) => {
     setSyncing(true)

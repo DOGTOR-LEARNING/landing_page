@@ -40,6 +40,7 @@ export function StepsPanel({ todo, people, colors, canManage, send, onChanged, o
   const remove = step => run(() => send(`/api/admin/todos/steps/${step.id}`, 'DELETE'), '已刪除這格')
   const setMode = next => run(() => send(`/api/admin/todos/${todo.id}/steps-mode`, 'POST', { mode: next }), `已改成${MODE[next]}`)
   const unmerge = () => run(() => send(`/api/admin/todos/${todo.id}/unmerge`, 'POST', {}), '已拆回獨立待辦')
+  const takeOut = step => run(() => send(`/api/admin/todos/steps/${step.id}/take-out`, 'POST', {}), `已把 #${step.source_todo_id} 拆回獨立待辦`)
 
   if (todo.merged_into_id) return <div className={page.stepsBox}>
     <p className={page.mergedNote}><GitMerge size={14} />這個待辦已併入 #{todo.merged_into_id}。
@@ -62,7 +63,7 @@ export function StepsPanel({ todo, people, colors, canManage, send, onChanged, o
         {step.status === 'done' && <Check size={12} />}
       </button>
       {step.assignee ? <Avatar assignee={step.assignee} colors={colors} size={24} /> : <span className={page.stepNobody} aria-hidden="true" />}
-      <span className={page.stepTitle}>{step.title}{current?.id === step.id && <em>輪到這格</em>}</span>
+      <span className={page.stepTitle}>{step.title}{current?.id === step.id && <em>輪到這格</em>}{step.source_todo_id && <small>原 #{step.source_todo_id}</small>}</span>
       {canManage ? <>
         <select className={page.stepOwner} value={step.assignee?.id || ''} disabled={busy} aria-label={`「${step.title}」的負責人`}
           onChange={e => patch(step, { assignee_user_id: e.target.value ? Number(e.target.value) : null }, '已更換負責人')}>
@@ -75,7 +76,8 @@ export function StepsPanel({ todo, people, colors, canManage, send, onChanged, o
           {POINTS.map(n => <option key={n} value={n}>{n} 小時</option>)}
         </select>
       </> : <span className={page.stepOwnerText}>{step.assignee?.name || '未指派'}{step.estimate_points ? ` · ${step.estimate_points} 小時` : ''}</span>}
-      {canManage && <button type="button" className={page.stepRemove} disabled={busy} aria-label={`刪除「${step.title}」這格`} onClick={() => remove(step)}><X size={13} /></button>}
+      {canManage && step.source_todo_id && <button type="button" className={page.linkButton} disabled={busy} title="把這格拆回原本的獨立待辦，AI 之後不會再把它們整理在一起" onClick={() => takeOut(step)}><Undo2 size={12} />拆出</button>}
+      {canManage && !step.source_todo_id && <button type="button" className={page.stepRemove} disabled={busy} aria-label={`刪除「${step.title}」這格`} onClick={() => remove(step)}><X size={13} /></button>}
     </li>)}</ol>}
     {canManage && <div className={page.stepAdd}>
       <input className={styles.input} value={title} maxLength={200} placeholder="這個人負責的部分" disabled={busy}
