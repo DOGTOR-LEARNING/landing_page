@@ -94,3 +94,12 @@ test('this week: any to-do whose days touch the week, dates or not', () => {
   assert.ok(!matchesFocus(t({ created_at: '2026-11-10T02:00:00Z' }), 'week', today)) // no dates: ended 11/17
   assert.ok(matchesFocus(t({ due_date: '2026-11-01' }), 'week', today)) // overdue stays
 })
+
+test('part owners match the person filter and counts', async () => {
+  const { matchesWho, openCounts } = await import('./filters.mjs')
+  const todo = { status: 'todo', assignee: { type: 'user', id: 1 }, steps: [{ assignee: { id: 2 } }] }
+  assert.equal(matchesWho(todo, 'me', 2), true)
+  assert.equal(matchesWho(todo, 'user:1', 2), true)
+  assert.equal(matchesWho(todo, 'user:3', 2), false)
+  assert.deepEqual(openCounts([todo]), { 'user:1': 1, 'user:2': 1 })
+})

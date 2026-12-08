@@ -79,3 +79,6 @@
 
 .stickyPeople { display: inline-flex; align-items: center; gap: 4px; }
 .stickySteps { padding: 0 5px; border-radius: 999px; background: rgba(255,255,255,.55); font-size: 10px; font-weight: 800; line-height: 16px; }
+.stickyOwners { display: inline-flex; }
+.stickyOwners > * + * { margin-left: -5px; }
+.stickyOwners > * { box-shadow: 0 0 0 1.5px #fff; border-radius: 999px; }

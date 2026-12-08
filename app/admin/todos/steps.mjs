@@ -12,3 +12,20 @@ export function stepOwners(steps) {
 
 // The step whose turn it is: the first one not done.
 export const currentStep = steps => (steps || []).find(s => s.status !== 'done') || null
+
+// Hours of all parts that have an estimate (0 when none has one).
+export const partsPoints = steps => (steps || []).reduce((total, s) => total + (s.estimate_points || 0), 0)
+
+// Each owner's own hours: { userId: hours } from the parts they own.
+export function pointsByOwner(steps) {
+  const out = {}
+  for (const s of steps || []) if (s.assignee?.id && s.estimate_points) out[s.assignee.id] = (out[s.assignee.id] || 0) + s.estimate_points
+  return out
+}
+
+// Whether a user owns the to-do: one of its parts, or (with no parts) its assignee.
+export function ownsTodo(todo, userId) {
+  const steps = todo.steps || []
+  if (steps.some(s => s.assignee?.id === userId)) return true
+  return todo.assignee?.type === 'user' && todo.assignee.id === userId
+}

@@ -13,14 +13,15 @@ import ContributionReview from './ContributionReview'
 import Timeline from './Timeline'
 import Avatar, { colorMap } from './Avatar'
 import Whiteboard from './Whiteboard'
-import { MergeSuggestions, StepAvatars, StepsPanel } from './Steps'
+import { Owners, StepsPanel } from './Steps'
+import { partsPoints } from './steps.mjs'
 import { AREA_STYLE } from './whiteboard.mjs'
 import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, linkedTodo, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 const PRIORITY = { high: '高', normal: '中', low: '低' }
-const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估工時', contribution: '貢獻點數', area_id: '分類', step: '步驟', step_status: '步驟狀態', merged: '併入的待辦', merged_into: '併入到', reason: 'AI 整合理由' }
+const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估工時', contribution: '貢獻點數', area_id: '分類', step: '分工', step_status: '那格的狀態', steps_mode: '分工方式', merged: '併入的待辦', merged_into: '併入到', reason: 'AI 整合理由' }
 const VIEWS = [['whiteboard', '白板'], ['board', '看板'], ['timeline', '時間軸'], ['contributions', '點數表']]
 const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 // Step and merge changes are taken back in the steps themselves (or with 拆回來).
@@ -31,8 +32,6 @@ const ESTIMATE_EVERY = 60000
 const ESTIMATE_ON_SCREEN_EVERY = 20000 // sooner while to-dos on screen still have no points
 const CLASSIFY_EVERY = 20000
 const CLASSIFY_BACKLOG_EVERY = 6000 // while the AI is still working through a backlog
-const MERGE_CHECK_EVERY = 60000 // the AI looks for duplicates among new to-dos
-const MERGE_CHECK_BACKLOG_EVERY = 8000
 const isOpen = t => t.status === 'todo' || t.status === 'doing'
 
 async function api(url, options) {
@@ -70,9 +69,6 @@ function TodosPage() {
   const [focus, setFocus] = useState(() => params.get('focus') || 'all')
   const [view, setView] = useState(() => VIEWS.find(([key]) => key === params.get('view'))?.[0] || 'whiteboard')
   const [areas, setAreas] = useState([])
-  const [suggestions, setSuggestions] = useState([])
-  const lastMergeCheck = useRef(0)
-  const mergeBacklog = useRef(true)
   const [showCancelled, setShowCancelled] = useState(false)
   const [editing, setEditing] = useState(null)
   const [message, setMessage] = useState('')
@@ -133,30 +129,6 @@ function TodosPage() {
   useEffect(() => { load(); const timer = setInterval(load, 15000); return () => clearInterval(timer) }, [load])
   useEffect(() => { api('/api/admin/todos/assignees').then(d => setPeople(d.data)).catch(() => {}) }, [])
   useEffect(() => { api('/api/admin/todos/areas').then(d => setAreas(d.data)).catch(e => setMessage(e.message)) }, [])
-  const loadSuggestions = useCallback(() => api('/api/admin/todos/merge-suggestions').then(d => setSuggestions(d.data)).catch(() => {}), [])
-  useEffect(() => { loadSuggestions() }, [loadSuggestions])
-  // New to-dos get compared with the board: the AI merges duplicates and suggests related ones.
-  useEffect(() => {
-    const wait = mergeBacklog.current ? MERGE_CHECK_BACKLOG_EVERY : MERGE_CHECK_EVERY
-    if (!todos.length || view === 'contributions' || Date.now() - lastMergeCheck.current < wait) return
-    lastMergeCheck.current = Date.now()
-    send('/api/admin/todos/merge-check', 'POST', {}).then(d => {
-      mergeBacklog.current = (d.data.remaining || 0) > 0
-      if (d.data.merged) { load(); setMessage(`AI 合併了 ${d.data.merged} 件重複的待辦，打開待辦可以看到步驟或拆回來`) }
-      if (d.data.merged || d.data.suggested) loadSuggestions()
-    }).catch(() => {})
-  }, [todos, view, load, loadSuggestions])
-  async function mergeSuggested(s) {
-    try {
-      await send(`/api/admin/todos/${s.target_id}/merge`, 'POST', { source_ids: [s.source_id] })
-      setMessage(`已把 #${s.source_id} 併入 #${s.target_id}`)
-      await Promise.all([load(), loadSuggestions()])
-    } catch (e) { setMessage(e.message) }
-  }
-  async function dismissSuggested(s) {
-    setSuggestions(list => list.filter(x => x.id !== s.id))
-    try { await send(`/api/admin/todos/merge-suggestions/${s.id}/dismiss`, 'POST', {}) } catch (e) { setMessage(e.message) }
-  }
   // With Notion connected, pull its edits when the board opens and every minute while it stays open.
   const syncNotion = useCallback(async (quiet = true) => {
     setSyncing(true)
@@ -271,7 +243,6 @@ function TodosPage() {
       {canManage && view === 'whiteboard' && <span className={page.dragTip}>便利貼是這週要做的任務（開始到結束碰到本週，或已逾期；進行中的是實色）：拖到其他分類就改分類，拖到下方的狀態列就改狀態；分類依重要度與熱度自動排，越重要越上面；拖分類把手可以把整組移到其他大區塊。</span>}
     </p>}
     {message && <p className={styles.inlineMessage} role="status">{message}<button className={page.dismiss} onClick={() => setMessage('')} aria-label="關閉"><X size={14} /></button></p>}
-    <MergeSuggestions suggestions={suggestions} todos={todos} canManage={canManage} onMerge={mergeSuggested} onDismiss={dismissSuggested} />
     {view === 'whiteboard' ? <Whiteboard todos={visible} areas={areas} setAreas={setAreas} colors={colors} canManage={canManage} today={today} send={send}
       onOpen={t => setEditing(toEditing(t))} onNew={areaId => setEditing({ ...EMPTY, area_id: areaId })} onPatchTodo={patchTodo} onMessage={setMessage} />
       : view === 'timeline' ? <Timeline todos={visible} areas={areas} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
@@ -297,8 +268,8 @@ function TodosPage() {
                 : isOpen(t) && <span className={page.pointsPending} title="AI 稍後會預估工時，也可以手動設定">估工時中</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
               <h3>{t.title}</h3>
               <div className={page.meta}>
-                <span className={page.who}><Avatar assignee={t.assignee} colors={colors} size={26} />{assigneeName(t.assignee)}</span>
-                <StepAvatars todo={t} colors={colors} />
+                {t.steps?.length ? <Owners todo={t} colors={colors} />
+                  : <span className={page.who}><Avatar assignee={t.assignee} colors={colors} size={26} />{assigneeName(t.assignee)}</span>}
                 {t.due_date && <span className={overdue ? page.overdue : ''}><CalendarDays size={12} />{t.due_date.slice(5).replace('-', '/')}</span>}
                 {t.room_name && <span><Hash size={12} />{t.room_name}</span>}
                 {areaChip(t.area_id)}
@@ -336,6 +307,7 @@ function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved, todos, c
     if (key === 'area_id') { const a = areas.find(x => x.id === value); return a ? a.name : `#${value}` }
     if (key === 'contribution') return `${value.allocations.map(item => `${names.user[item.user_id] || `#${item.user_id}`} ${item.points} 點`).join('、')}（${value.reason}）`
     if (key === 'merged_into') return `#${value}`
+    if (key === 'steps_mode') return value === 'relay' ? '接力' : '一起做'
     return key === 'status' || key === 'step_status' ? STATUS[value] : key === 'priority' ? PRIORITY[value] : key === 'assignee_user_id' ? names.user[value] || `#${value}`
       : key === 'assignee_agent_id' ? `AI ${names.agent[value] || value}` : key === 'estimate_points' ? `${value} 小時` : String(value).slice(0, 40)
   }
@@ -399,20 +371,23 @@ function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved, todos, c
       </div>
       <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-points">預估工時</label>
         <div className={page.pointsRow}>
-          <select id="todo-points" className={styles.input} value={todo.estimate_points || ''} onChange={e => setTodo({ ...todo, estimate_points: e.target.value })}>
-            <option value="">交給 AI 估</option>
-            {POINTS.map(n => <option key={n} value={n}>{n} 小時</option>)}
-          </select>
-          {todo.id && canManage && isOpen(todo) && <button type="button" className={styles.btnSecondary} onClick={reestimate} disabled={estimating}><Bot size={14} />{estimating ? 'AI 估工時中…' : '請 AI 重估'}</button>}
+          {partsPoints(todo.steps) ? <span className={page.partsTotal}>{partsPoints(todo.steps)} 小時（各負責人估點相加，在下面每格調整）</span>
+            : <select id="todo-points" className={styles.input} value={todo.estimate_points || ''} onChange={e => setTodo({ ...todo, estimate_points: e.target.value })}>
+              <option value="">交給 AI 估</option>
+              {POINTS.map(n => <option key={n} value={n}>{n} 小時</option>)}
+            </select>}
+          {todo.id && canManage && isOpen(todo) && !partsPoints(todo.steps) && <button type="button" className={styles.btnSecondary} onClick={reestimate} disabled={estimating}><Bot size={14} />{estimating ? 'AI 估工時中…' : '請 AI 重估'}</button>}
         </div>
-        {todo.original_points && String(todo.estimate_points) === String(todo.original_points) && <p className={styles.hint}>{todo.estimate_source === 'ai' ? `AI 預估 ${todo.original_points} 小時${todo.estimate_reason ? `：${todo.estimate_reason}` : ''}。未完成的任務改了標題或說明，會重新預估。` : '目前使用手動設定的工時。選「交給 AI 估」可以改回自動。'}</p>}
+        {!partsPoints(todo.steps) && todo.original_points && String(todo.estimate_points) === String(todo.original_points) && <p className={styles.hint}>{todo.estimate_source === 'ai' ? `AI 預估 ${todo.original_points} 小時${todo.estimate_reason ? `：${todo.estimate_reason}` : ''}。未完成的任務改了標題或說明，會重新預估。` : '目前使用手動設定的工時。選「交給 AI 估」可以改回自動。'}</p>}
         {isOpen(todo) && !todo.original_points && !todo.estimate_points && <p className={styles.hint}>儲存後 AI 會自動預估工時，也可手動調整。</p>}
       </div>
     </fieldset>
-    {todo.id && <StepsPanel todo={todo} todos={todos} people={people} colors={colors} canManage={canManage} send={send} onError={setError}
+    {todo.id && <StepsPanel todo={todo} people={people} colors={colors} canManage={canManage} send={send} onError={setError}
       onChanged={(fresh, text) => {
-        // Steps change the assignee and status too; other unsaved edits in the form stay.
-        setTodo(current => ({ ...current, steps: fresh.steps, status: fresh.status, assignee: assigneeValue(fresh), merged_into_id: fresh.merged_into_id }))
+        // Parts change the assignee, status and estimate too; other unsaved edits in the form stay.
+        setTodo(current => ({ ...current, steps: fresh.steps, steps_mode: fresh.steps_mode, status: fresh.status, assignee: assigneeValue(fresh),
+          merged_into_id: fresh.merged_into_id, estimate_points: fresh.estimate_points || '', original_points: fresh.estimate_points || '',
+          estimate_source: fresh.estimate_source, estimate_reason: fresh.estimate_reason }))
         setError(''); loadEvents(); onRefresh()
         if (text) setStepMessage(text)
       }} />}

@@ -55,10 +55,17 @@ export function whoKey(todo) {
   return a.type === 'external' ? 'external' : `${a.type}:${a.id}`
 }
 
+// Keys of everyone who owns the to-do: the owners of its parts too, not only the assignee.
+export function whoKeys(todo) {
+  const keys = new Set([whoKey(todo)])
+  for (const s of todo.steps || []) if (s.assignee?.id) keys.add(`user:${s.assignee.id}`)
+  if (keys.size > 1) keys.delete('none')
+  return [...keys]
+}
+
 export function matchesWho(todo, who, myId) {
   if (!who || who === 'all') return true
-  if (who === 'me') return whoKey(todo) === `user:${myId}`
-  return whoKey(todo) === who
+  return whoKeys(todo).includes(who === 'me' ? `user:${myId}` : who)
 }
 
 export const isOverdue = (todo, today) => OPEN.has(todo.status) && !!todo.due_date && todo.due_date < today
@@ -93,7 +100,7 @@ export const sumPoints = todos => todos.reduce((total, t) => total + (t.estimate
 // Open to-do counts per assignee key, for the person picker.
 export function openCounts(todos) {
   const counts = {}
-  for (const t of todos) if (OPEN.has(t.status)) counts[whoKey(t)] = (counts[whoKey(t)] || 0) + 1
+  for (const t of todos) if (OPEN.has(t.status)) for (const key of whoKeys(t)) counts[key] = (counts[key] || 0) + 1
   return counts
 }
 

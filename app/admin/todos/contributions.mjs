@@ -21,10 +21,22 @@ export function fillPoints(rows, estimate) {
   })
 }
 
-// Who to list by default: every step owner (in step order), else the assignee.
+// Who to list by default and with how many points: every part's owner (in part order) with
+// their own parts' hours, else the assignee (points left to the estimate: '').
 export function defaultContributors(todo, members) {
-  const ids = []
-  for (const s of todo.steps || []) if (s.assignee?.id && !ids.includes(s.assignee.id)) ids.push(s.assignee.id)
-  if (!ids.length && todo.assignee?.type === 'user') ids.push(todo.assignee.id)
-  return ids.filter(id => members.some(m => m.id === id))
+  const rows = []
+  for (const s of todo.steps || []) {
+    if (!s.assignee?.id) continue
+    let row = rows.find(r => r.user_id === s.assignee.id)
+    if (!row) rows.push(row = { user_id: s.assignee.id, points: '' })
+    if (s.estimate_points) row.points = Math.min((row.points || 0) + s.estimate_points, MAX_POINTS)
+  }
+  if (!rows.length && todo.assignee?.type === 'user') rows.push({ user_id: todo.assignee.id, points: '' })
+  return rows.filter(row => members.some(m => m.id === row.user_id))
+}
+
+// The most points a to-do can give: 10, or 10 for each owner when several share it.
+export function pointsLimit(todo) {
+  const owners = new Set((todo.steps || []).map(s => s.assignee?.id).filter(Boolean))
+  return MAX_POINTS * Math.max(1, owners.size)
 }

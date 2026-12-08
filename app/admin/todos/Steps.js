@@ -1,109 +1,108 @@
 'use client'
 import { useState } from 'react'
-import { Check, GitMerge, Plus, Sparkles, Undo2, X } from 'lucide-react'
+import { Check, GitMerge, Plus, Undo2, X } from 'lucide-react'
 import styles from '../admin.module.css'
 import page from './todos.module.css'
 import Avatar from './Avatar'
-import { stepOwners, stepProgress } from './steps.mjs'
+import { currentStep, partsPoints, stepOwners, stepProgress } from './steps.mjs'
 
-// The steps of one to-do in its dialog: tick one off to hand the to-do to the next
-// person, add one with its owner, and fold other to-dos in (each becomes a step).
-export function StepsPanel({ todo, todos, people, colors, canManage, send, onChanged, onError }) {
+const POINTS = Array.from({ length: 10 }, (_, i) => i + 1)
+const MODE = { together: '一起做', relay: '接力' }
+const MODE_HINT = {
+  together: '大家同時做自己那格，每人完成自己的就打勾，全部打勾待辦就完成。',
+  relay: '照順序做：前一格打勾後，系統會把待辦交給下一格的人並通知他。',
+}
+
+// One to-do, several owners: each part has its owner, their own estimate and done state.
+// Points are given per owner, from their own parts.
+export function StepsPanel({ todo, people, colors, canManage, send, onChanged, onError }) {
   const [title, setTitle] = useState('')
   const [owner, setOwner] = useState('')
+  const [points, setPoints] = useState('')
   const [busy, setBusy] = useState(false)
-  const [query, setQuery] = useState('')
   const steps = todo.steps || []
-  const current = steps.find(s => s.status !== 'done')
+  const mode = todo.steps_mode === 'relay' ? 'relay' : 'together'
+  const current = mode === 'relay' ? currentStep(steps) : null
+  const total = partsPoints(steps)
 
   async function run(request, text) {
     setBusy(true)
-    try { onChanged((await request()).data, text) } catch (err) { onError(err.message) } finally { setBusy(false) }
+    try { onChanged((await request()).data, text); return true } catch (err) { onError(err.message); return false } finally { setBusy(false) }
   }
-  const add = () => {
+  const add = async () => {
     if (!title.trim()) return
-    run(() => send(`/api/admin/todos/${todo.id}/steps`, 'POST', { title: title.trim(), assignee_user_id: owner ? Number(owner) : null }), '已加步驟')
-      .then(() => { setTitle(''); setOwner('') })
+    const ok = await run(() => send(`/api/admin/todos/${todo.id}/steps`, 'POST', {
+      title: title.trim(), assignee_user_id: owner ? Number(owner) : null, estimate_points: points ? Number(points) : null,
+    }), '已加一格')
+    if (ok) { setTitle(''); setOwner(''); setPoints('') }
   }
   const patch = (step, fields, text) => run(() => send(`/api/admin/todos/steps/${step.id}`, 'PATCH', fields), text)
-  const remove = step => run(() => send(`/api/admin/todos/steps/${step.id}`, 'DELETE'), '已刪除步驟')
-  const merge = other => run(() => send(`/api/admin/todos/${todo.id}/merge`, 'POST', { source_ids: [other.id] }), `已把 #${other.id} 併進來`)
+  const remove = step => run(() => send(`/api/admin/todos/steps/${step.id}`, 'DELETE'), '已刪除這格')
+  const setMode = next => run(() => send(`/api/admin/todos/${todo.id}/steps-mode`, 'POST', { mode: next }), `已改成${MODE[next]}`)
   const unmerge = () => run(() => send(`/api/admin/todos/${todo.id}/unmerge`, 'POST', {}), '已拆回獨立待辦')
 
   if (todo.merged_into_id) return <div className={page.stepsBox}>
-    <p className={page.mergedNote}><GitMerge size={14} />這個待辦已併入 #{todo.merged_into_id}，後續在那邊用步驟追蹤。
+    <p className={page.mergedNote}><GitMerge size={14} />這個待辦已併入 #{todo.merged_into_id}。
       {canManage && <button type="button" className={page.linkButton} disabled={busy} onClick={unmerge}><Undo2 size={12} />拆回來</button>}</p>
   </div>
 
-  const words = query.trim().toLowerCase()
-  const candidates = words ? todos.filter(t => t.id !== todo.id && t.status !== 'cancelled' && !t.merged_into_id
-    && (`#${t.id} ${t.title}`.toLowerCase().includes(words))).slice(0, 6) : []
-
   return <div className={page.stepsBox}>
-    <h3>步驟與交棒{steps.length > 0 && <span>{stepProgress(steps)}</span>}</h3>
-    {steps.length === 0 && <p className={styles.hint}>多人經手的事拆成步驟：每步有自己的負責人，打勾完成就自動交給下一步的人並通知他。</p>}
+    <div className={page.stepsHead}>
+      <h3>負責人與分工{steps.length > 0 && <span>{stepProgress(steps)} 完成{total ? ` · 共 ${total} 小時` : ''}</span>}</h3>
+      {steps.length > 0 && <div className={page.modeSwitch} role="group" aria-label="分工方式">
+        {Object.entries(MODE).map(([key, text]) => <button key={key} type="button" aria-pressed={mode === key}
+          className={mode === key ? page.modeOn : ''} disabled={!canManage || busy || mode === key} onClick={() => setMode(key)}>{text}</button>)}
+      </div>}
+    </div>
+    <p className={styles.hint}>{steps.length ? MODE_HINT[mode] : '多人一起做的事，為每個人加一格：寫他負責的部分和他自己的估點，評分時每人拿自己那格的點數。'}</p>
     {steps.length > 0 && <ol className={page.stepList}>{steps.map(step => <li key={step.id} className={`${step.status === 'done' ? page.stepDone : ''} ${current?.id === step.id ? page.stepCurrent : ''}`}>
       <button type="button" className={page.stepCheck} disabled={!canManage || busy} aria-pressed={step.status === 'done'}
         aria-label={step.status === 'done' ? `把「${step.title}」改回未完成` : `完成「${step.title}」`}
-        onClick={() => patch(step, { status: step.status === 'done' ? 'todo' : 'done' }, step.status === 'done' ? '步驟改回未完成' : '步驟完成，已交給下一位')}>
+        onClick={() => patch(step, { status: step.status === 'done' ? 'todo' : 'done' }, step.status === 'done' ? '這格改回未完成' : mode === 'relay' ? '這格完成，已交給下一位' : '這格完成')}>
         {step.status === 'done' && <Check size={12} />}
       </button>
-      <span className={page.stepTitle}>{step.title}{current?.id === step.id && <em>輪到這步</em>}{step.source_todo_id && <small>來自 #{step.source_todo_id}</small>}</span>
-      {canManage ? <select className={page.stepOwner} value={step.assignee?.id || ''} disabled={busy} aria-label={`「${step.title}」的負責人`}
-        onChange={e => patch(step, { assignee_user_id: e.target.value ? Number(e.target.value) : null }, '已更換步驟負責人')}>
-        <option value="">未指派</option>
-        {people.people.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
-      </select> : <span className={page.stepOwnerText}>{step.assignee?.name || '未指派'}</span>}
-      {step.assignee && <Avatar assignee={step.assignee} colors={colors} size={22} />}
-      {canManage && <button type="button" className={page.stepRemove} disabled={busy} aria-label={`刪除步驟「${step.title}」`} onClick={() => remove(step)}><X size={13} /></button>}
+      {step.assignee ? <Avatar assignee={step.assignee} colors={colors} size={24} /> : <span className={page.stepNobody} aria-hidden="true" />}
+      <span className={page.stepTitle}>{step.title}{current?.id === step.id && <em>輪到這格</em>}</span>
+      {canManage ? <>
+        <select className={page.stepOwner} value={step.assignee?.id || ''} disabled={busy} aria-label={`「${step.title}」的負責人`}
+          onChange={e => patch(step, { assignee_user_id: e.target.value ? Number(e.target.value) : null }, '已更換負責人')}>
+          <option value="">未指派</option>
+          {people.people.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
+        </select>
+        <select className={page.stepPoints} value={step.estimate_points || ''} disabled={busy} aria-label={`「${step.title}」的估點`}
+          onChange={e => patch(step, { estimate_points: e.target.value ? Number(e.target.value) : null }, '已更新估點')}>
+          <option value="">估點</option>
+          {POINTS.map(n => <option key={n} value={n}>{n} 小時</option>)}
+        </select>
+      </> : <span className={page.stepOwnerText}>{step.assignee?.name || '未指派'}{step.estimate_points ? ` · ${step.estimate_points} 小時` : ''}</span>}
+      {canManage && <button type="button" className={page.stepRemove} disabled={busy} aria-label={`刪除「${step.title}」這格`} onClick={() => remove(step)}><X size={13} /></button>}
     </li>)}</ol>}
     {canManage && <div className={page.stepAdd}>
-      <input className={styles.input} value={title} maxLength={200} placeholder={steps.length ? '下一步要做什麼' : '第一步要做什麼'} disabled={busy}
-        onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }} aria-label="新步驟名稱" />
-      <select className={styles.input} value={owner} onChange={e => setOwner(e.target.value)} disabled={busy} aria-label="新步驟負責人">
+      <input className={styles.input} value={title} maxLength={200} placeholder="這個人負責的部分" disabled={busy}
+        onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }} aria-label="負責的部分" />
+      <select className={styles.input} value={owner} onChange={e => setOwner(e.target.value)} disabled={busy} aria-label="負責人">
         <option value="">負責人</option>
         {people.people.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
       </select>
-      <button type="button" className={styles.btnSecondary} disabled={busy || !title.trim()} onClick={add}><Plus size={14} />加步驟</button>
-    </div>}
-    {canManage && <div className={page.mergeBox}>
-      <label className={styles.label} htmlFor="merge-search"><GitMerge size={13} />把其他待辦併進來</label>
-      <input id="merge-search" className={styles.input} value={query} placeholder="搜尋標題或 #編號：重複的、或同一件事的其他步驟" disabled={busy}
-        onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }} />
-      {candidates.length > 0 && <ul className={page.mergeList}>{candidates.map(t => <li key={t.id}>
-        <span><span className={page.id}>#{t.id}</span> {t.title}<small>{t.assignee?.name || '未指派'}</small></span>
-        <button type="button" className={styles.smallButton} disabled={busy} onClick={() => { setQuery(''); merge(t) }}>併進來</button>
-      </li>)}</ul>}
+      <select className={styles.input} value={points} onChange={e => setPoints(e.target.value)} disabled={busy} aria-label="估點">
+        <option value="">估點</option>
+        {POINTS.map(n => <option key={n} value={n}>{n} 小時</option>)}
+      </select>
+      <button type="button" className={styles.btnSecondary} disabled={busy || !title.trim()} onClick={add}><Plus size={14} />加一格</button>
     </div>}
   </div>
 }
 
-// Who else has a hand in a to-do, as small overlapping avatars, and how far its steps are.
-export function StepAvatars({ todo, colors, size = 20 }) {
+// Everyone who owns a to-do, side by side: its parts' owners, else its assignee.
+export function Owners({ todo, colors, size = 26, names = true }) {
   const steps = todo.steps || []
-  if (!steps.length) return null
-  const others = stepOwners(steps).filter(p => !(todo.assignee?.type === 'user' && p.id === todo.assignee.id))
-  return <span className={page.stepBadge} title={steps.map((s, i) => `${i + 1}. ${s.status === 'done' ? '✓ ' : ''}${s.title}（${s.assignee?.name || '未指派'}）`).join('\n')}>
-    {others.length > 0 && <span className={page.avatarStack}>{others.map(p => <Avatar key={p.id} assignee={p} colors={colors} size={size} />)}</span>}
-    步驟 {stepProgress(steps)}
+  const owners = stepOwners(steps)
+  if (!owners.length) return null
+  const relay = todo.steps_mode === 'relay'
+  const turn = relay ? currentStep(steps)?.assignee?.id : null
+  return <span className={page.owners} title={steps.map((s, i) => `${i + 1}. ${s.status === 'done' ? '✓ ' : ''}${s.title}（${s.assignee?.name || '未指派'}${s.estimate_points ? `，${s.estimate_points} 小時` : ''}）`).join('\n')}>
+    <span className={page.avatarStack}>{owners.map(p => <span key={p.id} className={turn === p.id ? page.ownerTurn : ''}><Avatar assignee={p} colors={colors} size={size} /></span>)}</span>
+    {names && <span className={page.ownerNames}>{owners.map(p => p.name).join('、')}</span>}
+    <span className={page.stepBadge}>{relay ? '接力' : '分工'} {stepProgress(steps)}</span>
   </span>
-}
-
-// The AI's "these belong together" pairs, each merged or dismissed with one click.
-export function MergeSuggestions({ suggestions, todos, canManage, onMerge, onDismiss }) {
-  const byId = new Map(todos.map(t => [t.id, t]))
-  const rows = suggestions.filter(s => byId.has(s.target_id) && byId.has(s.source_id))
-  if (!rows.length || !canManage) return null
-  return <section className={page.suggestions} aria-label="AI 建議合併">
-    <h3><Sparkles size={14} />AI 覺得這些是同一件事，可以合成一個待辦分步驟</h3>
-    <ul>{rows.map(s => {
-      const target = byId.get(s.target_id), source = byId.get(s.source_id)
-      return <li key={s.id}>
-        <span><b>#{target.id} {target.title}</b><small>（{target.assignee?.name || '未指派'}）</small> ← <b>#{source.id} {source.title}</b><small>（{source.assignee?.name || '未指派'}）</small>
-          {s.reason && <em>{s.reason}</em>}</span>
-        <button type="button" className={styles.smallButton} onClick={() => onMerge(s)}><GitMerge size={13} />合併</button>
-        <button type="button" className={page.linkButton} onClick={() => onDismiss(s)}>不用</button>
-      </li>
-    })}</ul>
-  </section>
 }
