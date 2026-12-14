@@ -303,3 +303,29 @@ i.tlGuessEnd { background: #dbe6f0; border-left: 0; }
 .flowTogether { background: #e7f6ef; color: #17805d; }
 .flowRelay { background: #eef0ff; color: #4b55c4; }
 .reviewWho small { display: block; font-size: 11px; color: #9a5a00; font-weight: 700; }
+
+/* Points table: pick one member. */
+.contributionWho { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 24px 14px; font-size: 13px; color: var(--ws-muted); }
+.contributionWho > span { margin-left: 4px; font-weight: 700; color: var(--ws-text); }
+@media (max-width: 760px) { .contributionWho { padding: 0 14px 12px; } }
+
+/* Review dialog: earlier scores of similar tasks. */
+.similarOpen { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 6px 12px; border: 1px dashed var(--ws-orange); border-radius: 999px; background: #fffaf2; color: #9a5a00; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.similarOpen:hover:not(:disabled) { background: #fff4e0; }
+.similar { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid #f1dcb8; border-radius: 14px; background: #fffaf2; font-size: 13px; }
+.similar header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.similar header span { color: var(--ws-muted); font-size: 12px; }
+.similar header b { color: #9a5a00; }
+.similar ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; }
+.similar li { padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid #f3e6cf; }
+.similar li p { margin: 4px 0 0; }
+.similarHead { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; overflow-wrap: anywhere; }
+.similarHead strong { color: var(--ws-brand); white-space: nowrap; }
+.similarMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ws-muted); font-size: 12px; }
+.similarWhy { color: #9a5a00; }
+.similarPeople { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+.similarPeople span { display: inline-flex; align-items: center; gap: 4px; }
+.similarReason { color: var(--ws-text); font-size: 12px; white-space: pre-wrap; }
+.similarReason em { font-style: normal; color: var(--ws-soft); }
+.similarNone { margin: 0; color: var(--ws-muted); font-size: 12px; }
+.contributionWho:has(.avatarPickActive) .avatarPick:not(.avatarPickActive) { opacity: .45; }
