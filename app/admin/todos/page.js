@@ -16,12 +16,12 @@ import Whiteboard from './Whiteboard'
 import { Owners, StepsPanel } from './Steps'
 import { partsPoints } from './steps.mjs'
 import { AREA_STYLE } from './whiteboard.mjs'
-import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, linkedTodo, matchesFocus, matchesWho, openCounts, sumPoints, taipeiToday } from './filters.mjs'
+import { FOCUS, FOCUS_HINT, byUrgency, isOverdue, linkedTodo, matchesFocus, matchesWho, openCounts, sumPoints, taipeiDate, taipeiToday } from './filters.mjs'
 
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 const PRIORITY = { high: '高', normal: '中', low: '低' }
-const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估工時', contribution: '貢獻點數', area_id: '分類', step: '分工', step_status: '那格的狀態', steps_mode: '分工方式', merged: '併入的待辦', merged_into: '併入到', reason: 'AI 整合理由' }
+const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估工時', contribution: '貢獻點數', completed_on: '完成日', area_id: '分類', step: '分工', step_status: '那格的狀態', steps_mode: '分工方式', merged: '併入的待辦', merged_into: '併入到', reason: 'AI 整合理由' }
 const VIEWS = [['whiteboard', '白板'], ['board', '看板'], ['timeline', '時間軸'], ['contributions', '點數表']]
 const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 // Step and merge changes are taken back in the steps themselves (or with 拆回來).
@@ -48,7 +48,8 @@ function assigneeValue(todo) {
   return todo.assignee ? `${todo.assignee.type}:${todo.assignee.id ?? ''}` : ''
 }
 const toEditing = t => ({ ...t, assignee: assigneeValue(t), due_date: t.due_date || '', start_date: t.start_date || '', external_name: t.assignee?.type === 'external' ? t.assignee.name : null,
-  estimate_points: t.estimate_points || '', original_points: t.estimate_points || '', area_id: t.area_id || '', original_area: t.area_id || '' })
+  estimate_points: t.estimate_points || '', original_points: t.estimate_points || '', area_id: t.area_id || '', original_area: t.area_id || '',
+  completed_on: t.status === 'done' ? taipeiDate(t.completed_at) || '' : '', original_completed: t.status === 'done' ? taipeiDate(t.completed_at) || '' : '' })
 function assigneeName(assignee) {
   if (!assignee) return '未指派'
   return assignee.type === 'agent' ? `AI ${assignee.name}` : assignee.type === 'external' ? `${assignee.name}（Notion）` : assignee.name
@@ -340,6 +341,8 @@ function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved, todos, c
     if (String(todo.estimate_points || '') !== String(todo.original_points || '')) body.estimate_points = todo.estimate_points ? Number(todo.estimate_points) : null
     // Same for the category: resending an empty one would undo the AI filing it while the dialog was open.
     if (String(todo.area_id || '') !== String(todo.original_area || '')) body.area_id = todo.area_id ? Number(todo.area_id) : null
+    // A finished to-do logged late: the day it was really finished, so it counts in that week's points.
+    if (todo.status === 'done' && todo.completed_on && todo.completed_on !== todo.original_completed) body.completed_on = todo.completed_on
     try {
       if (todo.id) await send(`/api/admin/todos/${todo.id}`, 'PATCH', body)
       else await send('/api/admin/todos', 'POST', body)
@@ -387,6 +390,10 @@ function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved, todos, c
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-status">狀態</label><select id="todo-status" className={styles.input} value={todo.status} onChange={e => setTodo({ ...todo, status: e.target.value })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-priority">優先順序</label><select id="todo-priority" className={styles.input} value={todo.priority} onChange={e => setTodo({ ...todo, priority: e.target.value })}>{Object.entries(PRIORITY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       </div>
+      {todo.id && todo.status === 'done' && <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-done-on">完成日</label>
+        <input id="todo-done-on" type="date" className={styles.input} value={todo.completed_on || ''} max={taipeiToday()} onChange={e => setTodo({ ...todo, completed_on: e.target.value })} />
+        <span className={styles.hint}>{todo.original_completed ? '補登記較早完成的事，改成實際完成那天，點數表就會算在那一週。' : '不填就是今天；補登記上週做完的事，選實際完成那天，點數表就會算在那一週。'}</span>
+      </div>}
       <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-points">預估工時</label>
         <div className={page.pointsRow}>
           {partsPoints(todo.steps) ? <span className={page.partsTotal}>{partsPoints(todo.steps)} 小時（各負責人估點相加，在下面每格調整）</span>

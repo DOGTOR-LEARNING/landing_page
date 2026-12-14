@@ -23,7 +23,7 @@ const sumPoints = allocations => allocations.reduce((total, item) => total + (Nu
 const timeLabel = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 const PRIORITY = { high: '高', normal: '中', low: '低' }
-const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估點數', contribution: '貢獻點數' }
+const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責員工', assignee_agent_id: '負責 AI', due_date: '期限', start_date: '開始日', external_assignee: '負責人（Notion）', estimate_points: '預估點數', contribution: '貢獻點數', completed_on: '完成日' }
 const HIDDEN_CHANGES = new Set(['estimate_source', 'estimate_reason'])
 const ACTION = { created: '建立任務', imported: '從 Notion 匯入', synced: 'Notion 同步', estimated: '預估', pm_progress: '回報進度' }
 // Reorganizing the board (putting to-dos together, taking them apart) is not progress.
@@ -53,7 +53,7 @@ function describe(key, value, names) {
   if (key === 'assignee_user_id') return names.get(value) || `#${value}`
   if (key === 'assignee_agent_id') return `AI #${value}`
   if (key === 'estimate_points') return `${value} 點`
-  if (key.endsWith('_date')) return formatDate(String(value))
+  if (key.endsWith('_date') || key === 'completed_on') return formatDate(String(value))
   const text = String(value).replace(/\s+/g, ' ')
   return text.length > 80 ? `${text.slice(0, 80)}…` : text
 }
