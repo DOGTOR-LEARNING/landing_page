@@ -1,0 +1,43 @@
+.wrap { display: flex; flex-direction: column; gap: 14px; }
+
+.notice { display: flex; align-items: flex-start; gap: 10px; background: #fff6e5; border: 1px solid #f6d79a; color: #7a4a00; border-radius: 14px; padding: 11px 16px; font-size: 13.5px; line-height: 1.55; }
+.notice svg { flex: 0 0 auto; margin-top: 2px; }
+.notice strong { margin-right: 8px; color: #5c3700; }
+
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.tab { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; background: #fff; border: 1.5px solid var(--ws-line); color: var(--ws-text); border-radius: 999px; padding: 8px 15px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tab small { color: var(--ws-soft); font-weight: 600; }
+.tab:hover { border-color: var(--ws-brand); }
+.tabActive, .tabActive:hover { background: var(--ws-navy); border-color: var(--ws-navy); color: #fff; }
+.tabActive small { color: #c9d6e0; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; background: var(--ws-surface); border: 1px solid var(--ws-line); border-radius: 16px; padding: 12px 14px 12px 18px; }
+.meta { display: flex; flex-direction: column; min-width: 0; }
+.meta strong { font-size: 16px; line-height: 1.35; }
+.meta span { color: var(--ws-muted); font-size: 12.5px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions > a, .actions > button { min-height: 38px; padding: 7px 14px; display: inline-flex; align-items: center; font-size: 13.5px; text-decoration: none; }
+.danger { color: #b42318 !important; }
+.danger:hover:not(:disabled) { border-color: #b42318 !important; background: #fef3f2 !important; }
+
+.status { font-size: 13.5px; color: var(--ws-brand); }
+
+/* The report scrolls inside the frame, so its own sticky table of contents keeps working. */
+.viewer { position: relative; background: #fff; border: 1px solid var(--ws-line); border-radius: 16px; overflow: hidden; height: calc(100dvh - 190px); min-height: 520px; box-shadow: 0 1px 2px rgba(16,32,49,.05); }
+.viewer iframe { display: block; width: 100%; height: 100%; border: 0; }
+.frameLoading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #f8fafc; color: var(--ws-muted); font-size: 14px; }
+
+.tip { color: var(--ws-soft); font-size: 12.5px; }
+
+.placeholder { display: flex; align-items: center; gap: 12px; color: var(--ws-muted); font-size: 14px; padding: 24px 4px; }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: var(--ws-surface); border: 1.5px dashed #cfdbe5; border-radius: 20px; padding: 48px 20px; color: var(--ws-muted); }
+.empty svg { color: var(--ws-ocean); }
+.empty h2 { font-size: 20px; }
+
+@media (max-width: 760px) {
+  .toolbar { padding: 12px; }
+  .actions > a span, .actions > button span { display: none; }
+  .viewer { height: calc(100dvh - 150px); min-height: 440px; border-radius: 12px; }
+  .tip { display: none; }
+}

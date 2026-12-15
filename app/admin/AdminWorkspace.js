@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LayoutDashboard, Megaphone, Mail, ClipboardList, Users, ShieldCheck, Settings, LogOut, ReceiptText, MessagesSquare, Bot, ListTodo, BookOpen, PawPrint, Bell, ArrowUpRight, Menu, X, ChevronRight, Blocks, MonitorPlay, Gift, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { LayoutDashboard, Megaphone, Mail, ClipboardList, Users, ShieldCheck, Settings, LogOut, ReceiptText, MessagesSquare, Bot, ListTodo, BookOpen, PawPrint, Bell, ArrowUpRight, Menu, X, ChevronRight, Blocks, MonitorPlay, Gift, FileBarChart, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import styles from './admin.module.css'
 
 const AdminContext = createContext(null)
@@ -20,6 +20,7 @@ export const NAV = [
   { href: '/admin/nest', title: '寵物窩', icon: PawPrint, permission: 'nest.manage', desc: '寵物、擺件、背景、留言貼圖的目錄與上下架，以及客服補發' },
   { href: '/admin/house-ads', title: '自家廣告', icon: MonitorPlay, permission: ['ads.view', 'ads.manage', 'ads.submit'], desc: '用自己的影片和 banner 取代部分 AdMob 廣告，可指定地區與年級；廣告商在這裡送審' },
   { href: '/admin/gifts', title: '捐贈配對', icon: Gift, permission: 'grants.view', desc: '民眾捐出的 Pro 授權碼，配對給需要的學生後自動感謝捐贈人' },
+  { href: '/admin/reports', title: '內部報表', icon: FileBarChart, permission: 'admin.access', roles: ['super_admin', 'admin'], internal: true, desc: '估值、投入與營運盤點等股東層級報表，只有管理員看得到' },
   { href: '/admin/team/users', title: '員工管理', icon: Users, permission: 'users.view', divider: true, desc: '讓每位夥伴都有自己的工作入口' },
   { href: '/admin/team/roles', title: '角色與權限', icon: ShieldCheck, permission: 'users.view', desc: '清楚掌握團隊的功能存取範圍' },
   { href: '/admin/team/modules', title: '功能模組負責人', icon: Blocks, permission: 'admin.access', internal: true, desc: '我們有哪些功能模組、用了哪些技術、由誰負責' },
@@ -46,9 +47,10 @@ const advertiserNav = [advertiserAdsPage, NAV.find(item => item.href === '/admin
 /**
  * Whether the user may open a NAV item. Its `permission` is one code, or a
  * list of which any one is enough; `internal` pages (team details) are never
- * shown to advertisers.
+ * shown to advertisers; `roles` limits a page to those account roles.
  */
 export const permits = (user, permission, item) => (!item?.internal || !isAdvertiserOnly(user))
+  && (!item?.roles || item.roles.includes(user.role))
   && [].concat(permission).some(code => user.permissions.includes(code))
 
 const KIND_LABEL = { mention: '提到你', decision: '請你決策', todo_assigned: '指派待辦', todo_changed: '待辦更新', todo_done: '待辦完成', todo_digest: '今日待辦', test: '測試' }

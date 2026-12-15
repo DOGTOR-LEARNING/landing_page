@@ -38,6 +38,12 @@
 			// 第一次部署前先建立：npx wrangler r2 bucket create dogtor-landing-opennext-cache
 			"binding": "NEXT_INC_CACHE_R2_BUCKET",
 			"bucket_name": "dogtor-landing-opennext-cache"
+		},
+		{
+			// 後台「內部報表」（lib/adminReports.js）：估值、薪資等機密 HTML 報表，只放這個私有 bucket，
+			// 不能進 repo（repo 是公開的）。建立：npx wrangler r2 bucket create dogtor-admin-reports
+			"binding": "ADMIN_REPORTS",
+			"bucket_name": "dogtor-admin-reports"
 		}
 	],
 	"images": {
