@@ -262,8 +262,9 @@ function TodosPage() {
       {canManage && view === 'whiteboard' && <span className={page.dragTip}>便利貼是這週要做的任務（開始到結束碰到本週，或已逾期；進行中的是實色）：拖到其他分類就改分類，拖到下方的狀態列就改狀態；分類依重要度與熱度自動排，越重要越上面；拖分類把手可以把整組移到其他大區塊。</span>}
     </p>}
     {message && <p className={styles.inlineMessage} role="status">{message}<button className={page.dismiss} onClick={() => setMessage('')} aria-label="關閉"><X size={14} /></button></p>}
-    {view === 'whiteboard' ? <Whiteboard todos={visible} areas={areas} setAreas={setAreas} colors={colors} canManage={canManage} today={today} send={send}
-      onOpen={t => setEditing(toEditing(t))} onNew={areaId => setEditing({ ...EMPTY, area_id: areaId })} onPatchTodo={patchTodo} onMessage={setMessage} />
+    {view === 'whiteboard' ? <Whiteboard todos={visible} areas={areas} setAreas={setAreas} colors={colors} canManage={canManage} today={today} api={api} send={send} me={user}
+      onOpen={t => setEditing(toEditing(t))} onNew={areaId => setEditing({ ...EMPTY, area_id: areaId })}
+      onSchedule={topic => setEditing({ ...EMPTY, title: topic.title.slice(0, 200), description: topic.body })} onPatchTodo={patchTodo} onMessage={setMessage} />
       : view === 'timeline' ? <Timeline todos={visible} areas={areas} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
       onShowNoDue={() => { setFocus('nodue'); setView('board') }} /> : <div className={page.board}>
       {COLUMNS.map(([status, label]) => {

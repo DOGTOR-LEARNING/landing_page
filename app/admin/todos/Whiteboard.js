@@ -4,6 +4,7 @@ import { Archive, ChevronRight, Flame, GripVertical, Plus, Sparkles, X } from 'l
 import styles from '../admin.module.css'
 import wb from './whiteboard.module.css'
 import Avatar from './Avatar'
+import Topics from './Topics'
 import { stepOwners, stepProgress } from './steps.mjs'
 import { isOverdue } from './filters.mjs'
 import { AREA_STYLE, GROUP_W, MAX_STICKIES, byCategory, byRank, categoriesOf, columns, groupHeight, isIdle, groupStats, hotCategories, layout, peopleIn, tilt, titleSize, topAreas } from './whiteboard.mjs'
@@ -16,7 +17,7 @@ const shortDate = d => d.slice(5).replace('-', '/')
 // on the board, and every to-do in progress as a sticky note. Drag a sticky onto another
 // category to refile it, or onto the tray at the bottom to change its status. Categories
 // are ordered by importance and heat; drag one by its handle to move it into another area.
-export default function Whiteboard({ todos, areas, setAreas, colors, canManage, today, send, onOpen, onNew, onPatchTodo, onMessage }) {
+export default function Whiteboard({ todos, areas, setAreas, colors, canManage, today, api, send, me, onOpen, onNew, onSchedule, onPatchTodo, onMessage }) {
   const hotTitleId = useId()
   const [now] = useState(() => Date.now())
   const [drawer, setDrawer] = useState(null) // a category id, or 'none' for the unclassified pile
@@ -215,6 +216,8 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
       {...dropTarget('none', dragTodo && dragTodo.area_id != null, { area_id: null })}>
       <Sparkles size={15} />未分類 {unclassifiedOpen} 件{unclassifiedOpen > 0 && <span className={wb.soft}> · AI 會自動分類，也可以拖到白板上</span>}
     </button>}
+
+    <Topics api={api} send={send} me={me} canManage={canManage} colors={colors} onSchedule={onSchedule} onMessage={onMessage} />
 
     {dragTodo && <div className={wb.tray} aria-label="拖到這裡改狀態">
       {DROP_STATUS.map(([status, label]) => <div key={status} className={`${wb.trayTarget} ${dropOn === status ? wb.dropping : ''}`}

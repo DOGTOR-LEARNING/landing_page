@@ -102,3 +102,21 @@
 .stickyOwners { display: inline-flex; }
 .stickyOwners > * + * { margin-left: -5px; }
 .stickyOwners > * { box-shadow: 0 0 0 1.5px #fff; border-radius: 999px; }
+
+/* Topics to discuss: a fourth, smaller board under the three areas, for ideas not on the schedule yet. */
+.topics { margin-top: 16px; padding: 14px 16px 20px; border-radius: 22px; background: #f4f1ea; border: 1.5px dashed rgba(16,32,49,.14); }
+.topicsHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 34px; margin-bottom: 12px; }
+.topicsHead h2 { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 900; color: #6b5a2e; }
+.topicsHead > .soft { font-size: 12px; margin-right: auto; }
+.topicAdd { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px dashed rgba(16,32,49,.25); border-radius: 999px; background: rgba(255,255,255,.7); font: inherit; font-size: 13px; font-weight: 800; color: var(--ws-muted); cursor: pointer; }
+.topicAdd:hover { border-color: var(--ws-orange); color: var(--ws-orange-dark); }
+.topicGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; align-items: start; }
+.topic { display: flex; flex-direction: column; gap: 6px; min-height: 120px; padding: 12px 12px 10px; border: 0; border-radius: 3px; font: inherit; text-align: left; color: #3d3420; cursor: pointer; box-shadow: 0 3px 6px rgba(16,32,49,.12); transition: transform .15s, box-shadow .15s; }
+.topic:hover { box-shadow: 0 8px 18px rgba(16,32,49,.18); transform: rotate(0deg) scale(1.02) !important; }
+.topicEditing { background: #fff9d6; cursor: default; }
+.topicEditing:hover { transform: none !important; }
+.topicTitle { font-size: 14px; font-weight: 900; line-height: 1.35; }
+.topicBody { font-size: 12px; line-height: 1.5; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; color: rgba(61,52,32,.85); }
+.topicFoot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; font-size: 11px; font-weight: 700; }
+.topicDate { margin-left: auto; opacity: .7; }
+.topicFull { font-size: 14px; line-height: 1.65; white-space: pre-line; color: var(--ws-text); }
