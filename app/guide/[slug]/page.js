@@ -170,7 +170,8 @@ export default async function GuideArticlePage({ params }) {
     ],
   }
 
-  const readingTime = Math.max(3, Math.ceil((article.content?.intro?.length || 0) / 200 + (article.content?.sections?.length || 0) * 2))
+  // 中文約每分鐘 400 字；舊算法每節固定 2 分鐘，長文會被高估成 20 幾分鐘
+  const readingTime = Math.max(3, Math.ceil(fullText.length / 400))
 
   return (
     <>
@@ -217,6 +218,21 @@ export default async function GuideArticlePage({ params }) {
                     day: 'numeric',
                   })}
                 </time>
+                {article.updateDate && article.updateDate !== article.publishDate && (
+                  <>
+                    <span>·</span>
+                    <span>
+                      更新於{' '}
+                      <time dateTime={article.updateDate}>
+                        {new Date(article.updateDate).toLocaleDateString('zh-TW', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })}
+                      </time>
+                    </span>
+                  </>
+                )}
                 <span>·</span>
                 <span>約 {readingTime} 分鐘閱讀</span>
               </div>
