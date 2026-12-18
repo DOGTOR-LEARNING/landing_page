@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Header from '@/components/Header'
+import EnglishOnlyNotice from '@/components/EnglishOnlyNotice'
 import Footer from '@/components/Footer'
 import { getAllGlobalArticles, GLOBAL_GUIDE_URL } from '@/lib/globalArticles'
 import { MARKET_GLOBAL, siteUrl } from '@/lib/market'
@@ -58,6 +59,7 @@ export default function GlobalGuideIndexPage() {
       />
       <Header />
       <main className={styles.main}>
+        <EnglishOnlyNotice />
         <div className="container">
           <div className={styles.pageHeader}>
             <h1 className={styles.pageTitle}>AP &amp; SAT Study Guides</h1>

@@ -475,3 +475,55 @@
     display: none;
   }
 }
+
+/* International site language menu */
+.langMenu {
+  left: auto;
+  right: 0;
+  transform: translate(0, -4px);
+  min-width: 140px;
+}
+
+.langMenu.dropdownMenuOpen {
+  transform: translate(0, 0);
+}
+
+.langMenu .dropdownItem {
+  width: 100%;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.langOptionActive,
+.langMenu .langOptionActive {
+  color: var(--accent-orange-light);
+}
+
+.mobileLangGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.875rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mobileLangOption {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+}
+
+.mobileLangOptionActive {
+  border-color: var(--accent-orange-light);
+  color: var(--accent-orange-light);
+}

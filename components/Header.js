@@ -3,9 +3,10 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useLocale, useMarket, useMessages } from './LocaleProvider'
+import { useLocale, useLocalePath, useMarket, useMessages } from './LocaleProvider'
 import { trackNavClick } from '@/lib/analytics'
-import { MARKET_GLOBAL, MARKET_TW, siteUrl } from '@/lib/market'
+import { MARKET_GLOBAL } from '@/lib/market'
+import { GLOBAL_LOCALES, globalLocaleInfo, localizePath, splitLocalePath } from '@/lib/globalLocales'
 import GetAppLink from './GetAppLink'
 import styles from './Header.module.css'
 
@@ -27,6 +28,7 @@ export default function Header() {
   const m = useMessages()
   const market = useMarket()
   const isGlobal = market === MARKET_GLOBAL
+  const lp = useLocalePath()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -67,8 +69,8 @@ export default function Header() {
 
   const helpLinks = [
     { href: '/guide', label: m.header.guide, key: 'guide' },
-    // English-only tool; the international site is always English.
-    ...(isGlobal ? [{ href: '/ap-score-calculator', label: 'AP Score Calculators', key: 'ap-score-calculator' }] : []),
+    // International site only.
+    ...(isGlobal ? [{ href: '/ap-score-calculator', label: m.common.apCalculators, key: 'ap-score-calculator' }] : []),
     { href: '/faq', label: m.header.faq, key: 'faq' },
     { href: '/support', label: m.header.support, key: 'support' },
   ]
@@ -94,12 +96,49 @@ export default function Header() {
           {links.map((link) => (
             <Link
               key={link.key}
-              href={link.href}
+              href={lp(link.href)}
               className={styles.dropdownItem}
               onClick={() => { setOpenDropdown(null); trackNavClick(link.key) }}
             >
               {link.label}
             </Link>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  const renderLanguageMenu = () => {
+    const isOpen = openDropdown === 'language'
+    return (
+      <div
+        className={styles.dropdown}
+        onMouseEnter={() => setOpenDropdown('language')}
+        onMouseLeave={() => setOpenDropdown(null)}
+      >
+        <button
+          className={styles.langSwitch}
+          onClick={() => setOpenDropdown(isOpen ? null : 'language')}
+          aria-expanded={isOpen}
+          aria-haspopup="true"
+          aria-label={m.common.languageLabel}
+          title={m.common.languageLabel}
+        >
+          <GlobeIcon />
+          <span>{globalLocaleInfo(locale).label}</span>
+          <span className={`${styles.caret} ${isOpen ? styles.caretOpen : ''}`} aria-hidden="true" />
+        </button>
+        <div className={`${styles.dropdownMenu} ${styles.langMenu} ${isOpen ? styles.dropdownMenuOpen : ''}`}>
+          {GLOBAL_LOCALES.map((l) => (
+            <button
+              key={l.code}
+              lang={l.htmlLang}
+              className={`${styles.dropdownItem} ${l.code === locale ? styles.langOptionActive : ''}`}
+              aria-current={l.code === locale ? 'true' : undefined}
+              onClick={() => { setOpenDropdown(null); switchGlobalLocale(l.code) }}
+            >
+              {l.label}
+            </button>
           ))}
         </div>
       </div>
@@ -114,13 +153,15 @@ export default function Header() {
     setIsMenuOpen(false)
   }
 
+  // International site: open the same page in another language and remember
+  // the choice (read by the middleware, lib/globalLocales.js).
+  const switchGlobalLocale = (code) => {
+    document.cookie = `dogtor_global_locale=${code}; path=/; max-age=31536000; samesite=lax`
+    const { pathname } = splitLocalePath(window.location.pathname)
+    window.location.href = `${localizePath(pathname, code)}${window.location.search}${window.location.hash}`
+  }
+
   const switchLocale = () => {
-    // The international site is English only; its switch opens the Taiwan
-    // site, which is a different app.
-    if (isGlobal) {
-      window.location.href = `${siteUrl(MARKET_TW)}/?lang=zh-TW`
-      return
-    }
     const newLocale = locale === 'zh-TW' ? 'en' : 'zh-TW'
     const url = new URL(window.location.href)
     url.searchParams.set('lang', newLocale)
@@ -131,7 +172,7 @@ export default function Header() {
     <header className={`${styles.header} ${isScrolled ? styles.scrolled : ''}`}>
       <div className="container">
         <div className={styles.headerContainer}>
-          <Link href="/" className={styles.logo} onClick={closeMenu}>
+          <Link href={lp('/')} className={styles.logo} onClick={closeMenu}>
             <div className={styles.logoMarks}>
               <Image
                 src="/dogtor_eng_logo.svg"
@@ -156,17 +197,19 @@ export default function Header() {
 
           <nav ref={navRef} className={styles.desktopNav}>
             {renderDropdown('about', m.header.about, aboutLinks)}
-            <Link href="/technology" className={styles.navLink} onClick={() => trackNavClick('technology')}>{m.header.technology}</Link>
+            <Link href={lp('/technology')} className={styles.navLink} onClick={() => trackNavClick('technology')}>{m.header.technology}</Link>
             {renderDropdown('help', m.header.helpMenu, helpLinks)}
-            <button
-              className={styles.langSwitch}
-              onClick={switchLocale}
-              aria-label={m.common.langSwitch}
-              title={m.common.langSwitch}
-            >
-              <GlobeIcon />
-              <span>{m.common.langShort}</span>
-            </button>
+            {isGlobal ? renderLanguageMenu() : (
+              <button
+                className={styles.langSwitch}
+                onClick={switchLocale}
+                aria-label={m.common.langSwitch}
+                title={m.common.langSwitch}
+              >
+                <GlobeIcon />
+                <span>{m.common.langShort}</span>
+              </button>
+            )}
             <GetAppLink location="header" className={styles.downloadBtn}>
               {m.common.downloadApp}
             </GetAppLink>
@@ -196,34 +239,53 @@ export default function Header() {
             {aboutLinks.map((link) => (
               <Link
                 key={link.key}
-                href={link.href}
+                href={lp(link.href)}
                 className={`${styles.mobileNavLink} ${styles.mobileSubLink}`}
                 onClick={closeMenu}
               >
                 {link.label}
               </Link>
             ))}
-            <Link href="/technology" className={styles.mobileNavLink} onClick={closeMenu}>
+            <Link href={lp('/technology')} className={styles.mobileNavLink} onClick={closeMenu}>
               {m.header.technology}
             </Link>
             <p className={styles.mobileGroupLabel}>{m.header.helpMenu}</p>
             {helpLinks.map((link) => (
               <Link
                 key={link.key}
-                href={link.href}
+                href={lp(link.href)}
                 className={`${styles.mobileNavLink} ${styles.mobileSubLink}`}
                 onClick={closeMenu}
               >
                 {link.label}
               </Link>
             ))}
-            <button
-              className={styles.mobileLangSwitch}
-              onClick={() => { closeMenu(); switchLocale() }}
-            >
-              <GlobeIcon />
-              {m.common.langSwitch}
-            </button>
+            {isGlobal ? (
+              <>
+                <p className={styles.mobileGroupLabel}>{m.common.languageLabel}</p>
+                <div className={styles.mobileLangGrid}>
+                  {GLOBAL_LOCALES.map((l) => (
+                    <button
+                      key={l.code}
+                      lang={l.htmlLang}
+                      className={`${styles.mobileLangOption} ${l.code === locale ? styles.mobileLangOptionActive : ''}`}
+                      aria-current={l.code === locale ? 'true' : undefined}
+                      onClick={() => { closeMenu(); switchGlobalLocale(l.code) }}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <button
+                className={styles.mobileLangSwitch}
+                onClick={() => { closeMenu(); switchLocale() }}
+              >
+                <GlobeIcon />
+                {m.common.langSwitch}
+              </button>
+            )}
             <GetAppLink location="mobile_nav" className={styles.mobileDownloadBtn} onClick={closeMenu}>
               {m.common.downloadApp}
             </GetAppLink>

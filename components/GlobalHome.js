@@ -8,7 +8,7 @@ import StoreButtons from '@/components/StoreButtons'
 import PhoneFrame from '@/components/PhoneFrame'
 import { Trophy, Swords, Clock, BadgeDollarSign, Check, Calculator } from 'lucide-react'
 import { trackCTAClick, trackGuideArticleClick } from '@/lib/analytics'
-import { useMessages } from '@/components/LocaleProvider'
+import { useLocalePath, useMessages } from '@/components/LocaleProvider'
 import styles from '@/app/page.module.css'
 
 /**
@@ -16,10 +16,15 @@ import styles from '@/app/page.module.css'
  * but not its sections: there is no parent plan, learning-support programme,
  * LINE account or Chinese guide library behind this app.
  */
+// Screenshots and artwork, in the order of home.showcase and home.features.
+const SHOWCASE_IMAGES = ['/global/screen-battle.webp', '/global/screen-pet-nest.webp']
+const FEATURE_IMAGES = ['/home-background-sky.png', '/feature_1.png', '/feature_2.png']
+
 export default function GlobalHome() {
   const m = useMessages()
   const proofIcons = { Trophy, Swords, Clock, BadgeDollarSign }
   const h = m.home
+  const lp = useLocalePath()
 
   return (
     <>
@@ -82,7 +87,7 @@ export default function GlobalHome() {
           </div>
         </section>
 
-        <section className={styles.proofStrip} aria-label="Why students trust Dogtor">
+        <section className={styles.proofStrip} aria-label={h.proofAriaLabel}>
           <div className="container">
             <ul className={styles.proofGrid}>
               {h.proofItems.map((item) => {
@@ -117,7 +122,7 @@ export default function GlobalHome() {
                 <div className={styles.showcaseMedia}>
                   <div className={styles.showcaseGlow} aria-hidden="true" />
                   <PhoneFrame
-                    src={item.image}
+                    src={SHOWCASE_IMAGES[i]}
                     alt={item.imageAlt}
                     className={styles.showcasePhone}
                     sizes="(max-width: 768px) 62vw, 290px"
@@ -179,15 +184,15 @@ export default function GlobalHome() {
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>{h.featuresSectionTitle}</h2>
               <p className={styles.sectionSubtitle}>{h.featuresSectionSubtitle}</p>
-              <Link href="/technology" className={styles.techLink}>{h.featuresTechLink}</Link>
+              <Link href={lp('/technology')} className={styles.techLink}>{h.featuresTechLink}</Link>
             </div>
 
             <div className={styles.featuresGrid}>
-              {h.features.map((feature) => (
+              {h.features.map((feature, i) => (
                 <article key={feature.title} className={`${styles.featureCard} card`}>
                   <div className={styles.featureImageContainer}>
                     <Image
-                      src={feature.image}
+                      src={FEATURE_IMAGES[i]}
                       alt={feature.imageAlt}
                       fill
                       className={styles.featureImage}
@@ -218,7 +223,7 @@ export default function GlobalHome() {
                   <Trophy size={28} strokeWidth={2.2} aria-hidden="true" />
                   <span>
                     <strong>#1</strong>
-                    <small>Education · Taiwan</small>
+                    <small>{h.storyRankLabel}</small>
                   </span>
                 </div>
               </div>
@@ -235,7 +240,7 @@ export default function GlobalHome() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/about" className={styles.techLink}>{h.storyLink}</Link>
+                <Link href={lp('/about')} className={styles.techLink}>{h.storyLink}</Link>
               </div>
             </div>
           </div>
@@ -254,7 +259,7 @@ export default function GlobalHome() {
               </div>
               <div className={styles.giftActions}>
                 <Link
-                  href="/ap-score-calculator"
+                  href={lp('/ap-score-calculator')}
                   className="btn btn-primary"
                   onClick={() => trackCTAClick('ap_score_calculator', 'home_section')}
                 >
@@ -276,7 +281,7 @@ export default function GlobalHome() {
               {h.guides.map((guide) => (
                 <Link
                   key={guide.slug}
-                  href={`/guide/${guide.slug}`}
+                  href={lp(`/guide/${guide.slug}`)}
                   className={styles.guideCard}
                   onClick={() => trackGuideArticleClick(guide.slug, guide.category)}
                 >
@@ -287,7 +292,7 @@ export default function GlobalHome() {
               ))}
             </div>
             <div className={styles.guideCta}>
-              <Link href="/guide" className="btn btn-secondary" onClick={() => trackCTAClick('view_all_guides', 'home_guides')}>
+              <Link href={lp('/guide')} className="btn btn-secondary" onClick={() => trackCTAClick('view_all_guides', 'home_guides')}>
                 {h.guidesAll}
               </Link>
             </div>

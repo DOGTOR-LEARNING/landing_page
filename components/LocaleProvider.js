@@ -2,7 +2,8 @@
 
 import { createContext, useContext } from 'react'
 import { getMessages } from '@/lib/i18n/messages'
-import { MARKET_TW } from '@/lib/market'
+import { MARKET_GLOBAL, MARKET_TW } from '@/lib/market'
+import { localizePath } from '@/lib/globalLocales'
 
 const LocaleContext = createContext('zh-TW')
 const MarketContext = createContext(MARKET_TW)
@@ -26,4 +27,15 @@ export function useMarket() {
 
 export function useMessages() {
   return getMessages(useLocale(), useMarket())
+}
+
+/**
+ * Turns a site path into this page's language: '/about' → '/ko/about' on the
+ * Korean international site. The Taiwan site switches language by cookie, so
+ * its paths are left alone.
+ */
+export function useLocalePath() {
+  const locale = useLocale()
+  const market = useMarket()
+  return (path) => (market === MARKET_GLOBAL ? localizePath(path, locale) : path)
 }

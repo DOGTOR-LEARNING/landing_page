@@ -6,6 +6,8 @@ import Footer from '@/components/Footer'
 import CompanyInfo from '@/components/CompanyInfo'
 import { getMessages } from '@/lib/i18n/messages'
 import { MARKET_GLOBAL, MARKET_TW, normalizeMarket, siteUrl } from '@/lib/market'
+import { globalPageMetadata } from '@/lib/globalSeo'
+import { globalLocaleInfo, localizePath } from '@/lib/globalLocales'
 import StoreButtons from '@/components/StoreButtons'
 import styles from './page.module.css'
 
@@ -16,17 +18,12 @@ const TEAM_MEMBERS = [
   { nickname: null, name: '李宜嘉', roleZh: '行銷長', roleEn: 'CMO', avatar: '/yichia_ava.png' },
 ]
 
-const GLOBAL_METADATA = {
-  title: 'About Us - Dogtor | AI study app for AP, SAT & GRE prep',
-  description:
-    'Dogtor is an AI study app for AP, SAT and GRE prep, built by National Taiwan University students and experienced exam-prep teachers and advised by NTU professors.',
-  // 根 layout 的 canonical 是 '/'，不覆寫的話這頁會被當成首頁的重複頁。
-  alternates: { canonical: '/about' },
-}
-
 export async function generateMetadata() {
   const h = await headers()
-  return normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL ? GLOBAL_METADATA : TW_METADATA
+  if (normalizeMarket(h.get('x-app-market')) !== MARKET_GLOBAL) return TW_METADATA
+  const locale = globalLocaleInfo(h.get('x-locale')).code
+  const meta = getMessages(locale, MARKET_GLOBAL).meta
+  return globalPageMetadata(locale, '/about', { title: meta.aboutTitle, description: meta.aboutDescription })
 }
 
 const TW_METADATA = {
@@ -41,6 +38,7 @@ export default async function About() {
   const market = normalizeMarket(h.get('x-app-market'))
   const isGlobal = market === MARKET_GLOBAL
   const m = getMessages(locale, market)
+  const lp = (path) => (isGlobal ? localizePath(path, locale) : path)
 
   return (
     <>
@@ -140,14 +138,14 @@ export default async function About() {
               </section>
             )}
 
-            <CompanyInfo messages={m} locale={locale} />
+            <CompanyInfo messages={m} locale={isGlobal ? 'en' : locale} />
 
             <section className={styles.ctaSection}>
               <h2 className={styles.ctaTitle}>{m.about.ctaTitle}</h2>
               <p className={styles.ctaText}>{m.about.ctaText}</p>
               <div className={styles.ctaButtons}>
                 <StoreButtons location="about_cta" className={styles.storeButtons} />
-                <Link href="/support" className="btn btn-secondary">
+                <Link href={lp('/support')} className="btn btn-secondary">
                   {m.about.contactSupport}
                 </Link>
               </div>

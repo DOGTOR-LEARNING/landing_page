@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Header from '@/components/Header'
+import EnglishOnlyNotice from '@/components/EnglishOnlyNotice'
 import Footer from '@/components/Footer'
 import StoreButtons from '@/components/StoreButtons'
 import MarkdownContent from '@/components/MarkdownContent'
@@ -142,6 +143,7 @@ export default async function ApScoreCalculatorPage({ params }) {
       ))}
       <Header />
       <main className={styles.main}>
+        <EnglishOnlyNotice />
         <div className="container">
           <article className={styles.page}>
             <nav className={styles.breadcrumb} aria-label="Breadcrumb">

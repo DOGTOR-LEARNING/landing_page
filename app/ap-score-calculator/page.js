@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Header from '@/components/Header'
+import EnglishOnlyNotice from '@/components/EnglishOnlyNotice'
 import Footer from '@/components/Footer'
 import StoreButtons from '@/components/StoreButtons'
 import { AP_CALCULATORS, CALCULATOR_BASE_PATH, EXAM_YEAR, frqTotal } from '@/lib/apScoreCalculators'
@@ -38,6 +39,7 @@ export default function ApScoreCalculatorsIndex() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList) }} />
       <Header />
       <main className={styles.main}>
+        <EnglishOnlyNotice />
         <div className="container">
           <div className={styles.page}>
             <header className={styles.header}>

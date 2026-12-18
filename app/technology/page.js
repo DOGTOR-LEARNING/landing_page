@@ -3,7 +3,9 @@ import { headers } from 'next/headers'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { getTechnologyMessages } from '@/lib/i18n/technologyMessages'
-import { normalizeMarket } from '@/lib/market'
+import { MARKET_GLOBAL, normalizeMarket } from '@/lib/market'
+import { globalPageMetadata } from '@/lib/globalSeo'
+import { globalLocaleInfo, localizePath } from '@/lib/globalLocales'
 import StoreButtons from '@/components/StoreButtons'
 import styles from './page.module.css'
 
@@ -12,6 +14,10 @@ const SECTION_ORDER = ['method', 'graph', 'pipeline', 'tutor', 'custom', 'master
 export async function generateMetadata() {
   const h = await headers()
   const t = getTechnologyMessages(h.get('x-locale') || 'zh-TW', normalizeMarket(h.get('x-app-market')))
+  if (normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL) {
+    const locale = globalLocaleInfo(h.get('x-locale')).code
+    return globalPageMetadata(locale, '/technology', { title: t.metaTitle, description: t.metaDescription })
+  }
   return {
     title: t.metaTitle,
     description: t.metaDescription,
@@ -32,6 +38,8 @@ function Points({ items }) {
 
 export default async function Technology() {
   const h = await headers()
+  const isGlobal = normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL
+  const aboutHref = isGlobal ? localizePath('/about', h.get('x-locale')) : '/about'
   const t = getTechnologyMessages(h.get('x-locale') || 'zh-TW', normalizeMarket(h.get('x-app-market')))
   const s = t.sections
 
@@ -177,7 +185,7 @@ export default async function Technology() {
               <p className={styles.ctaText}>{t.ctaText}</p>
               <div className={styles.ctaButtons}>
                 <StoreButtons location="technology_cta" className={styles.ctaButtons} />
-                <Link href="/about" className="btn btn-secondary">
+                <Link href={aboutHref} className="btn btn-secondary">
                   {t.ctaAbout}
                 </Link>
               </div>

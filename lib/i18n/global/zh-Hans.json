@@ -1,0 +1,590 @@
+{
+  "meta": {
+    "homeTitle": "Dogtor：好玩又能组队的 AP、SAT 备考软件",
+    "homeDescription": "Dogtor 是好玩又能和朋友一起刷题的 AP、SAT、GRE 备考软件。跟朋友对战，不跟课本死磕：实时答题对战、10 分钟小关卡、萌萌的柯基学伴，还有 AI 家教帮你讲透每道错题、揪出薄弱点。iOS 和 Android 免费下载。",
+    "slogan": "跟朋友对战，不跟课本死磕。",
+    "aboutTitle": "关于我们 - Dogtor | AP、SAT、GRE 备考 AI 学习软件",
+    "aboutDescription": "Dogtor 是一款 AP、SAT、GRE 备考 AI 学习软件，由台湾大学学生和资深备考老师共同打造，并由台大教授担任顾问。",
+    "faqTitle": "常见问题 - Dogtor | AP、SAT、GRE 备考 AI 学习软件",
+    "faqDescription": "关于 Dogtor 的常见问题：是否免费、涵盖哪些 AP 和 SAT 科目、AI 家教和自定义题目怎么用、体力心、对战、Dogtor Pro 以及账号相关问题。",
+    "supportTitle": "客服中心 - Dogtor",
+    "supportDescription": "使用 Dogtor 遇到问题？联系团队、反馈 Bug、咨询 Dogtor Pro 或申请删除账号。"
+  },
+  "common": {
+    "downloadApp": "下载 App",
+    "languageLabel": "语言",
+    "englishOnly": "本页面目前仅提供英文版。",
+    "getAppBar": {
+      "title": "Dogtor",
+      "subtitle": "AP、SAT 对战 · 免费",
+      "button": "免费下载"
+    },
+    "apCalculators": "AP 分数计算器"
+  },
+  "header": {
+    "guide": "学习指南",
+    "faq": "常见问题",
+    "about": "关于",
+    "aboutTeam": "我们的团队",
+    "technology": "AI 技术",
+    "support": "联系客服",
+    "helpMenu": "帮助",
+    "menuLabel": "菜单"
+  },
+  "footer": {
+    "contact": "联系我们：",
+    "copyright": "© {year} Dogtor。保留所有权利。",
+    "links": {
+      "guide": "学习指南",
+      "terms": "服务条款",
+      "privacy": "隐私政策",
+      "support": "客服中心",
+      "faq": "常见问题",
+      "technology": "AI 技术",
+      "otherSite": "Dogtor 逗課（台湾版，繁体中文）"
+    }
+  },
+  "company": {
+    "title": "公司信息",
+    "intro": "Dogtor App 由以下公司开发及运营：",
+    "nameLabel": "公司名称",
+    "taxIdLabel": "统一编号",
+    "representativeLabel": "负责人",
+    "addressLabel": "注册地址",
+    "emailLabel": "客服邮箱"
+  },
+  "home": {
+    "rankBadge": "台湾教育类 App 第 1 名",
+    "heroTitle1": "跟朋友对战，",
+    "heroTitle2": "不跟课本死磕。",
+    "heroTagline": "好玩又能组队的 AP、SAT、GRE 备考方式。",
+    "heroSubtitle": "实时答题对战、10 分钟一关，还有 AI 家教讲透每道错题——学习终于像打游戏一样上头。",
+    "heroNote": "iPhone 和 Android 免费下载",
+    "petNestImgAlt": "Dogtor App 截图：宠物小窝里，柯基、企鹅和小熊猫待在温馨的房间",
+    "battleImgAlt": "Dogtor App 截图：两名玩家正在进行 AP Biology 实时答题对战",
+    "floatImgAlt": "Dogtor 的柯基吉祥物",
+    "floatTitle": "AP Bio 实时对战中",
+    "floatDesc": "答得又快又对，得分更高",
+    "proofItems": [
+      {
+        "icon": "Trophy",
+        "value": "#1",
+        "label": "台湾 App Store 和 Google Play 免费教育类双榜第一"
+      },
+      {
+        "icon": "Swords",
+        "value": "实时",
+        "label": "和朋友答题对战，还能跟水平相近的同学打排位赛"
+      },
+      {
+        "icon": "Clock",
+        "value": "10 分钟",
+        "label": "每天就够了——小关卡，课间就能刷一把"
+      },
+      {
+        "icon": "BadgeDollarSign",
+        "value": "免费",
+        "label": "免费下载，练习、对战和 AI 家教都包含在内"
+      }
+    ],
+    "showcaseTitle": "更像游戏，而不是题库",
+    "showcaseSubtitle": "同学们打开 Dogtor 的两大理由——没有一个像在写作业。",
+    "showcase": [
+      {
+        "imageAlt": "Dogtor App 截图：两名玩家正在进行 AP Biology 实时答题对战",
+        "badge": "答题对战",
+        "title": "和朋友实时对战",
+        "desc": "同样 10 道题、同一个倒计时，只有一个赢家。对面坐着好朋友，复习再也不是苦差事。",
+        "points": [
+          "用邀请码挑战好友，或直接进排位赛匹配",
+          "答对就得分，答得快分更高，抢先答对还有额外加分",
+          "赢下排位赛赚积分，一路冲段位"
+        ]
+      },
+      {
+        "imageAlt": "Dogtor App 截图：宠物小窝里，柯基、企鹅和小熊猫待在温馨的房间",
+        "badge": "宠物小窝",
+        "title": "养一群自己的学习宠物",
+        "desc": "领养萌宠，喂饱它们、让它们开心，再把小窝布置成你喜欢的样子——每天都多一个回来的理由。",
+        "points": [
+          "查看每只宠物的心情和饱食度，按时喂食",
+          "装饰小窝，把回忆收进相册",
+          "邀请好友解锁新宠物"
+        ]
+      }
+    ],
+    "subjectsTitle": "可以练什么",
+    "subjectsSubtitle": "题库依照 College Board 课程框架打造，更多科目陆续上线。",
+    "subjectsCustom": "还没有你要的科目？拍下笔记或上传 PDF，Dogtor 帮你变成练习关卡。",
+    "stepsTitle": "Dogtor 怎么玩",
+    "stepsSubtitle": "从下载到第一场胜利，不到五分钟。",
+    "steps": [
+      {
+        "title": "选择考试",
+        "desc": "选一门 AP 科目、SAT 或 GRE——也可以把自己的笔记变成关卡。"
+      },
+      {
+        "title": "玩一个 10 分钟关卡",
+        "desc": "短短一轮，一次搞定一个概念。每道错题当场讲解，自动收进错题本。"
+      },
+      {
+        "title": "对战升级",
+        "desc": "和朋友实时对战，保持连续打卡，让 AI 帮你排好接下来要攻克的概念。"
+      }
+    ],
+    "featuresSectionTitle": "同学们为什么爱用 Dogtor",
+    "featuresSectionSubtitle": "跟朋友对战，不跟课本死磕。短小有趣的练习，边玩边找出并补齐你的薄弱点。",
+    "featuresTechLink": "看看 Dogtor 背后的 AI →",
+    "features": [
+      {
+        "imageAlt": "Dogtor 好友对战与排位排行榜",
+        "title": "和朋友对战",
+        "desc": "和好友实时答题对战、打排位、连续打卡。备考终于像打游戏。"
+      },
+      {
+        "imageAlt": "Dogtor 学习岛——游戏化关卡，一题掌握一个概念",
+        "title": "补齐薄弱点",
+        "desc": "每道错题当场讲解并保存。Dogtor 会找出你反复出错的概念，接下来重点练。"
+      },
+      {
+        "imageAlt": "正在看书的柯基家教 Dogtor",
+        "title": "有问题就 Ask Dogtor",
+        "desc": "卡住了？打字或拍照，AI 家教一步步带你解题，还能把笔记变成关卡。"
+      }
+    ],
+    "splashImgAlt": "Dogtor App 启动画面：柯基吉祥物正在看书",
+    "storyBadge": "台湾实战验证",
+    "storyTitle": "台湾第一的学习软件，现在来备考 AP、SAT 了",
+    "storyP1": "Dogtor 起步于台湾，原名 Dogtor 逗課，曾登上 App Store 和 Google Play 免费教育类榜单第一。同学们选它只有一个原因：它像游戏，不像作业。",
+    "storyP2": "我们保留了大家最爱的一切——可爱的柯基、短小的关卡、和同学的对战——并围绕 AP、SAT、GRE 的考试框架重新打造了题库。",
+    "storyPoints": [
+      "由台湾大学（NTU）团队与资深备考老师共同打造",
+      "学习设计由台大 AI 与人机交互领域教授担任顾问",
+      "每道题都经多个 AI 模型交叉核对，并由团队审核"
+    ],
+    "storyLink": "认识团队 →",
+    "calcBadge": "免费工具",
+    "calcTitle": "你的 AP 能考几分？",
+    "calcDesc": "填入选择题和简答题成绩，即可估算 APES、AP Biology、AP Psychology 或 AP U.S. Government 的 1–5 分预估分数。",
+    "calcButton": "试试 AP 分数计算器",
+    "guidesTitle": "免费 AP、SAT 备考指南",
+    "guidesSubtitle": "备考计划、考试题型和真实的软件对比——写给学生看，而不是写给搜索引擎看。",
+    "guides": [
+      {
+        "slug": "ap-quiz-battles-with-friends",
+        "category": "学习技巧",
+        "title": "和朋友一起对战 AP、SAT",
+        "excerpt": "一个人备考 AP 又孤单又容易偷懒。和朋友比着学，就完全不一样了。"
+      },
+      {
+        "slug": "how-to-make-studying-for-ap-and-sat-fun",
+        "category": "学习技巧",
+        "title": "AP 复习太无聊？这样学变有趣",
+        "excerpt": "AP 和 SAT 备考最难的不是内容，而是翻开书的那一刻。"
+      },
+      {
+        "slug": "how-to-prepare-for-ap-exams",
+        "category": "AP 考试",
+        "title": "AP 考试怎么准备：全年备考计划",
+        "excerpt": "AP 分数早在五月之前就决定了。从开学第一周到考试当天，该做什么都在这里。"
+      },
+      {
+        "slug": "how-to-prepare-for-the-sat",
+        "category": "SAT",
+        "title": "SAT 怎么准备：按年级和剩余时间规划",
+        "excerpt": "每个年级、不管还剩多少时间、不管现在几分，都知道该做什么。"
+      }
+    ],
+    "guidesAll": "查看全部指南",
+    "ctaTitle": "每天十分钟，上考场稳稳的。",
+    "ctaSubtitle": "在 iPhone 或 Android 上免费下载 Dogtor，让 AI 精准找出拖分的概念。",
+    "proofAriaLabel": "同学们信赖 Dogtor 的理由",
+    "storyRankLabel": "教育 · 台湾"
+  },
+  "faq": {
+    "pageTitle": "常见问题",
+    "pageSubtitle": "关于 Dogtor 的常见问题解答。",
+    "ctaText": "还有其他问题？",
+    "contactSupport": "联系客服",
+    "studentSectionTitle": "常见问题",
+    "items": [
+      {
+        "question": "Dogtor 是什么？和兽医有关吗？",
+        "answer": "Dogtor 是一款 AI 学习软件，帮助学生备考 AP、SAT 和 GRE。它和兽医、宠物护理完全无关——名字来自我们的吉祥物：一只学霸柯基。"
+      },
+      {
+        "question": "App 免费吗？",
+        "answer": "免费。Dogtor 可免费下载，核心练习、对战和 AI 家教都能免费使用。Dogtor Pro 是可选订阅，提供无限体力心、每天更多 AI 提问次数、更多自定义关卡，并且没有广告。"
+      },
+      {
+        "question": "涵盖哪些科目？",
+        "answer": "目前有：AP Biology、AP Psychology、AP Environmental Science、AP U.S. Government and Politics、SAT Reading and Writing，以及 GRE 词汇。题库还在持续扩充。其他科目可以用自定义岛，把你自己的笔记、讲义或 PDF 变成练习关卡；任何科目也都可以问 Dogtor。"
+      },
+      {
+        "question": "Dogtor 和 College Board 有关系吗？",
+        "answer": "没有。Dogtor 是独立的学习软件。AP 和 SAT 是 College Board 的商标，GRE 是 ETS 的商标；两家机构均与 Dogtor 无关联，也未为 Dogtor 背书。"
+      },
+      {
+        "question": "可以把自己的笔记变成练习题吗？",
+        "answer": "可以。在自定义岛上拍照或上传笔记、讲义、真题或 PDF，Dogtor 就会据此生成练习关卡。免费版包含 1 个自定义关卡；Pro 每月 30 个。"
+      },
+      {
+        "question": "Ask Dogtor 是什么？",
+        "answer": "Ask Dogtor（问 Dogtor）是 App 内置的 AI 家教。输入问题或附上照片，它会一步步讲解；还能针对某个主题或你最近做错的题出练习题。免费版每天 3 次提问；Pro 每天 20 次。"
+      },
+      {
+        "question": "题目是从哪里来的？",
+        "answer": "我们依照每门课公开的课程框架，把课程拆成单元和概念，用大语言模型为每个概念生成题目，再用多个模型交叉核对，最后由团队审核润色。如果发现题目或答案有误，请在答题页点击“报告问题”。"
+      },
+      {
+        "question": "体力心怎么用？",
+        "answer": "进入一个关卡或一场对战消耗 1 颗心，最多可存 5 颗。体力心会自动恢复（每 12 小时恢复 1 颗），也可以通过看一段短视频、使用恢复药水或邀请好友获得更多。Dogtor Pro 享有无限体力心。"
+      },
+      {
+        "question": "可以和朋友一起学吗？",
+        "answer": "可以。用邀请码加好友就能实时对战，也可以用排位匹配随机找对手。好友用你的邀请码注册后，你们各得一瓶恢复药水。"
+      },
+      {
+        "question": "怎么订阅、取消 Dogtor Pro 或申请退款？",
+        "answer": "Dogtor Pro 在 App 内购买，通过 App Store 或 Google Play 扣费，价格以当地货币显示。请在手机的订阅设置中管理或取消——删除 App 并不会取消订阅。退款由 Apple 或 Google 依其退款政策处理。"
+      },
+      {
+        "question": "Dogtor 支持 Android 吗？",
+        "answer": "支持。Dogtor 在 App Store 和 Google Play 都能下载。"
+      },
+      {
+        "question": "学习进度能在多台设备同步吗？",
+        "answer": "可以。用同一个 Google 或 Apple 账号登录，进度、错题本和成就都会跟着你到任何设备。"
+      },
+      {
+        "question": "我的数据安全吗？",
+        "answer": "安全。你的数据在传输过程中全程加密，我们绝不出售你的个人信息。详情请见隐私政策。"
+      },
+      {
+        "question": "如何删除账号？",
+        "answer": "通过客服中心发邮件给我们，注明要删除的账号，我们会在 1–3 个工作日内处理。"
+      },
+      {
+        "question": "Dogtor 适合谁？",
+        "answer": "备考 AP 和 SAT 的高中生，以及备考 GRE 的大学生。Dogtor 适用于 13 岁及以上用户。"
+      },
+      {
+        "question": "如何反馈问题或建议新功能？",
+        "answer": "在 App 聊天里告诉 Dogtor（附截图更好），在个人主页使用“报告问题”，或发邮件到 dogtor@superb-tutor.com。随时欢迎提出功能建议。"
+      }
+    ],
+    "downloadCta": "最快的答案：直接玩一个 10 分钟关卡。Dogtor 在 iPhone 和 Android 上免费。"
+  },
+  "about": {
+    "pageTitle": "关于我们",
+    "pageSubtitle": "我们的使命，是让学生期待学习。",
+    "whyTitle": "我们为什么做 Dogtor",
+    "whyP1": "备考常常让人觉得孤立无援：资料枯燥、缺少反馈，还把大把时间花在早就会的题上。Dogtor 源于一个简单的信念——学习不该无聊。",
+    "whyP2": "我们把游戏的吸引力和社交学习的力量结合起来，让备考变成每天一小段的习惯，而不是苦差事。关卡、连续打卡和对战让你一直想回来；AI 则确保时间都花在你真正需要的地方。",
+    "whyP3": "Dogtor 最早为台湾学生打造，名为 Dogtor 逗課，帮助初中和高中生备战升学考试，并登上 App Store 和 Google Play 免费教育类榜单第一。现在，我们把同样的方法带到 AP、SAT 和 GRE 备考，让各地的学生每天十分钟，学得更聪明。",
+    "teamTitle": "我们的团队",
+    "teamMembersTitle": "核心团队",
+    "teamP1": "Dogtor 由台湾大学（NTU）学生与资深备考老师组成的团队打造，并由台大 AI、软件工程、人机交互和学习设计领域的教授担任顾问。",
+    "teamP2": "工程师负责 AI 研究与产品开发，老师带来多年一线教学经验，顾问则确保学习设计有研究依据。",
+    "editions": {
+      "title": "台湾的 Dogtor",
+      "before": "Dogtor 起步于台湾，同一个团队在那里运营",
+      "linkText": "Dogtor 逗課（繁体中文版）",
+      "after": "，服务备考台湾会考和学测的初中、高中生。你现在看到的国际版由此发展而来，把答题对战、AI 家教和跟朋友一起学的设计带到了 AP、SAT 和 GRE 备考。"
+    },
+    "contactLabel": "联系我们：",
+    "ctaTitle": "加入我们的学习冒险",
+    "ctaText": "准备好试试全新的备考方式了吗？下载 Dogtor，今天就开启你的第一座岛。",
+    "contactSupport": "联系客服",
+    "beliefsTitle": "我们的信念",
+    "beliefs": [
+      {
+        "emoji": "🎮",
+        "title": "好玩第一",
+        "text": "学习一旦像苦差事，就会被跳过。关卡、连续打卡和可爱的柯基，让你自己就想打开。"
+      },
+      {
+        "emoji": "⚔️",
+        "title": "和朋友一起更好",
+        "text": "友好的较劲胜过一个人苦读。实时对战让复习变成大家一起做的事。"
+      },
+      {
+        "emoji": "🎯",
+        "title": "每一分钟都算数",
+        "text": "AI 追踪你答错的概念并优先安排练习，让每天十分钟真的能提分。"
+      }
+    ]
+  },
+  "support": {
+    "pageTitle": "客服中心",
+    "pageSubtitle": "我们随时准备帮你重回学习正轨。",
+    "contactTitle": "联系我们",
+    "contactTextPre": "如有任何问题、反馈或建议，请直接发邮件给我们。我们会在",
+    "contactTextPost": "内回复。",
+    "contactDays": "1–3 个工作日",
+    "emailLabel": "邮箱",
+    "responseLabel": "回复时间",
+    "responseDays": "1–3 个工作日",
+    "quickActionsTitle": "快捷操作",
+    "quickActionsText": "以下是常见的客服选项，点击即可快速开始：",
+    "actions": {
+      "faq": {
+        "title": "常见问题",
+        "desc": "浏览常见问题解答"
+      },
+      "bug": {
+        "title": "反馈 Bug",
+        "desc": "告诉我们你遇到的问题"
+      },
+      "login": {
+        "title": "账号登录",
+        "desc": "无法登录或忘记密码"
+      },
+      "billing": {
+        "title": "购买与 Pro",
+        "desc": "关于 Dogtor Pro 或 App 内购买的问题"
+      },
+      "delete": {
+        "title": "删除数据",
+        "desc": "申请删除你的账号或数据"
+      },
+      "feature": {
+        "title": "功能建议",
+        "desc": "和我们分享你的想法"
+      }
+    },
+    "emailSubjects": {
+      "bug": "Bug 反馈",
+      "login": "账号登录问题",
+      "billing": "购买或 Dogtor Pro 问题",
+      "delete": "数据删除申请",
+      "feature": "功能建议"
+    },
+    "tipTitle": "发邮件时请附上",
+    "tipItems": [
+      "问题的详细描述",
+      "问题发生的时间",
+      "手机型号、操作系统和 App 版本",
+      "相关截图（如有）"
+    ],
+    "tipNote": "信息越详细，我们就能越快帮到你！"
+  },
+  "technology": {
+    "metaTitle": "AI 技术 - Dogtor | 以概念为核心的 AP、SAT、GRE 备考引擎",
+    "metaDescription": "Dogtor 如何运用 AI：课程知识图谱、多模型出题流水线、Woof Q&A AI 家教智能体、拍照生成题目的自定义题库，以及带遗忘曲线衰减的知识掌握度模型——全部运行在 Google Cloud 上。",
+    "eyebrow": "AI 技术",
+    "pageTitle": "一题一概念，背后是一整套 AI 引擎",
+    "pageSubtitle": "Dogtor 不只是把出题丢给大模型。我们把课程拆解成知识点，让每道题、每个答案、每条推荐都对应到具体概念。AI 带来规模，知识点让学习可衡量。",
+    "statsLabel": "一览",
+    "stats": [
+      {
+        "value": "5",
+        "label": "套 AI 系统协同工作"
+      },
+      {
+        "value": "3",
+        "label": "个模型交叉核对每道题"
+      },
+      {
+        "value": "0–10",
+        "label": "每个知识点的掌握度分数"
+      },
+      {
+        "value": "24/7",
+        "label": "AI 家教随时在线"
+      }
+    ],
+    "tocLabel": "本页内容",
+    "sections": {
+      "method": {
+        "tag": "00 · 我们的方法",
+        "title": "诊断驱动的自适应学习",
+        "lead": "Dogtor 不是要学生刷更多题，而是让每道题都帮他们找到真正需要补的知识。少数人能准确感觉到自己哪里不会；大多数人做不到，因为盲点本来就看不见。我们的知识诊断在学生和朋友对战、收集星星时同步进行，不用额外考试就能完成完整诊断。",
+        "steps": [
+          {
+            "title": "发现",
+            "desc": "从日常的概念题作答中找出错误模式：反复答错或时对时错的概念。"
+          },
+          {
+            "title": "诊断",
+            "desc": "追溯每道题背后的知识点和先修概念，再用其他题目确认真正的漏洞。"
+          },
+          {
+            "title": "精准练习",
+            "desc": "针对具体的薄弱概念给出简短、轻松的练习——越弱的概念出题越多。"
+          },
+          {
+            "title": "验证",
+            "desc": "用不同题型检验掌握程度，确保学生是真学会了，而不是背下了答案。"
+          }
+        ]
+      },
+      "graph": {
+        "tag": "01 · 知识图谱",
+        "title": "每门课的知识图谱",
+        "lead": "我们依照每门课公开的课程框架（AP 与 SAT 采用 College Board 课程框架），把课程拆成“单元 → 主题 → 知识点”的层级结构。题目、关卡、错题和推荐都挂在知识点上。",
+        "points": [
+          "大模型从每一节的题目中提炼出 2–7 个不同的知识点，再由团队审核，合并过细或重复的知识点。",
+          "Gemini 把每道题归类到对应知识点，并过滤掉依赖 App 无法显示的图片的题目。",
+          "用 TF‑IDF 和 SVD 把知识点嵌入跨学科的 3D 知识图谱，相关概念彼此靠近，用来指导新科目和关卡设计。"
+        ]
+      },
+      "pipeline": {
+        "tag": "02 · 出题流水线",
+        "title": "多模型验证的题目生成",
+        "lead": "每道题都要经过 生成 → 盲解 → 解析 → 审核 → 程序检查。任何一关没通过的题目直接丢弃——绝不为了凑数去改答案。",
+        "steps": [
+          {
+            "title": "锁定范围",
+            "desc": "锁定教材、章节、小节、概念组、常见混淆点和排除项。不确定的事实会标注待查，绝不靠猜。"
+          },
+          {
+            "title": "逐概念出题",
+            "desc": "大模型用英文出四选一的单选题，每道题只考一个概念。"
+          },
+          {
+            "title": "盲解",
+            "desc": "由另一个模型在看不到出题者答案的情况下作答。只要答案不一致，题目就被淘汰。"
+          },
+          {
+            "title": "解析与审核",
+            "desc": "先写出简短解析，再由审核模型检查正确性、答案唯一性和重复题。"
+          },
+          {
+            "title": "程序检查",
+            "desc": "代码校验选项唯一、答案索引、范围、格式、内容哈希和审核覆盖率。只有未经改动、全部通过的题目才会导出。"
+          },
+          {
+            "title": "先演练，再上线",
+            "desc": "导入先在测试环境运行，读回并验证后，才会进入正式环境。"
+          }
+        ],
+        "note": "每次成功调用都按内容哈希缓存，失败时只需补跑缺少的步骤；并按模型角色统计 token 用量以控制成本。学生可以在 App 内举报错题，这些反馈会回流到题库。"
+      },
+      "tutor": {
+        "tag": "03 · Ask Dogtor",
+        "title": "会判断你需要哪种帮助的 AI 家教智能体",
+        "lead": "Ask Dogtor 是能调用工具的智能体，而不是单次大模型调用。学生输入或拍下题目，智能体会自己选择怎么帮忙：",
+        "tools": [
+          {
+            "name": "解题与讲解",
+            "desc": "一步步讲解题目和背后的概念，拍照的题目也可以。"
+          },
+          {
+            "name": "生成练习",
+            "desc": "按指定主题出题——没有指定时，就针对学生近 30 天的错题——并保存成可以玩的关卡。"
+          },
+          {
+            "name": "学习总结",
+            "desc": "读取近期作答、正确率、各科及对战成绩，给出简短反馈。"
+          },
+          {
+            "name": "产品帮助与反馈",
+            "desc": "只依据官方产品文档回答 App 相关问题，并把附截图的 Bug 反馈转给团队。"
+          }
+        ]
+      },
+      "custom": {
+        "tag": "04 · 自定义题库",
+        "title": "拍下笔记，秒变关卡",
+        "lead": "学生拍照或上传笔记、讲义、试卷或 PDF。文件存入 Cloud Storage，多模态模型读取后生成结构化的题目、选项和解析，变成可以玩的关卡——任何科目都行。",
+        "points": [
+          "多模态输入：图片和 PDF 直接交给模型（Vertex AI Gemini），无需手动录入。",
+          "结构化输出：每个关卡约 15 道 JSON 格式的题目，写入数据库前会先标准化并校验。",
+          "额度与重试：生成前先检查额度，失败时有限次数重试并记录日志。"
+        ]
+      },
+      "mastery": {
+        "tag": "05 · 掌握度模型",
+        "title": "每次作答都会更新学生的知识地图",
+        "lead": "每位学生在每个知识点上都有 0–10 的掌握度分数，它决定下一关抽什么题、今天该复习什么。",
+        "blocks": [
+          {
+            "title": "贝叶斯平滑掌握度",
+            "desc": "以最近 20 次作答的滑动窗口计算正确率，加上 50% 的先验，作答越多先验越弱，所以蒙对一次不算“已掌握”。",
+            "formula": "score = (correct + w/2) / (n + w) × 10, w = max(0, 4 × (1 − n/20))"
+          },
+          {
+            "title": "按薄弱程度加权出题",
+            "desc": "关卡抽题时，每个知识点的权重为 max(10 − score, 1)：越弱的概念出题越多。",
+            "formula": "weight = max(10 − score, 1)"
+          },
+          {
+            "title": "遗忘曲线衰减",
+            "desc": "依照艾宾浩斯遗忘曲线，Cloud Scheduler 会在第 7、14、30、60 天温和调低未复习的分数，最低不低于一半。",
+            "formula": "score ← max(5, score × 0.95 / 0.90 / 0.85 / 0.80)"
+          },
+          {
+            "title": "今日复习推荐",
+            "desc": "紧迫度综合掌握度和距上次练习的天数；7–14 天的“黄金复习期”权重最高。",
+            "formula": "priority = (10 − score) × W(Δt)"
+          }
+        ]
+      },
+      "cloud": {
+        "tag": "06 · 基础架构",
+        "title": "构建于 Google Cloud",
+        "lead": "Dogtor 的后端、数据和 AI 工作负载都运行在 Google Cloud 上，测试与正式环境相互隔离。",
+        "services": [
+          {
+            "name": "Cloud Run",
+            "desc": "为 App 和 AI 家教自动扩缩容的 FastAPI 后端"
+          },
+          {
+            "name": "Vertex AI · Gemini",
+            "desc": "多模态出题与题目—概念匹配"
+          },
+          {
+            "name": "Cloud SQL",
+            "desc": "题库、知识点、作答记录与掌握度"
+          },
+          {
+            "name": "Cloud Storage",
+            "desc": "上传的笔记和照片、产品知识文档"
+          },
+          {
+            "name": "Cloud Scheduler",
+            "desc": "每日遗忘曲线衰减及其他定时任务"
+          },
+          {
+            "name": "Cloud Build · Secret Manager",
+            "desc": "CI/CD 与密钥管理"
+          }
+        ]
+      },
+      "responsible": {
+        "tag": "07 · 负责任的 AI",
+        "title": "让 AI 对学生负责",
+        "points": [
+          "题库题目必须通过多模型验证和程序检查；被淘汰的题目直接丢弃，不打补丁。",
+          "家教只依据官方文档回答产品问题，绝不猜测规则或价格。",
+          "学生可以举报任何题目，团队会审核并修正题库。",
+          "台湾大学教授在 AI、人机交互和学习互动方面担任顾问，我们也合作开展 AI 如何影响学习的学术研究。"
+        ]
+      }
+    },
+    "ctaTitle": "亲自体验 Dogtor 的 AI 学习",
+    "ctaText": "免费下载。让 AI 找出你真正卡住的概念。",
+    "ctaAbout": "认识团队"
+  },
+  "invite": {
+    "titleInvited": "你的朋友邀请你加入 Dogtor",
+    "title": "加入 Dogtor",
+    "subtitleInvited": "练习、解题、和朋友对战。下载 App 即可加入。",
+    "subtitle": "边学边练、解题，还能和朋友对战。",
+    "cta": "下载 App 马上开始",
+    "join": "已经有 App？添加好友",
+    "codeLabel": "朋友的邀请码",
+    "copy": "复制",
+    "copied": "已复制",
+    "codeHint": "在 App 新手引导中输入这个邀请码，你和朋友都能获得一次体力补充！",
+    "noCodeHintPre": "在 App 新手引导中输入朋友消息里的",
+    "noCodeHintStrong": "邀请码",
+    "noCodeHintPost": "，你和朋友都能获得一次体力补充！"
+  },
+  "download": {
+    "title": "下载 DOGTOR",
+    "choose": "选择你的应用商店：",
+    "going": "正在打开商店……如果没有反应，请点击下方按钮。"
+  }
+}

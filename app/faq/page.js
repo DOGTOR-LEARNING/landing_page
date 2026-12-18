@@ -5,27 +5,17 @@ import Footer from '@/components/Footer'
 import Accordion from '@/components/Accordion'
 import StoreButtons from '@/components/StoreButtons'
 import { getMessages } from '@/lib/i18n/messages'
-import { MARKET_GLOBAL, normalizeMarket, siteUrl } from '@/lib/market'
+import { MARKET_GLOBAL, normalizeMarket } from '@/lib/market'
+import { globalPageMetadata } from '@/lib/globalSeo'
+import { globalLocaleInfo, localizePath } from '@/lib/globalLocales'
 import styles from './page.module.css'
-
-const GLOBAL_METADATA = {
-  title: 'FAQ - Dogtor | AI study app for AP, SAT & GRE prep',
-  description:
-    'Answers to common questions about Dogtor: is it free, which AP and SAT subjects it covers, how the AI tutor and custom quizzes work, hearts, battles, Dogtor Pro and your account.',
-  alternates: { canonical: `${siteUrl(MARKET_GLOBAL)}/faq` },
-  openGraph: {
-    title: 'FAQ - Dogtor',
-    url: `${siteUrl(MARKET_GLOBAL)}/faq`,
-    type: 'website',
-    locale: 'en_US',
-    siteName: 'Dogtor',
-    images: ['/DOGTOR_banner.png'],
-  },
-}
 
 export async function generateMetadata() {
   const h = await headers()
-  return normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL ? GLOBAL_METADATA : TW_METADATA
+  if (normalizeMarket(h.get('x-app-market')) !== MARKET_GLOBAL) return TW_METADATA
+  const locale = globalLocaleInfo(h.get('x-locale')).code
+  const meta = getMessages(locale, MARKET_GLOBAL).meta
+  return globalPageMetadata(locale, '/faq', { title: meta.faqTitle, description: meta.faqDescription })
 }
 
 const TW_METADATA = {
@@ -50,7 +40,9 @@ const TW_METADATA = {
 export default async function FAQ() {
   const h = await headers()
   const locale = h.get('x-locale') || 'zh-TW'
+  const isGlobal = normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL
   const m = getMessages(locale, normalizeMarket(h.get('x-app-market')))
+  const lp = (path) => (isGlobal ? localizePath(path, locale) : path)
   const faqData = m.faq.items
   const parentSections = m.faq.parentSections || []
 
@@ -112,7 +104,7 @@ export default async function FAQ() {
 
             <div className={styles.ctaBox}>
               <p className={styles.ctaText}>{m.faq.ctaText}</p>
-              <Link href="/support" className="btn btn-secondary">
+              <Link href={lp('/support')} className="btn btn-secondary">
                 {m.faq.contactSupport}
               </Link>
             </div>

@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import Header from '@/components/Header'
+import EnglishOnlyNotice from '@/components/EnglishOnlyNotice'
 import Footer from '@/components/Footer'
 import StoreButtons from '@/components/StoreButtons'
 import RelatedArticles from '@/components/RelatedArticles'
@@ -165,6 +166,7 @@ export default async function GlobalGuideArticlePage({ params }) {
       )}
       <Header />
       <main className={styles.main}>
+        <EnglishOnlyNotice />
         <article className={styles.article}>
           <div className="container">
             <nav className={styles.breadcrumb} aria-label="Breadcrumb">

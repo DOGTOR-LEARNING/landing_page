@@ -3,6 +3,8 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { getMessages } from '@/lib/i18n/messages'
 import { MARKET_GLOBAL, normalizeMarket } from '@/lib/market'
+import { globalPageMetadata } from '@/lib/globalSeo'
+import { globalLocaleInfo, localizePath } from '@/lib/globalLocales'
 import CompanyInfo from '@/components/CompanyInfo'
 import {
   Email,
@@ -16,16 +18,12 @@ import {
 } from '@mui/icons-material'
 import styles from './page.module.css'
 
-const GLOBAL_METADATA = {
-  title: 'Support Center - Dogtor',
-  description: 'Need help with Dogtor? Contact the team, report a bug, ask about Dogtor Pro or request account deletion.',
-  // 根 layout 的 canonical 是 '/'，不覆寫的話這頁會被當成首頁的重複頁。
-  alternates: { canonical: '/support' },
-}
-
 export async function generateMetadata() {
   const h = await headers()
-  return normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL ? GLOBAL_METADATA : TW_METADATA
+  if (normalizeMarket(h.get('x-app-market')) !== MARKET_GLOBAL) return TW_METADATA
+  const locale = globalLocaleInfo(h.get('x-locale')).code
+  const meta = getMessages(locale, MARKET_GLOBAL).meta
+  return globalPageMetadata(locale, '/support', { title: meta.supportTitle, description: meta.supportDescription })
 }
 
 const TW_METADATA = {
@@ -36,6 +34,7 @@ const TW_METADATA = {
 export default async function Support() {
   const h = await headers()
   const locale = h.get('x-locale') || 'zh-TW'
+  const isGlobal = normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL
   const m = getMessages(locale, normalizeMarket(h.get('x-app-market')))
   const s = m.support
 
@@ -82,7 +81,7 @@ export default async function Support() {
               <h2 className={styles.sectionTitle}>{s.quickActionsTitle}</h2>
               <p className={styles.text}>{s.quickActionsText}</p>
               <div className={styles.quickActions}>
-                <a href="/faq" className={styles.actionCard}>
+                <a href={isGlobal ? localizePath('/faq', locale) : '/faq'} className={styles.actionCard}>
                   <HelpOutline className={styles.actionIcon} />
                   <h3 className={styles.actionTitle}>{s.actions.faq.title}</h3>
                   <p className={styles.actionDesc}>{s.actions.faq.desc}</p>
@@ -130,7 +129,7 @@ export default async function Support() {
               </div>
             </section>
 
-            <CompanyInfo messages={m} locale={locale} />
+            <CompanyInfo messages={m} locale={isGlobal ? 'en' : locale} />
 
             <section className={styles.tipSection}>
               <h3 className={styles.tipTitle}>

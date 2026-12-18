@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 import Header from '@/components/Header'
+import EnglishOnlyNotice from '@/components/EnglishOnlyNotice'
 import Footer from '@/components/Footer'
 import LegalContent from '@/components/LegalContent'
 import { getLegalMessages } from '@/lib/i18n/legalMessages'
@@ -33,6 +34,7 @@ export default async function Privacy() {
     <>
       <Header />
       <main className={styles.main}>
+        <EnglishOnlyNotice />
         <div className="container">
           <div className={styles.pageHeader}>
             <h1 className={styles.pageTitle}>{page.pageTitle}</h1>
@@ -40,7 +42,7 @@ export default async function Privacy() {
           </div>
 
           <div className={styles.content}>
-            <LegalContent sections={page.sections} locale={locale} />
+            <LegalContent sections={page.sections} locale={normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL ? 'en' : locale} />
           </div>
         </div>
       </main>

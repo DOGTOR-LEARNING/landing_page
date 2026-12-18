@@ -5,7 +5,8 @@ import { headers } from 'next/headers'
 import { LocaleProvider } from '@/components/LocaleProvider'
 import PostHogProvider from '@/components/PostHogProvider'
 import { MARKET_GLOBAL, normalizeMarket } from '@/lib/market'
-import { GLOBAL_METADATA, GLOBAL_JSON_LD } from '@/lib/globalSeo'
+import { globalJsonLd, globalMetadata } from '@/lib/globalSeo'
+import { globalLocaleInfo } from '@/lib/globalLocales'
 
 const TW_METADATA = {
   metadataBase: new URL('https://dogtor.superb-tutor.com'),
@@ -336,14 +337,14 @@ const TW_JSON_LD = [
 
 export async function generateMetadata() {
   const h = await headers()
-  return normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL ? GLOBAL_METADATA : TW_METADATA
+  return normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL ? globalMetadata(globalLocaleInfo(h.get('x-locale')).code) : TW_METADATA
 }
 
 export default async function RootLayout({ children }) {
   const h = await headers()
   const locale = h.get('x-locale') || 'zh-TW'
   const market = normalizeMarket(h.get('x-app-market'))
-  const jsonLd = market === MARKET_GLOBAL ? GLOBAL_JSON_LD : TW_JSON_LD
+  const jsonLd = market === MARKET_GLOBAL ? globalJsonLd(globalLocaleInfo(locale).code) : TW_JSON_LD
   const isAdmin = h.get('x-admin-workspace') === '1'
   return (
     // globals.css sets scroll-behavior: smooth for in-page anchors. Since

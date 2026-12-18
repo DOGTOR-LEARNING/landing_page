@@ -7,6 +7,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { trackInvitePageVisit, trackDownloadClick, trackEvent, trackLeavingEvent } from '@/lib/analytics'
 import { MARKET_GLOBAL, STORE_LINKS } from '@/lib/market'
+import { useMessages } from '@/components/LocaleProvider'
 import styles from './page.module.css'
 
 // Store links, deeplink scheme and copy per app.
@@ -40,25 +41,9 @@ const MARKETS = {
     playStoreUrl: STORE_LINKS[MARKET_GLOBAL].googlePlay,
     scheme: 'dogtorglobal',
     showSiteChrome: true,
-    copy: {
-      titleInvited: 'Your friend invited you to Dogtor',
-      title: 'Join Dogtor',
-      subtitleInvited: 'Practice, solve problems and battle your friends. Download the app to join.',
-      subtitle: 'Practice, solve problems and battle your friends while you learn.',
-      cta: 'Download the app to get started',
-      join: 'Already have the app? Add friend',
-      home: null,
-      codeLabel: "Your friend's invite code",
-      copy: 'Copy',
-      copied: 'Copied',
-      codeHint: 'Enter this code during onboarding in the app, and you and your friend each get an energy refill!',
-      noCodeHint: (
-        <>
-          Enter the <strong>invite code</strong> from your friend&apos;s message during onboarding in the app, and you
-          and your friend each get an energy refill!
-        </>
-      ),
-    },
+    // Copy comes from the international messages (lib/i18n/global), in the
+    // visitor's language.
+    copy: null,
   },
 }
 
@@ -241,8 +226,22 @@ function InviteContent({ market }) {
   return <InviteBody market={market} inviter={inviter} code={code} />
 }
 
+function globalInviteCopy(t) {
+  return {
+    ...t,
+    home: null,
+    noCodeHint: (
+      <>
+        {t.noCodeHintPre}<strong>{t.noCodeHintStrong}</strong>{t.noCodeHintPost}
+      </>
+    ),
+  }
+}
+
 export default function InviteClient({ marketKey }) {
-  const market = MARKETS[marketKey] || MARKETS.tw
+  const m = useMessages()
+  const base = MARKETS[marketKey] || MARKETS.tw
+  const market = base.copy ? base : { ...base, copy: globalInviteCopy(m.invite) }
   return (
     <Suspense fallback={<InviteBody market={market} inviter={null} code={null} />}>
       <InviteContent market={market} />

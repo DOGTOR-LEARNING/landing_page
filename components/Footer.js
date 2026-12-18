@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useLocale, useMarket, useMessages } from './LocaleProvider'
+import { useLocale, useLocalePath, useMarket, useMessages } from './LocaleProvider'
 import { MARKET_GLOBAL, MARKET_TW, siteUrl } from '@/lib/market'
 import { COMPANY, getCompanyAddress } from '@/lib/company'
 import CompanyLink from './CompanyLink'
@@ -14,13 +14,15 @@ export default function Footer() {
   const m = useMessages()
   const locale = useLocale()
   const isGlobal = useMarket() === MARKET_GLOBAL
+  const lp = useLocalePath()
+  const copyright = m.footer.copyright
 
   return (
     <footer className={styles.footer}>
       <div className="container">
         <div className={styles.footerContainer}>
           <div className={styles.footerLeft}>
-            <Link href="/" className={styles.footerLogo}>
+            <Link href={lp('/')} className={styles.footerLogo}>
               <Image
                 src="/dogtor_eng_logo.svg"
                 alt="Dogtor logo"
@@ -38,7 +40,7 @@ export default function Footer() {
                 />
               )}
             </Link>
-            <p className={styles.footerCopy}>{m.footer.copyright(currentYear)}</p>
+            <p className={styles.footerCopy}>{typeof copyright === 'function' ? copyright(currentYear) : copyright.replace('{year}', currentYear)}</p>
             <p className={styles.footerContact}>
               {m.footer.contact}{' '}
               <a href="mailto:dogtor@superb-tutor.com">dogtor@superb-tutor.com</a>
@@ -46,16 +48,16 @@ export default function Footer() {
           </div>
 
           <div className={styles.footerLinks}>
-            <Link href="/technology">{m.footer.links.technology}</Link>
+            <Link href={lp('/technology')}>{m.footer.links.technology}</Link>
             {/* Reviews, news and the web refund policy (Paddle) belong to the
                 Taiwan app; international purchases go through the stores. */}
             {!isGlobal && <Link href="/reviews">{m.footer.links.reviews}</Link>}
             {!isGlobal && <Link href="/news">{m.footer.links.news}</Link>}
-            <Link href="/terms">{m.footer.links.terms}</Link>
-            <Link href="/privacy">{m.footer.links.privacy}</Link>
+            <Link href={lp('/terms')}>{m.footer.links.terms}</Link>
+            <Link href={lp('/privacy')}>{m.footer.links.privacy}</Link>
             {!isGlobal && <Link href="/refund">{m.footer.links.refund}</Link>}
-            <Link href="/support">{m.footer.links.support}</Link>
-            <Link href="/faq">{m.footer.links.faq}</Link>
+            <Link href={lp('/support')}>{m.footer.links.support}</Link>
+            <Link href={lp('/faq')}>{m.footer.links.faq}</Link>
             {/* 兩個市場的網站互相連結，讓搜尋引擎和 AI 知道 Dogtor 有中英兩個版本。 */}
             <a href={siteUrl(isGlobal ? MARKET_TW : MARKET_GLOBAL)} hrefLang={isGlobal ? 'zh-TW' : 'en'}>
               {m.footer.links.otherSite}
@@ -74,7 +76,7 @@ export default function Footer() {
             {m.company.representativeLabel} {COMPANY.representative}
           </p>
           <p className={styles.footerCompanyMeta}>
-            {getCompanyAddress(locale)}
+            {getCompanyAddress(isGlobal ? 'en' : locale)}
           </p>
         </div>
       </div>
