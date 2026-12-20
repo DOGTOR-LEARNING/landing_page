@@ -12,25 +12,25 @@ const day = iso => iso ? new Date(iso).toLocaleDateString('zh-TW', { timeZone: '
 // Things someone wants the team to talk about that are not on the schedule yet: sticky notes
 // under the three areas, each with who wrote it, a topic and a few lines. Anyone can add one;
 // the writer or a manager edits it, closes it once discussed, or turns it into a to-do.
-export default function Topics({ api, send, me, canManage, colors, onSchedule, onMessage }) {
+export default function Topics({ api, send, me, canManage, colors, onSchedule, onMessage, base = '/api/admin/todos' }) {
   const titleId = useId()
   const [topics, setTopics] = useState(null)
   const [adding, setAdding] = useState(false)
   const [open, setOpen] = useState(null)
 
-  const load = useCallback(() => api('/api/admin/todos/topics').then(d => setTopics(d.data)).catch(e => onMessage(e.message)), [api, onMessage])
+  const load = useCallback(() => api(`${base}/topics`).then(d => setTopics(d.data)).catch(e => onMessage(e.message)), [api, base, onMessage])
   useEffect(() => { load(); const timer = setInterval(load, 30000); return () => clearInterval(timer) }, [load])
 
   async function add(fields) {
     try {
-      const fresh = (await send('/api/admin/todos/topics', 'POST', fields)).data
+      const fresh = (await send(`${base}/topics`, 'POST', fields)).data
       setTopics(list => [...(list || []), fresh])
       setAdding(false)
     } catch (err) { onMessage(err.message) }
   }
   async function save(id, fields, text) {
     try {
-      const fresh = (await send(`/api/admin/todos/topics/${id}`, 'PATCH', fields)).data
+      const fresh = (await send(`${base}/topics/${id}`, 'PATCH', fields)).data
       setTopics(list => fresh.closed ? list.filter(t => t.id !== id) : list.map(t => t.id === id ? fresh : t))
       if (text) onMessage(text)
       return fresh

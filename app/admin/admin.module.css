@@ -1400,7 +1400,13 @@
 .navItem span { flex: 1; }
 .navItem:hover { background: rgba(255,255,255,.08); color: #fff !important; }
 .navActive, .navActive:hover { background: linear-gradient(135deg, var(--ws-orange), var(--ws-orange-dark)) !important; color: #fff !important; box-shadow: 0 6px 16px rgba(245,155,3,.28); }
-.navDivider { margin-top: 16px; }
+.navGroup { margin-top: 14px; }
+.navGroupHead { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: 0; cursor: pointer; padding: 6px 14px; border-radius: 8px; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: rgba(255,255,255,.5); text-align: left; }
+.navGroupHead:hover { color: #fff; background: rgba(255,255,255,.05); }
+.navGroupHead svg { transition: transform .15s; }
+.navGroupOpen { transform: rotate(90deg); }
+.navGroupItems { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.navAccount { display: flex; flex-direction: column; gap: 4px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.1); }
 .sidebarFoot { margin-top: auto; padding-top: 30px; }
 .websiteLink { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,.65) !important; margin: 0 12px 18px; }
 .websiteLink:hover { color: var(--ws-orange) !important; }
@@ -1572,7 +1578,7 @@
 .permissionTable th { color: var(--ws-muted); font-weight: 700; font-size: 12px; }
 .permissionTable td, .permissionTable th { padding: 10px 8px; border-bottom: 1px solid #edf1f4; }
 .permissionTable input { accent-color: var(--ws-orange); width: 16px; height: 16px; }
-.roleGrid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; padding: 0 28px 28px; }
+.roleGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 18px; padding: 0 28px 28px; }
 .roleCard { background: #f7fafc; border: 1px solid var(--ws-line); border-radius: 16px; padding: 22px; }
 .roleCode { color: var(--ws-orange-dark); font-size: 12px; font-weight: 700; letter-spacing: .5px; }
 .roleCard h3 { margin: 10px 0; font-size: 18px; font-weight: 800; }
@@ -1661,6 +1667,8 @@
   .collapsed .brand img:nth-child(2), .collapsed .brandCaption { display: none; }
   .collapsed .brand img:first-child { height: 14px; }
   .collapsed .navLabel { visibility: hidden; margin-inline: 0; }
+  .collapsed .navGroupHead { visibility: hidden; height: 1px; padding: 0; overflow: hidden; }
+  .collapsed .navGroup { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
   .collapsed .navItem { justify-content: center; padding-inline: 0; }
   .collapsed .navItem span, .collapsed .navItem svg + span + svg { display: none; }
   .collapsed .websiteLink { justify-content: center; margin-inline: 0; }
