@@ -8,16 +8,17 @@ import page from '../todos/todos.module.css'
 import Avatar, { colorMap } from '../todos/Avatar'
 import Timeline from '../todos/Timeline'
 import Topics from '../todos/Topics'
+import Whiteboard from '../todos/Whiteboard'
 import { FOCUS, byUrgency, isOverdue, linkedTodo, matchesFocus, matchesWho, openCounts, taipeiToday } from '../todos/filters.mjs'
 
 // 飯糰待辦: the 飯糰 app team's own board, apart from Dogtor's to-dos. Same look as
-// /admin/todos, without Dogtor's AI, Notion, commits or points.
+// /admin/todos (whiteboard, board, timeline), without Dogtor's AI, Notion, commits or points.
 const API = '/api/admin/onigiri-todos'
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
 const PRIORITY = { high: '高', normal: '中', low: '低' }
-const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責人', due_date: '期限', start_date: '開始日' }
-const VIEWS = [['board', '看板'], ['timeline', '時間軸']]
+const FIELD = { title: '標題', description: '說明', status: '狀態', priority: '優先', assignee_user_id: '負責人', due_date: '期限', start_date: '開始日', area_id: '分類' }
+const VIEWS = [['whiteboard', '白板'], ['board', '看板'], ['timeline', '時間軸']]
 // 「未設期限」 on Dogtor's board explains its automatic 7-day due date, which this board does not have.
 const FOCUS_HINT = {
   week: '從開始日到期限有碰到本週的待辦、已逾期的、進行中的高優先，以及本週完成的事項。',
@@ -25,7 +26,7 @@ const FOCUS_HINT = {
   high: '優先度設為「高」、還沒完成的待辦。',
   nodue: '還沒設期限的待辦。',
 }
-const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', start_date: '' }
+const EMPTY = { title: '', description: '', status: 'todo', priority: 'normal', assignee: '', due_date: '', start_date: '', area_id: '' }
 const isOpen = t => t.status === 'todo' || t.status === 'doing'
 
 async function api(url, options) {
@@ -35,7 +36,7 @@ async function api(url, options) {
   return data
 }
 const send = (url, method, body) => api(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-const toEditing = t => ({ ...t, assignee: t.assignee ? String(t.assignee.id) : '', due_date: t.due_date || '', start_date: t.start_date || '' })
+const toEditing = t => ({ ...t, assignee: t.assignee ? String(t.assignee.id) : '', due_date: t.due_date || '', start_date: t.start_date || '', area_id: t.area_id || '' })
 const assigneeName = a => a ? a.name : '未指派'
 
 export default function OnigiriTodosWithParams() {
@@ -49,7 +50,8 @@ function OnigiriTodos() {
   const [people, setPeople] = useState([])
   const [who, setWho] = useState(() => params.get('who') || 'all')
   const [focus, setFocus] = useState(() => params.get('focus') || 'all')
-  const [view, setView] = useState(() => VIEWS.find(([key]) => key === params.get('view'))?.[0] || 'board')
+  const [view, setView] = useState(() => VIEWS.find(([key]) => key === params.get('view'))?.[0] || 'whiteboard')
+  const [areas, setAreas] = useState([])
   const [showCancelled, setShowCancelled] = useState(false)
   const [editing, setEditing] = useState(null)
   const [message, setMessage] = useState('')
@@ -61,10 +63,11 @@ function OnigiriTodos() {
   }, [])
   useEffect(() => { load(); const timer = setInterval(load, 15000); return () => clearInterval(timer) }, [load])
   useEffect(() => { api(`${API}/assignees`).then(d => setPeople(d.data.people)).catch(() => {}) }, [])
+  useEffect(() => { api(`${API}/areas`).then(d => setAreas(d.data)).catch(e => setMessage(e.message)) }, [])
   useEffect(() => {
     const url = new URL(window.location.href)
     for (const [key, value] of [['who', who], ['focus', focus], ['view', view]]) {
-      if (value === 'all' || value === 'board') url.searchParams.delete(key)
+      if (value === 'all' || value === 'whiteboard') url.searchParams.delete(key)
       else url.searchParams.set(key, value)
     }
     window.history.replaceState(window.history.state, '', url)
@@ -130,11 +133,15 @@ function OnigiriTodos() {
       <label className={page.check}><input type="checkbox" checked={showCancelled} onChange={e => setShowCancelled(e.target.checked)} />顯示已取消</label>
       <button className={styles.btnPrimary} onClick={() => setEditing({ ...EMPTY })}><Plus size={16} />新增待辦</button>
     </div>
-    {(FOCUS_HINT[focus] || view === 'board') && <p className={page.focusHint}>
+    {(FOCUS_HINT[focus] || view !== 'timeline') && <p className={page.focusHint}>
       {FOCUS_HINT[focus]}{view === 'board' && <span className={page.dragTip}>可以把卡片拖到其他欄改狀態。</span>}
+      {view === 'whiteboard' && <span className={page.dragTip}>便利貼是這週要做的任務（開始到期限碰到本週，或已逾期；進行中的是實色）：拖到其他分類就改分類，拖到下方的狀態列就改狀態；按分類可以看全部任務、改名或新增待辦。</span>}
     </p>}
     {message && <p className={styles.inlineMessage} role="status">{message}<button className={page.dismiss} onClick={() => setMessage('')} aria-label="關閉"><X size={14} /></button></p>}
-    {view === 'timeline' ? <Timeline todos={visible} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
+    {view === 'whiteboard' ? <Whiteboard todos={visible} areas={areas} setAreas={setAreas} colors={colors} canManage today={today} api={api} send={send} me={user}
+      base={API} ai={false} onOpen={t => setEditing(toEditing(t))} onNew={areaId => setEditing({ ...EMPTY, area_id: areaId })}
+      onSchedule={topic => setEditing({ ...EMPTY, title: topic.title.slice(0, 200), description: topic.body })} onPatchTodo={patchTodo} onMessage={setMessage} />
+      : view === 'timeline' ? <Timeline todos={visible} today={today} name={t => assigneeName(t.assignee)} onOpen={t => setEditing(toEditing(t))}
       onShowNoDue={() => { setFocus('nodue'); setView('board') }} /> : <div className={page.board}>
       {COLUMNS.map(([status, label]) => {
         const items = visible.filter(t => t.status === status || (status === 'done' && t.status === 'cancelled'))
@@ -168,14 +175,14 @@ function OnigiriTodos() {
         </section>
       })}
     </div>}
-    <Topics api={api} send={send} me={user} canManage={user.role === 'super_admin'} colors={colors} base={API} onMessage={setMessage}
-      onSchedule={topic => setEditing({ ...EMPTY, title: topic.title.slice(0, 200), description: topic.body })} />
-    {editing && <TodoDialog todo={editing} setTodo={setEditing} people={people}
+    {view !== 'whiteboard' && <Topics api={api} send={send} me={user} canManage={user.role === 'super_admin'} colors={colors} base={API} onMessage={setMessage}
+      onSchedule={topic => setEditing({ ...EMPTY, title: topic.title.slice(0, 200), description: topic.body })} />}
+    {editing && <TodoDialog todo={editing} setTodo={setEditing} people={people} areas={areas}
       onSaved={async text => { setEditing(null); setMessage(text); await load() }} />}
   </>
 }
 
-function TodoDialog({ todo, setTodo, people, onSaved }) {
+function TodoDialog({ todo, setTodo, people, areas, onSaved }) {
   const [events, setEvents] = useState([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -183,6 +190,7 @@ function TodoDialog({ todo, setTodo, people, onSaved }) {
   const names = Object.fromEntries(people.map(p => [p.id, p.display_name]))
   function show(key, value) {
     if (value === null || value === '' || value === undefined) return '（空）'
+    if (key === 'area_id') return areas.find(a => a.id === value)?.name || `#${value}`
     return key === 'status' ? STATUS[value] : key === 'priority' ? PRIORITY[value] : key === 'assignee_user_id' ? names[value] || `#${value}` : String(value).slice(0, 40)
   }
   async function submit(e) {
@@ -190,7 +198,8 @@ function TodoDialog({ todo, setTodo, people, onSaved }) {
     if (todo.start_date && todo.due_date && todo.start_date > todo.due_date) { setError('開始日不能晚於期限'); return }
     setBusy(true); setError('')
     const body = { title: todo.title, description: todo.description || null, status: todo.status, priority: todo.priority,
-      assignee_user_id: todo.assignee ? Number(todo.assignee) : null, due_date: todo.due_date || null, start_date: todo.start_date || null }
+      assignee_user_id: todo.assignee ? Number(todo.assignee) : null, due_date: todo.due_date || null, start_date: todo.start_date || null,
+      area_id: todo.area_id ? Number(todo.area_id) : null }
     try {
       if (todo.id) await send(`${API}/${todo.id}`, 'PATCH', body)
       else await send(API, 'POST', body)
@@ -215,6 +224,12 @@ function TodoDialog({ todo, setTodo, people, onSaved }) {
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="ot-start">開始日</label><input id="ot-start" type="date" className={styles.input} value={todo.start_date || ''} max={todo.due_date || undefined} onChange={e => setTodo({ ...todo, start_date: e.target.value })} /></div>
         <div className={styles.fieldGroup}><label className={styles.label} htmlFor="ot-due">期限</label><input id="ot-due" type="date" className={styles.input} value={todo.due_date || ''} min={todo.start_date || undefined} onChange={e => setTodo({ ...todo, due_date: e.target.value })} /></div>
       </div>
+      <div className={styles.fieldGroup}><label className={styles.label} htmlFor="ot-area">分類</label><select id="ot-area" className={styles.input} value={todo.area_id || ''} onChange={e => setTodo({ ...todo, area_id: e.target.value })}>
+        <option value="">未分類</option>
+        {areas.filter(a => !a.parent_id).map(top => <optgroup key={top.id} label={top.name}>
+          {areas.filter(a => a.parent_id === top.id).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+        </optgroup>)}
+      </select></div>
       <div className={styles.fieldGroup}><label className={styles.label} htmlFor="ot-status">狀態</label><select id="ot-status" className={styles.input} value={todo.status} onChange={e => setTodo({ ...todo, status: e.target.value })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
     </div>
     {events.length > 0 && <div className={page.history}><h3>變更紀錄</h3><ul>{events.map(ev => <li key={ev.id}>

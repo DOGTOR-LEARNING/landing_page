@@ -17,7 +17,9 @@ const shortDate = d => d.slice(5).replace('-', '/')
 // on the board, and every to-do in progress as a sticky note. Drag a sticky onto another
 // category to refile it, or onto the tray at the bottom to change its status. Categories
 // are ordered by importance and heat; drag one by its handle to move it into another area.
-export default function Whiteboard({ todos, areas, setAreas, colors, canManage, today, api, send, me, onOpen, onNew, onSchedule, onPatchTodo, onMessage }) {
+// `base` is the board's API (Dogtor's by default; the 飯糰 board passes its own), and
+// `ai` says whether an AI files unclassified to-dos on this board.
+export default function Whiteboard({ todos, areas, setAreas, colors, canManage, today, api, send, me, onOpen, onNew, onSchedule, onPatchTodo, onMessage, base = '/api/admin/todos', ai = true }) {
   const hotTitleId = useId()
   const [now] = useState(() => Date.now())
   const [drawer, setDrawer] = useState(null) // a category id, or 'none' for the unclassified pile
@@ -64,7 +66,7 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
     const before = areas
     setAreas(list => list.map(a => a.id === id ? { ...a, ...fields } : a))
     try {
-      const fresh = (await send(`/api/admin/todos/areas/${id}`, 'PATCH', fields)).data
+      const fresh = (await send(`${base}/areas/${id}`, 'PATCH', fields)).data
       setAreas(list => list.map(a => a.id === id ? fresh : a))
       if (!quiet) onMessage('分類已更新')
       return true
@@ -73,7 +75,7 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
 
   async function addCategory(parentId, name) {
     try {
-      const fresh = (await send('/api/admin/todos/areas', 'POST', { parent_id: parentId, name })).data
+      const fresh = (await send(`${base}/areas`, 'POST', { parent_id: parentId, name })).data
       setAreas(list => [...list, fresh])
       setAdding(null)
     } catch (err) { onMessage(err.message) }
@@ -214,10 +216,10 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
 
     {(unclassifiedOpen > 0 || dragTodo) && <button type="button" className={`${wb.pile} ${dropOn === 'none' ? wb.dropping : ''}`} onClick={() => setDrawer('none')}
       {...dropTarget('none', dragTodo && dragTodo.area_id != null, { area_id: null })}>
-      <Sparkles size={15} />未分類 {unclassifiedOpen} 件{unclassifiedOpen > 0 && <span className={wb.soft}> · AI 會自動分類，也可以拖到白板上</span>}
+      <Sparkles size={15} />未分類 {unclassifiedOpen} 件{unclassifiedOpen > 0 && <span className={wb.soft}>{ai ? ' · AI 會自動分類，也可以拖到白板上' : ' · 拖到白板上的分類，或打開任務選分類'}</span>}
     </button>}
 
-    <Topics api={api} send={send} me={me} canManage={canManage} colors={colors} onSchedule={onSchedule} onMessage={onMessage} />
+    <Topics api={api} send={send} me={me} canManage={canManage} colors={colors} onSchedule={onSchedule} onMessage={onMessage} base={base} />
 
     {dragTodo && <div className={wb.tray} aria-label="拖到這裡改狀態">
       {DROP_STATUS.map(([status, label]) => <div key={status} className={`${wb.trayTarget} ${dropOn === status ? wb.dropping : ''}`}
@@ -226,11 +228,11 @@ export default function Whiteboard({ todos, areas, setAreas, colors, canManage, 
 
     {drawer != null && <Drawer key={drawer} id={drawer} areas={areas} tops={tops} stats={drawer === 'none' ? unclassified : statsOf(drawer)}
       colors={colors} canManage={canManage} today={today} onClose={() => setDrawer(null)} onOpen={onOpen} onNew={onNew}
-      onSave={saveArea} startDrag={startDrag} endDrag={endDrag} />}
+      onSave={saveArea} startDrag={startDrag} endDrag={endDrag} ai={ai} />}
   </div>
 }
 
-function Drawer({ id, areas, tops, stats, colors, canManage, today, onClose, onOpen, onNew, onSave, startDrag, endDrag }) {
+function Drawer({ id, areas, tops, stats, colors, canManage, today, onClose, onOpen, onNew, onSave, startDrag, endDrag, ai }) {
   const cat = id === 'none' ? null : areas.find(a => a.id === id)
   const [form, setForm] = useState(() => ({ name: cat?.name || '', description: cat?.description || '', parent_id: cat?.parent_id }))
   if (id !== 'none' && !cat) return null
@@ -256,7 +258,7 @@ function Drawer({ id, areas, tops, stats, colors, canManage, today, onClose, onO
         if (Object.keys(fields).length) await onSave(cat.id, fields)
       }}>
         <input className={`${styles.input} ${wb.drawerName}`} value={form.name} maxLength={20} required onChange={e => setForm({ ...form, name: e.target.value })} aria-label="分類名稱" />
-        <textarea className={styles.textarea} rows={2} maxLength={300} value={form.description} placeholder="什麼樣的任務該放進來？AI 分類時會照這段說明。" onChange={e => setForm({ ...form, description: e.target.value })} aria-label="分類說明" />
+        <textarea className={styles.textarea} rows={2} maxLength={300} value={form.description} placeholder={ai ? '什麼樣的任務該放進來？AI 分類時會照這段說明。' : '什麼樣的任務該放進來？'} onChange={e => setForm({ ...form, description: e.target.value })} aria-label="分類說明" />
         <div className={wb.drawerRow}>
           <select className={styles.input} value={form.parent_id} onChange={e => setForm({ ...form, parent_id: Number(e.target.value) })} aria-label="所屬大區塊">
             {tops.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -266,7 +268,7 @@ function Drawer({ id, areas, tops, stats, colors, canManage, today, onClose, onO
       </form> : <><h2 className={wb.drawerTitle}>{cat.name}</h2>{cat.description && <p className={styles.hint}>{cat.description}</p>}</>}
     </> : <>
       <h2 className={wb.drawerTitle}>未分類</h2>
-      <p className={styles.hint}>AI 會照每個分類的說明自動分類。也可以把任務拖到白板上的分類，或打開任務選分類。</p>
+      <p className={styles.hint}>{ai ? 'AI 會照每個分類的說明自動分類。也可以' : '可以'}把任務拖到白板上的分類，或打開任務選分類。</p>
     </>}
 
     {sections.map(([label, list]) => list.length > 0 && <div key={label} className={wb.section}>

@@ -8,6 +8,10 @@ export const AREA_STYLE = {
   dogtor: { tint: '#eef2fb', ink: '#1d3b8f', sticky: '#c8d6f5', stickyInk: '#0e2160' },
   tutoring: { tint: '#e8f5f6', ink: '#0d6f7c', sticky: '#b4e2e6', stickyInk: '#053e46' },
 }
+// The 飯糰 board's three areas reuse the same palettes.
+AREA_STYLE.product = AREA_STYLE.admin
+AREA_STYLE.tech = AREA_STYLE.dogtor
+AREA_STYLE.team = AREA_STYLE.tutoring
 export const GROUP_W = 220 // px, the narrowest a category gets on the board
 const GAP = 12
 export const MAX_STICKIES = 4

@@ -1,5 +1,5 @@
 .wrap { position: relative; }
-.hot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.hot { display: flex; padding: 0; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .hotLabel { display: inline-flex; align-items: center; gap: 5px; margin: 0 4px 0 0; font-size: 13px; font-weight: 800; color: #b9481e; }
 .hotList { display: contents; }
 .hotChip { display: flex; max-width: 100%; padding: 8px 14px; border: 1px solid var(--ws-line); border-radius: 14px; background: #fff; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
