@@ -1677,3 +1677,9 @@
   .collapsed .profile > div { display: none; }
 }
 @media (max-width: 760px) { .collapseToggle { display: none; } }
+
+/* 員工管理: other projects an employee works on (飯糰 team membership). */
+.projectTag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #9a5b00; background: #fff1d6; border-radius: 6px; padding: 1px 7px; vertical-align: 1px; }
+.projectCheck { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--ws-line); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--ws-muted); cursor: pointer; }
+.projectCheck input { margin-top: 3px; }
+.projectCheck strong { display: block; font-size: 14px; color: var(--ws-text); }

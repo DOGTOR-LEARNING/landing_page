@@ -34,7 +34,7 @@ export const NAV = [
   { href: '/admin/nest', group: 'dogtor', title: '寵物窩', icon: PawPrint, permission: 'nest.manage', desc: '寵物、擺件、背景、留言貼圖的目錄與上下架，以及客服補發' },
   { href: '/admin/house-ads', group: 'dogtor', title: '自家廣告', icon: MonitorPlay, permission: ['ads.view', 'ads.manage', 'ads.submit'], desc: '用自己的影片和 banner 取代部分 AdMob 廣告，可指定地區與年級；廣告商在這裡送審' },
   { href: '/admin/gifts', group: 'dogtor', title: '捐贈配對', icon: Gift, permission: 'grants.view', desc: '民眾捐出的 Pro 授權碼，配對給需要的學生後自動感謝捐贈人' },
-  { href: '/admin/onigiri-todos', group: 'projects', title: '飯糰待辦', icon: ListChecks, permission: 'onigiri.todos', desc: '飯糰 App 團隊的待辦、負責人與期限，只有飯糰成員和超級管理員看得到' },
+  { href: '/admin/onigiri-todos', group: 'projects', title: '飯糰待辦', icon: ListChecks, permission: 'onigiri.todos', desc: '飯糰 App 團隊的待辦、負責人與期限，只有飯糰團隊成員和超級管理員看得到' },
   { href: '/admin/settings', group: 'account', title: '帳號設定', icon: Settings, permission: 'admin.access', desc: '管理你的個人登入密碼' },
 ]
 
