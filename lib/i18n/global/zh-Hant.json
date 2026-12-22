@@ -10,6 +10,21 @@
     "supportTitle": "客服中心 - Dogtor",
     "supportDescription": "使用 Dogtor 遇到問題嗎？聯絡團隊、回報錯誤、詢問 Dogtor Pro，或申請刪除帳號。"
   },
+  "reviews": {
+    "navLabel": "口碑推薦",
+    "pageTitle": "台灣使用者怎麼說",
+    "pageSubtitle": "以下評分與推薦來自 Dogtor 逗課台灣版，並非國際版的評分。",
+    "storeTitle": "台灣版商店評分",
+    "ratingCountTemplate": "{count} 則評分",
+    "homeLink": "查看台灣使用者評價",
+    "fbTitle": "來自台灣的推薦",
+    "fbViewOriginal": "查看原文",
+    "sponsoredLabel": "合作推薦",
+    "ctaTitle": "換你來試試看",
+    "ctaText": "揪朋友對戰、輕鬆闖關，認識你的可愛學習夥伴。",
+    "parentSummary": "試用台灣版家長方案後，肯定 AI 分析弱點及幫助家長掌握孩子學習進度的設計。",
+    "blogSummary": "推薦準備台灣升學考試的學生利用零碎時間刷題、和同學對戰，還有可愛的小狗老師。"
+  },
   "common": {
     "downloadApp": "下載 App",
     "languageLabel": "語言",

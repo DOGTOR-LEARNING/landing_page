@@ -10,6 +10,21 @@
     "supportTitle": "Support Center - Dogtor",
     "supportDescription": "Need help with Dogtor? Contact the team, report a bug, ask about Dogtor Pro or request account deletion."
   },
+  "reviews": {
+    "navLabel": "Reviews",
+    "pageTitle": "What Taiwan users say about Dogtor",
+    "pageSubtitle": "Ratings and recommendations from the original Dogtor app in Taiwan, not the international edition.",
+    "storeTitle": "Taiwan edition · Store ratings",
+    "ratingCountTemplate": "{count} ratings",
+    "homeLink": "Read Taiwan reviews",
+    "fbTitle": "Recommendations from Taiwan",
+    "fbViewOriginal": "View original (Chinese)",
+    "sponsoredLabel": "Partnership",
+    "ctaTitle": "Try Dogtor yourself",
+    "ctaText": "Study with friends, practice in bite-sized levels and meet your new study buddy.",
+    "parentSummary": "After trying the Taiwan parent plan, the author highlighted how AI identifies weak points and helps parents understand their children’s learning progress.",
+    "blogSummary": "The parenting blog recommended short practice sessions, quiz battles with classmates and the cute dog tutor for students preparing for Taiwan’s entrance exams."
+  },
   "common": {
     "downloadApp": "Download App",
     "languageLabel": "Language",

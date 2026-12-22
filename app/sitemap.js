@@ -56,6 +56,7 @@ export default function sitemap() {
     },
     {
       url: `${baseUrl}/reviews`,
+      lastModified: '2026-12-22',
       changeFrequency: 'monthly',
       priority: 0.7,
     },

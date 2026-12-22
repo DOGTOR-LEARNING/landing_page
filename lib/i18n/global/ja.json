@@ -10,6 +10,21 @@
     "supportTitle": "サポートセンター - Dogtor",
     "supportDescription": "Dogtor でお困りですか？チームへのお問い合わせ、不具合の報告、Dogtor Pro についての質問、アカウント削除のリクエストはこちらから。"
   },
+  "reviews": {
+    "navLabel": "口コミ",
+    "pageTitle": "台湾のユーザーからの口コミ",
+    "pageSubtitle": "評価とおすすめの声は台湾版 Dogtor のものです。国際版の評価ではありません。",
+    "storeTitle": "台湾版のストア評価",
+    "ratingCountTemplate": "{count} 件の評価",
+    "homeLink": "台湾の口コミを見る",
+    "fbTitle": "台湾での紹介・推薦",
+    "fbViewOriginal": "原文を見る（中国語）",
+    "sponsoredLabel": "タイアップ",
+    "ctaTitle": "Dogtor を試してみよう",
+    "ctaText": "友だちと対戦し、短いステージで学び、かわいい学習パートナーと出会おう。",
+    "parentSummary": "台湾版の保護者向けプランを試し、AI が苦手分野を見つけ、保護者が子どもの学習状況を把握できる点を紹介しています。",
+    "blogSummary": "台湾の入試に向けた短時間の練習、友だちとのクイズ対戦、かわいい犬の先生をおすすめしています。"
+  },
   "common": {
     "downloadApp": "アプリをダウンロード",
     "languageLabel": "言語",

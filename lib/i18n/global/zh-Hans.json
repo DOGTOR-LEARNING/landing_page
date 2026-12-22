@@ -10,6 +10,21 @@
     "supportTitle": "客服中心 - Dogtor",
     "supportDescription": "使用 Dogtor 遇到问题？联系团队、反馈 Bug、咨询 Dogtor Pro 或申请删除账号。"
   },
+  "reviews": {
+    "navLabel": "用户评价",
+    "pageTitle": "台湾用户怎么说",
+    "pageSubtitle": "以下评分和推荐来自 Dogtor 台湾版，并非国际版的评分。",
+    "storeTitle": "台湾版商店评分",
+    "ratingCountTemplate": "{count} 条评分",
+    "homeLink": "查看台湾用户评价",
+    "fbTitle": "来自台湾的推荐",
+    "fbViewOriginal": "查看原文",
+    "sponsoredLabel": "合作推荐",
+    "ctaTitle": "亲自试试 Dogtor",
+    "ctaText": "和朋友对战、轻松闯关，认识你的可爱学习伙伴。",
+    "parentSummary": "试用台湾版家长方案后，肯定 AI 分析薄弱知识点及帮助家长掌握孩子学习进度的设计。",
+    "blogSummary": "推荐准备台湾升学考试的学生利用碎片时间刷题、和同学对战，还有可爱的小狗老师。"
+  },
   "common": {
     "downloadApp": "下载 App",
     "languageLabel": "语言",

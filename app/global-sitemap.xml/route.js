@@ -14,13 +14,14 @@ const NOT_INDEXED = new Set(['/invite', '/download'])
 // Last real content change per page; bump when a page's content changes so
 // Search Console re-crawls it after the sitemap is resubmitted.
 const LAST_MODIFIED = {
-  '/': '2026-12-18',
+  '/': '2026-12-22',
   '/about': '2026-12-18',
+  '/reviews': '2026-12-22',
   '/faq': '2026-12-18',
   '/technology': '2026-12-18',
   '/support': '2026-12-18',
 }
-const PRIORITY = { '/': 1, '/guide': 0.8, '/faq': 0.8, '/about': 0.7, '/technology': 0.7, '/support': 0.6, '/ap-score-calculator': 0.9 }
+const PRIORITY = { '/': 1, '/guide': 0.8, '/faq': 0.8, '/about': 0.7, '/reviews': 0.7, '/technology': 0.7, '/support': 0.6, '/ap-score-calculator': 0.9 }
 
 export function GET() {
   const base = siteUrl(MARKET_GLOBAL)

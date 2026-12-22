@@ -1385,3 +1385,8 @@
   max-width: 270px;
   margin: 0 auto;
 }
+
+.proofReviews {
+  margin-top: var(--space-sm);
+  text-align: center;
+}

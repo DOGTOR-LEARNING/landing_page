@@ -57,12 +57,12 @@ export default function Header() {
     }
   }, [openDropdown])
 
-  // Reviews and news are about the Taiwan app; the international site does
-  // not serve them (lib/market.js). /guide is the English library there.
+  // Both markets show Taiwan store ratings, clearly attributed on the global site.
+  // News remains Taiwan-only; /guide is the English library globally.
   const aboutLinks = [
     { href: '/about', label: m.header.aboutTeam, key: 'about' },
+    { href: '/reviews', label: m.reviews.navLabel || m.header.reviews, key: 'reviews' },
     ...(isGlobal ? [] : [
-      { href: '/reviews', label: m.header.reviews, key: 'reviews' },
       { href: '/news', label: m.header.news, key: 'news' },
     ]),
   ]

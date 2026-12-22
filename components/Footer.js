@@ -49,9 +49,9 @@ export default function Footer() {
 
           <div className={styles.footerLinks}>
             <Link href={lp('/technology')}>{m.footer.links.technology}</Link>
-            {/* Reviews, news and the web refund policy (Paddle) belong to the
+            {/* News and the web refund policy (Paddle) belong to the
                 Taiwan app; international purchases go through the stores. */}
-            {!isGlobal && <Link href="/reviews">{m.footer.links.reviews}</Link>}
+            <Link href={lp('/reviews')}>{m.reviews.navLabel || m.footer.links.reviews}</Link>
             {!isGlobal && <Link href="/news">{m.footer.links.news}</Link>}
             <Link href={lp('/terms')}>{m.footer.links.terms}</Link>
             <Link href={lp('/privacy')}>{m.footer.links.privacy}</Link>

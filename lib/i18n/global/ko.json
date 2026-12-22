@@ -10,6 +10,21 @@
     "supportTitle": "고객센터 - Dogtor",
     "supportDescription": "Dogtor 이용에 도움이 필요하세요? 팀에 문의하고, 버그를 신고하고, Dogtor Pro에 대해 묻거나 계정 삭제를 요청할 수 있어요."
   },
+  "reviews": {
+    "navLabel": "리뷰",
+    "pageTitle": "대만 사용자들의 Dogtor 후기",
+    "pageSubtitle": "평점과 추천은 오리지널 대만판 Dogtor에 대한 것으로, 글로벌 버전의 평점이 아닙니다.",
+    "storeTitle": "대만판 스토어 평점",
+    "ratingCountTemplate": "평가 {count}개",
+    "homeLink": "대만 사용자 후기 보기",
+    "fbTitle": "대만에서의 추천",
+    "fbViewOriginal": "원문 보기 (중국어)",
+    "sponsoredLabel": "협업",
+    "ctaTitle": "Dogtor를 직접 만나보세요",
+    "ctaText": "친구와 대결하고 짧은 단계로 공부하며 귀여운 학습 친구를 만나보세요.",
+    "parentSummary": "대만판 학부모 플랜을 체험한 뒤 AI가 취약점을 찾아 주고 부모가 자녀의 학습 진도를 파악할 수 있다는 점을 소개했습니다.",
+    "blogSummary": "대만 입시를 준비하는 학생들에게 짧은 문제 풀이, 친구와의 퀴즈 대결, 귀여운 강아지 튜터를 추천했습니다."
+  },
   "common": {
     "downloadApp": "앱 다운로드",
     "languageLabel": "언어",

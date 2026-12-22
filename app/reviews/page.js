@@ -6,13 +6,16 @@ import FacebookPosts from '@/components/FacebookPosts'
 import { getMessages } from '@/lib/i18n/messages'
 import { STORE_REVIEWS, FACEBOOK_POSTS } from '@/data/reviews'
 import { getStoreRatings, combineRatings } from '@/lib/storeRatings'
+import { MARKET_GLOBAL, normalizeMarket } from '@/lib/market'
+import { globalPageMetadata } from '@/lib/globalSeo'
+import { globalLocaleInfo } from '@/lib/globalLocales'
 import styles from './page.module.css'
 
 const TITLE = '口碑推薦 - Dogtor 逗課 | App Store、Google Play 評分與親子教育作家推薦'
 const DESCRIPTION =
   '看看學生和家長怎麼評價 Dogtor 逗課：App Store 與 Google Play 的評分和評論，以及親子教育作家在臉書上的推薦。'
 
-export const metadata = {
+const TW_METADATA = {
   title: TITLE,
   description: DESCRIPTION,
   openGraph: {
@@ -24,6 +27,17 @@ export const metadata = {
     locale: 'zh_TW',
     siteName: 'Dogtor 逗課',
   },
+}
+
+export async function generateMetadata() {
+  const h = await headers()
+  if (normalizeMarket(h.get('x-app-market')) !== MARKET_GLOBAL) return TW_METADATA
+  const locale = globalLocaleInfo(h.get('x-locale')).code
+  const { reviews } = getMessages(locale, MARKET_GLOBAL)
+  return globalPageMetadata(locale, '/reviews', {
+    title: `${reviews.navLabel} - Dogtor`,
+    description: reviews.pageSubtitle,
+  })
 }
 
 function ratingJsonLd(ratings) {
@@ -85,12 +99,19 @@ function Stars({ rating }) {
 
 export default async function Reviews() {
   const h = await headers()
-  const locale = h.get('x-locale') || 'zh-TW'
-  const m = getMessages(locale)
+  const market = normalizeMarket(h.get('x-app-market'))
+  const isGlobal = market === MARKET_GLOBAL
+  const locale = isGlobal ? globalLocaleInfo(h.get('x-locale')).code : h.get('x-locale') || 'zh-TW'
+  const m = getMessages(locale, market)
+  const ratingCountLabel = (count) => isGlobal
+    ? m.reviews.ratingCountTemplate.replace('{count}', count.toLocaleString(locale))
+    : m.reviews.ratingsCount(count)
 
+  const globalPosts = isGlobal ? FACEBOOK_POSTS.filter((post) => post.globalSummaryKey && m.reviews[post.globalSummaryKey]) : []
   const ratings = await getStoreRatings()
   const ratedStores = STORES.filter((s) => ratings[s.key].rating != null)
-  const jsonLd = ratingJsonLd(ratings)
+  // The ratings belong to the Taiwan app, never to the global app’s listing.
+  const jsonLd = isGlobal ? null : ratingJsonLd(ratings)
 
   return (
     <>
@@ -100,10 +121,16 @@ export default async function Reviews() {
       )}
       <main className={styles.main}>
         <div className="container">
-          <h1 className="visually-hidden">{m.reviews.pageTitle}</h1>
+          {isGlobal ? (
+            <div className={styles.pageHeader}>
+              <h1>{m.reviews.pageTitle}</h1>
+              <p>{m.reviews.pageSubtitle}</p>
+            </div>
+          ) : <h1 className="visually-hidden">{m.reviews.pageTitle}</h1>}
 
           {ratedStores.length > 0 && (
             <section className={`${styles.section} ${styles.ratingSection}`} aria-label={m.reviews.storeTitle}>
+              {isGlobal && <h2 className={styles.sectionTitle}>{m.reviews.storeTitle}</h2>}
               <div className={styles.ratingGrid}>
                 {ratedStores.map(({ key, name, Icon }) => {
                   const store = ratings[key]
@@ -118,7 +145,7 @@ export default async function Reviews() {
                         <Stars rating={store.rating} />
                       </span>
                       {store.count != null && (
-                        <span className={styles.ratingCount}>{m.reviews.ratingsCount(store.count)}</span>
+                        <span className={styles.ratingCount}>{ratingCountLabel(store.count)}</span>
                       )}
                     </a>
                   )
@@ -127,7 +154,7 @@ export default async function Reviews() {
             </section>
           )}
 
-          {STORE_REVIEWS.length > 0 && (
+          {!isGlobal && STORE_REVIEWS.length > 0 && (
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>{m.reviews.storeReviewsTitle}</h2>
               <div className={styles.masonry}>
@@ -150,10 +177,25 @@ export default async function Reviews() {
             </section>
           )}
 
-          {FACEBOOK_POSTS.length > 0 && (
+          {(isGlobal ? globalPosts : FACEBOOK_POSTS).length > 0 && (
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>{m.reviews.fbTitle}</h2>
-              <FacebookPosts
+              {isGlobal ? (
+                <div className={styles.fbGrid}>
+                  {globalPosts.map((post) => (
+                    <article key={post.url} className={styles.reviewCard}>
+                      <div className={styles.fbCaption}>
+                        <strong lang="zh-Hant">
+                          {post.author}
+                          {post.sponsored && <span lang={locale} className={styles.sponsoredBadge}>{m.reviews.sponsoredLabel}</span>}
+                        </strong>
+                        <span>{m.reviews[post.globalSummaryKey]}</span>
+                      </div>
+                      <a className={styles.originalLink} href={post.url} target="_blank" rel="noreferrer">{m.reviews.fbViewOriginal}</a>
+                    </article>
+                  ))}
+                </div>
+              ) : <FacebookPosts
                 posts={FACEBOOK_POSTS}
                 locale={locale}
                 viewOriginalLabel={m.reviews.fbViewOriginal}
@@ -162,7 +204,7 @@ export default async function Reviews() {
                 itemClassName={styles.fbItem}
                 captionClassName={styles.fbCaption}
                 badgeClassName={styles.sponsoredBadge}
-              />
+              />}
             </section>
           )}
 

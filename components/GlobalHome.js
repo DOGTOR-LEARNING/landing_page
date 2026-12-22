@@ -105,6 +105,9 @@ export default function GlobalHome() {
                 )
               })}
             </ul>
+            <div className={styles.proofReviews}>
+              <Link href={lp('/reviews')} className={styles.techLink}>{m.reviews.homeLink}</Link>
+            </div>
           </div>
         </section>
 
