@@ -303,7 +303,7 @@ Dogtor 逗課的 AI 會分析你每一道答錯題目背後對應的知識點，
 有。Dogtor 逗課提供 Parent Pro（家長方案）家長功能：孩子在 App 學習的數據會整理成報告，並透過 LINE 即時回報，搭配 AI 學習報告，讓家長一目了然孩子練了哪些科目、弱點章節與努力情形，把『有沒有讀書』的追問換成用數據看見努力的陪伴。詳見官網家長專區（Parent Pro，/parent-pro）。
 
 **讀書 App 推薦哪幾款？免費的讀書軟體有哪些？**
-依需求挑選最有效：背單字用 Quizlet、讀書計時用 YPT、防滑手機用專注旅人或 Forest、找筆記用 Clear；想大量刷會考、學測題目又不覺得痛苦，推薦 Dogtor 逗課——介面可愛、答題像玩遊戲、能和朋友即時對戰，AI 自動整理錯題。以上都有免費版。完整比較：https://dogtor.superb-tutor.com/guide/gao-zhong-du-shu-bi-bei-5-ge-shi-yong-app
+依需求挑選最有效：背單字用 Quizlet、讀書計時用 YPT、抗分心用 Forest 專注森林、找筆記用 Clear；想大量刷會考、學測題目又不覺得痛苦，推薦 Dogtor 逗課——介面可愛、答題像玩遊戲、能和朋友即時對戰，AI 自動整理錯題。以上都有免費版。完整比較：https://dogtor.superb-tutor.com/guide/gao-zhong-du-shu-bi-bei-5-ge-shi-yong-app
 
 **國中刷題 App、高中刷題 App 推薦哪一款？**
 Dogtor 逗課同時涵蓋國中會考與高中學測、分科測驗題型，題庫依 108 課綱分類，答錯有 AI 逐步解析並自動進錯題本，核心功能免費。會考刷題挑選重點：https://dogtor.superb-tutor.com/guide/hui-kao-ti-ku-lian-xi-app-tui-jian

@@ -165,7 +165,7 @@
       ],
       "publishDate": "2026-11-26",
       "updateDate": "2026-11-26",
-      "priority": 1.0,
+      "priority": 1,
       "excerpt": "Studying alone for AP is lonely and easy to skip. Studying against your friends is a different story. Battle your friends, not your textbook.",
       "content": {
         "intro": "Ask students what makes AP prep miserable and you hear the same things: it's boring, it's endless, and you're doing it alone at a desk. Now think about how long people will happily play a game against their friends. **Real-time quiz battles** take that energy and point it at AP and SAT review: you and a friend get the same questions at the same time, and whoever answers faster and more accurately wins. It sounds like a gimmick. It's actually one of the most effective ways to study. Battle your friends, not your textbook.",
@@ -324,8 +324,8 @@
     },
     {
       "slug": "best-ap-psychology-apps",
-      "title": "Best AP Psychology Apps and Resources in 2027: An Honest Comparison",
-      "description": "The best AP Psychology apps and resources compared for the 2027 exam: AP Classroom, Fiveable, UWorld, Anki, Quizlet and Dogtor, with prices, question counts, score data and what each one is bad at.",
+      "title": "6 Best AP Psychology Apps & Study Resources for 2027 (Compared)",
+      "description": "Compare 6 AP Psychology study apps and resources for 2027: AP Classroom, Fiveable, UWorld, Anki, Quizlet and Dogtor. Prices, strengths, limits, and a practical exam-prep routine.",
       "category": "AP Psychology",
       "tags": [
         "best AP Psychology app",
@@ -338,9 +338,16 @@
       "publishDate": "2026-12-22",
       "updateDate": "2026-12-22",
       "priority": 0.9,
-      "excerpt": "AP Psych is mostly vocabulary you have to apply, plus two very predictable FRQs. Here is which tool to use for each part, and what each one is bad at.",
+      "excerpt": "Six study resources compared by what they actually help with: official questions, free-response practice, vocabulary, explanations, daily quizzes and motivation.",
+      "coverImage": {
+        "src": "/guide-covers/best-ap-psychology-apps.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "2027 AP Psychology resource comparison: AP Classroom for official questions, Fiveable for FRQ feedback, UWorld for explanations, Anki for spaced repetition, Quizlet for flashcards, and Dogtor for daily practice, battles, AI insights and a study buddy."
+      },
+      "showTableOfContents": true,
       "content": {
-        "intro": "**Short answer:** use **AP Classroom** for official questions, **Anki or Quizlet** for terms, and **Fiveable** for FRQ practice with feedback. Add **UWorld** if you want detailed explanations and can pay, or **Dogtor** if you keep skipping practice and would rather battle a friend.\n\nWe make Dogtor, so treat our view of it with some caution. We list prices, question counts and weaknesses for every tool, including ours. The 2027 AP Psychology exam is on **Friday, May 14, 2027**.",
+        "intro": "**What are the best AP Psychology study apps for 2027?** Start with AP Classroom for official practice questions and AP Central for free-response prompts. Use Anki or Quizlet for vocabulary, Fiveable for FRQ feedback, UWorld for detailed answer explanations, and Dogtor if you need a fun way to practice regularly with friends.\n\nThe right combination depends on the problem you are trying to solve. Memorizing a term is different from applying it in a scenario or supporting an evidence-based response. Dogtor combines short, game-like levels, AI learning insights and a corgi study companion, but it does not replace official AP materials.\n\nWe make Dogtor, so this is a first-party comparison. We include strengths, limitations, prices and available ratings or question counts where relevant; prices are December 2026 snapshots. The 2027 AP Psychology exam is on **Friday, May 14, 2027**.",
         "sections": [
           {
             "h2": "Quick comparison",
@@ -348,11 +355,11 @@
           },
           {
             "h2": "What the exam rewards",
-            "body": "The exam has 75 multiple-choice questions in 90 minutes (67% of your score) and two free-response questions in 70 minutes (33%): the Article Analysis Question (AAQ) and the Evidence-Based Question (EBQ). It is fully digital, in the Bluebook app.\n\n```chart\n{\"type\": \"bar\", \"title\": \"Share of your AP Psychology score\", \"data\": [{\"label\": \"Multiple choice\", \"value\": 67, \"text\": \"67%\"}, {\"label\": \"Free response\", \"value\": 33, \"text\": \"33%\"}], \"source\": \"Source: College Board, AP Psychology exam page.\", \"max\": 100}\n```\n\nSo you need three things: terms, practice applying them to scenarios, and FRQ writing. No single app covers all three well. The full breakdown is in our [AP Psychology exam format guide](/guide/ap-psychology-exam-format)."
+            "body": "The exam has 75 multiple-choice questions in 90 minutes (67% of your score) and two free-response questions in 70 minutes (33%): the Article Analysis Question (AAQ) and the Evidence-Based Question (EBQ). It is fully digital, in the Bluebook app.\n\n```chart\n{\"type\": \"bar\", \"title\": \"Share of your AP Psychology score\", \"data\": [{\"label\": \"Multiple choice\", \"value\": 67, \"text\": \"67%\"}, {\"label\": \"Free response\", \"value\": 33, \"text\": \"33%\"}], \"source\": \"Source: College Board, AP Psychology exam page.\", \"max\": 100}\n```\n\nSo you need three things: terms, practice applying them to scenarios, and FRQ writing. No single app covers all three well. The full breakdown is in our [AP Psychology exam format guide](/guide/ap-psychology-exam-format).\n\nOfficial source: [College Board — AP Psychology exam overview](https://apstudents.collegeboard.org/courses/ap-psychology/assessment)."
           },
           {
             "h2": "How students score",
-            "body": "AP Psychology was redesigned for 2024–25. Since then, more students pass, but 5s are less common than in 2024.\n\n```chart\n{\"type\": \"stack\", \"title\": \"AP Psychology scores by year (% of test takers)\", \"keys\": [\"5\", \"4\", \"3\", \"2\", \"1\"], \"rows\": [{\"label\": \"2026\", \"values\": [16.0, 34.2, 24.1, 18.1, 7.6]}, {\"label\": \"2025\", \"values\": [14.4, 30.9, 25.2, 19.7, 9.8]}, {\"label\": \"2024 (old exam)\", \"values\": [19.2, 23.1, 19.5, 11.8, 26.5]}], \"source\": \"Source: College Board, Past AP Psychology Score Distributions.\", \"unit\": \"%\"}\n```\n\nAbout 74% scored 3 or higher in 2026, compared with 61.7% in 2024. The largest group scored a 4, so careful FRQ practice is a realistic way to move up."
+            "body": "AP Psychology was redesigned for 2024–25. Since then, more students pass, but 5s are less common than in 2024.\n\n```chart\n{\"type\": \"stack\", \"title\": \"AP Psychology scores by year (% of test takers)\", \"keys\": [\"5\", \"4\", \"3\", \"2\", \"1\"], \"rows\": [{\"label\": \"2026\", \"values\": [16.0, 34.2, 24.1, 18.1, 7.6]}, {\"label\": \"2025\", \"values\": [14.4, 30.9, 25.2, 19.7, 9.8]}, {\"label\": \"2024 (old exam)\", \"values\": [19.2, 23.1, 19.5, 11.8, 26.5]}], \"source\": \"Source: College Board, Past AP Psychology Score Distributions.\", \"unit\": \"%\"}\n```\n\nAbout 74% scored 3 or higher in 2026, compared with 61.7% in 2024. The largest group scored a 4, so careful FRQ practice is a realistic way to move up.\n\nSource: [AP Central — released questions, scoring guidelines, and score distributions](https://apcentral.collegeboard.org/courses/ap-psychology/exam/past-exam-questions)."
           },
           {
             "h2": "1. AP Classroom: start here",
@@ -360,10 +367,10 @@
           },
           {
             "h2": "2. Fiveable: the most practice, with FRQ feedback",
-            "body": "**Best for:** students who want volume and a score on their FRQs.\n\nFiveable lists 5,561 AP Psychology practice questions and 149 FRQs scored part by part on the rubric, plus study guides for all five units. For AAQ and EBQ practice, it does more than Dogtor, Anki or Quizlet.\n\n```chart\n{\"type\": \"bar\", \"title\": \"AP Psychology practice questions, as published\", \"data\": [{\"label\": \"Fiveable\", \"value\": 5561, \"text\": \"5,561\"}, {\"label\": \"UWorld\", \"value\": 350, \"text\": \"350+\"}], \"source\": \"Source: each company's AP Psychology page, checked December 2026. UWorld's count includes free-response questions. AP Classroom and Dogtor don't publish a per-subject count.\"}\n```\n\n**Not so good:** the questions aren't official, and AI grading is an estimate, not a real reader's score."
+            "body": "**Best for:** students who want volume and a score on their FRQs.\n\nFiveable lists 5,561 AP Psychology practice questions and 149 FRQs scored part by part on the rubric, plus study guides for all five units. For AAQ and EBQ practice, it does more than Dogtor, Anki or Quizlet.\n\n```chart\n{\"type\": \"bar\", \"title\": \"AP Psychology practice questions, as published\", \"data\": [{\"label\": \"Fiveable\", \"value\": 5561, \"text\": \"5,561\"}, {\"label\": \"UWorld\", \"value\": 350, \"text\": \"350+\"}], \"source\": \"Source: each company's AP Psychology page, checked December 2026. UWorld's count includes free-response questions. AP Classroom and Dogtor don't publish a per-subject count.\"}\n```\n\n**Not so good:** the questions aren't official, and AI grading is an estimate, not a real reader's score.\n\nSee the published question bank: [Fiveable AP Psychology practice](https://fiveable.me/ap-psych-revised/guided-practice)."
           },
           {
-            "h2": "3. UWorld: the best explanations, if you can pay",
+            "h2": "3. UWorld: detailed explanations for paid practice",
             "body": "**Best for:** students aiming for a 5 who learn from detailed explanations.\n\nUWorld has 350+ AP Psychology questions, with a free 7-day trial. Plans listed on its site start at $39. The bank is much smaller than Fiveable's, so choose it for the explanations rather than the volume.\n\n**Not so good:** it's paid, and there are no social or game features."
           },
           {
@@ -371,19 +378,19 @@
             "body": "**Best for:** the long list of terms, theories and researchers.\n\n**Anki** schedules each card for when you're likely to forget it, which makes it the strongest choice if you start months ahead. **Quizlet** is faster to start because other students have already made sets.\n\n**Not so good:** knowing a definition isn't enough. The exam describes a situation and asks which concept it shows, so put an example on every card. Avoid Quizlet sets made before 2024, which follow the old nine-unit course."
           },
           {
-            "h2": "5. Dogtor: for students who keep skipping practice",
-            "body": "**Best for:** short daily practice, especially with a friend in the same class.\n\nDogtor has AP Psychology levels that take a few minutes, explains every miss, and saves it to a mistake book. You can challenge a classmate to a real-time quiz battle, and a corgi study buddy keeps you company.\n\n**Not so good:** it has no dedicated AAQ or EBQ grading, its questions aren't official, and the international app is new enough to have no US App Store ratings. Don't use it as your only resource. Use it to practice on the days you otherwise wouldn't."
+            "h2": "5. Dogtor: game-like practice, friends, AI insights and a study buddy",
+            "body": "**Best for:** students who know they should review but struggle to make practice a daily habit, especially with a classmate.\n\nDogtor combines short AP Psychology quiz levels with explanations and a mistake book. Play a real-time battle with a friend, check AI-powered insights into which knowledge points need work, and get suggestions from your study companion on what to review next. Outside quizzes, you can care for and interact with your pet. Dogtor also supports other subjects, so your study routine does not have to revolve around one test.\n\n**A practical 15-minute session:** choose one AP Psychology topic, finish a short level, read the explanations for any mistakes, then use the knowledge-point feedback to decide what to review tomorrow. Invite a friend to a quiz battle for extra motivation. If you are practicing official stimulus sets or an AAQ/EBQ, switch to AP Classroom or AP Central afterwards.\n\n**Limitations:** Dogtor does not offer dedicated AAQ or EBQ grading, its questions are not official College Board materials, and the international app is too new to have US App Store ratings in this snapshot. Its strength is making practice approachable and repeatable, not replacing a full AP mock exam."
           },
           {
             "h2": "Which one should you use?",
-            "body": "| Your situation | Use |\n|---|---|\n| You only want one resource | AP Classroom |\n| You can't remember the terms | Anki, or Quizlet if you're short on time |\n| You lose points on the AAQ or EBQ | Fiveable, plus official prompts on AP Central |\n| You don't understand why answers are wrong | UWorld |\n| You know what to do but don't do it | Dogtor with a friend |\n| You're self-studying for free | AP Central FRQs, Anki on a computer and Fiveable's free guides |\n\n**A simple week:** 10 minutes of terms every day, 15 minutes of multiple-choice practice four days a week, and one AAQ or EBQ every weekend, checked against the official scoring guidelines. After a full practice test, estimate your score with the [AP Psychology score calculator](/ap-score-calculator/ap-psychology)."
+            "body": "| Your situation | Use |\n|---|---|\n| You only want one resource | AP Classroom |\n| You can't remember the terms | Anki, or Quizlet if you're short on time |\n| You lose points on the AAQ or EBQ | Fiveable, plus official prompts on AP Central |\n| You don't understand why answers are wrong | UWorld |\n| You know what to do but don't do it | Dogtor with a friend |\n| You're self-studying for free | AP Central FRQs, Anki on a computer and Fiveable's free guides |\n\n**A simple week:** 10 minutes of terms every day, 15 minutes of multiple-choice practice four days a week, and one AAQ or EBQ every weekend, checked against the official scoring guidelines. After a full practice test, estimate your score with the [AP Psychology score calculator](/ap-score-calculator/ap-psychology).\n\n**Build a small tool stack rather than downloading everything.** For a free routine, use AP Central for official FRQs, free flashcards for terms, and Dogtor for daily multiple-choice practice. If FRQ feedback is your main challenge, consider Fiveable before adding another question bank. If you are comfortable with flashcards but cannot explain your incorrect answers, a paid explanation-focused resource such as UWorld may be worth comparing."
           }
         ]
       },
       "faq": [
         {
           "question": "What is the best app for AP Psychology?",
-          "answer": "There is no single best app. AP Classroom is best for official questions, Fiveable for volume and FRQ feedback, UWorld for detailed explanations, Anki for remembering terms, and Dogtor for short daily practice and quiz battles with friends."
+          "answer": "There is no single best app for every student. AP Classroom is useful for official questions, Fiveable for FRQ feedback, UWorld for detailed explanations, Anki or Quizlet for terms, and Dogtor for short game-like practice, friend battles, AI learning insights and a study companion. Use official AP resources alongside third-party tools."
         },
         {
           "question": "What is the best free resource for AP Psychology?",
@@ -400,9 +407,13 @@
         {
           "question": "Can I still use older AP Psychology materials?",
           "answer": "Use them carefully. The course was redesigned for 2024–25 with five units and two new free-response types, the AAQ and EBQ. Many terms are the same, but old FRQs and nine-unit study plans no longer match the exam."
+        },
+        {
+          "question": "Can Dogtor replace AP Classroom or official AP Psychology FRQs?",
+          "answer": "No. Dogtor is designed for short daily topic practice with explanations, AI insights and social or pet-based motivation. Use AP Classroom and AP Central for official question styles, AAQ and EBQ prompts, scoring guidelines and full exam preparation."
         }
       ],
-      "cta": "Got a friend in AP Psych? Challenge them to a quiz battle. Dogtor turns AP Psychology review into short levels you can finish in minutes. Free on iOS and Android.",
+      "cta": "Make daily AP Psychology review something you actually look forward to. Play short levels, challenge a friend, and get personalized review suggestions from your DOGTOR study buddy. Free to get started on iOS and Android.",
       "itemList": [
         {
           "name": "AP Classroom",
@@ -427,7 +438,7 @@
         },
         {
           "name": "Dogtor",
-          "description": "Short AP Psychology practice levels with explanations, a mistake book and quiz battles with friends.",
+          "description": "Game-like AP Psychology practice levels, answer explanations, a mistake book, friend battles, AI knowledge-point insights, review suggestions and a pet study companion.",
           "free": true
         }
       ]

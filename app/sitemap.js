@@ -1,4 +1,5 @@
 import { getAllArticles, getArticleUrl } from '@/lib/articles'
+import { getGuideImage } from '@/lib/guideImages'
 import { MARKET_TW, siteUrl } from '@/lib/market'
 
 export default function sitemap() {
@@ -10,6 +11,7 @@ export default function sitemap() {
     lastModified: article.updateDate || article.publishDate,
     changeFrequency: 'monthly',
     priority: 0.7,
+    ...(article.coverImage ? { images: [getGuideImage(article, baseUrl).url] } : {}),
   }))
 
   return [

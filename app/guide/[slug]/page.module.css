@@ -200,3 +200,62 @@
   line-height: 1.6;
   color: var(--text-secondary, #6b7280);
 }
+
+/* Topic-specific editorial cover and accessible, crawlable article navigation. */
+.articleCover {
+  margin: calc(-1 * var(--space-lg)) 0 var(--space-xl);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #fff9ea;
+}
+
+.articleCover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tableOfContents {
+  margin-bottom: var(--space-2xl);
+  padding: var(--space-lg);
+  border-left: 3px solid var(--accent-orange-light);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tableOfContents p {
+  color: var(--text-white);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+}
+
+.tableOfContents ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.tableOfContents a {
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-size: 0.95rem;
+}
+
+.tableOfContents a:hover,
+.tableOfContents a:focus-visible {
+  color: var(--accent-orange-light);
+}
+
+.articleSection[id], .faqSection[id] {
+  scroll-margin-top: 110px;
+}
+
+@media (max-width: 767px) {
+  .articleCover {
+    margin-top: calc(-1 * var(--space-md));
+  }
+}

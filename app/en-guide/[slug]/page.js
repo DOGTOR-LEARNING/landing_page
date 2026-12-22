@@ -6,6 +6,9 @@ import Footer from '@/components/Footer'
 import StoreButtons from '@/components/StoreButtons'
 import RelatedArticles from '@/components/RelatedArticles'
 import MarkdownContent from '@/components/MarkdownContent'
+import GuideCover from '@/components/GuideCover'
+import GuideTableOfContents, { guideSectionId } from '@/components/GuideTableOfContents'
+import { getGuideImage } from '@/lib/guideImages'
 import {
   getAllGlobalArticles,
   getGlobalArticleBySlug,
@@ -41,6 +44,7 @@ export async function generateMetadata({ params }) {
   }
 
   const url = getGlobalArticleUrl(article.slug)
+  const image = getGuideImage(article, BASE_URL)
   return {
     title: `${article.title} - Dogtor`,
     description: article.description,
@@ -58,13 +62,15 @@ export async function generateMetadata({ params }) {
       tags: article.tags,
       locale: 'en_US',
       siteName: 'Dogtor',
-      images: ['/dogtor_cover.png'],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: article.title,
       description: article.description,
+      images: [image],
     },
+    ...(article.coverImage ? { robots: { 'max-image-preview': 'large' } } : {}),
   }
 }
 
@@ -92,7 +98,7 @@ export default async function GlobalGuideArticlePage({ params }) {
     description: article.description,
     datePublished: article.publishDate,
     dateModified: article.updateDate || article.publishDate,
-    image: [`${BASE_URL}/dogtor_cover.png`],
+    image: [getGuideImage(article, BASE_URL).url],
     inLanguage: 'en',
     articleSection: article.category,
     keywords: (article.tags || []).join(', '),
@@ -182,6 +188,7 @@ export default async function GlobalGuideArticlePage({ params }) {
               <span className={styles.articleCategory}>{article.category}</span>
               <h1 className={styles.articleTitle}>{article.title}</h1>
               <div className={styles.articleMeta}>
+                {article.coverImage && <><span>Dogtor Team</span><span>·</span></>}
                 <time dateTime={article.updateDate || article.publishDate}>
                   {new Date(article.updateDate || article.publishDate).toLocaleDateString('en-US', {
                     year: 'numeric',
@@ -194,13 +201,25 @@ export default async function GlobalGuideArticlePage({ params }) {
               </div>
             </header>
 
+            <GuideCover cover={article.coverImage} className={styles.articleCover} />
+
             <div className={styles.articleBody}>
               <div className={styles.articleIntro}>
                 <MarkdownContent>{article.content.intro}</MarkdownContent>
               </div>
 
+              {article.showTableOfContents && (
+                <GuideTableOfContents
+                  sections={article.content.sections}
+                  faq={article.faq}
+                  heading="In this guide"
+                  faqLabel="Frequently asked questions"
+                  className={styles.tableOfContents}
+                />
+              )}
+
               {article.content.sections.map((section, i) => (
-                <section key={i} className={styles.articleSection}>
+                <section id={article.showTableOfContents ? guideSectionId(i) : undefined} key={i} className={styles.articleSection}>
                   <h2>{section.h2}</h2>
                   <MarkdownContent>{section.body}</MarkdownContent>
                 </section>
@@ -214,7 +233,7 @@ export default async function GlobalGuideArticlePage({ params }) {
               </div>
 
               {article.faq?.length > 0 && (
-                <section className={styles.faqSection}>
+                <section id={article.showTableOfContents ? 'faq' : undefined} className={styles.faqSection}>
                   <h2>Frequently asked questions</h2>
                   <dl className={styles.faqList}>
                     {article.faq.map((item, i) => (

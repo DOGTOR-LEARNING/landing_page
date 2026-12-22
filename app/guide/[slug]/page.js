@@ -11,6 +11,9 @@ import {
   getArticleUrl,
 } from '@/lib/articles'
 import MarkdownContent from '@/components/MarkdownContent'
+import GuideCover from '@/components/GuideCover'
+import GuideTableOfContents, { guideSectionId } from '@/components/GuideTableOfContents'
+import { getGuideImage } from '@/lib/guideImages'
 import { closestSlug } from '@/lib/slugMatch'
 import styles from './page.module.css'
 
@@ -35,6 +38,7 @@ export async function generateMetadata({ params }) {
     return { title: '文章不存在' }
   }
 
+  const image = getGuideImage(article, BASE_URL)
   return {
     // 後綴盡量短：Google 約只顯示 30 個中文字，文章標題本身才是點擊關鍵
     title: `${article.title}｜Dogtor 逗課`,
@@ -64,13 +68,15 @@ export async function generateMetadata({ params }) {
       tags: article.tags,
       locale: 'zh_TW',
       siteName: 'Dogtor 逗課',
-      images: ['/dogtor_cover.png'],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: article.title,
       description: article.description,
+      images: [image],
     },
+    ...(article.coverImage ? { robots: { 'max-image-preview': 'large' } } : {}),
   }
 }
 
@@ -98,7 +104,7 @@ export default async function GuideArticlePage({ params }) {
     description: article.description,
     datePublished: article.publishDate,
     dateModified: article.updateDate || article.publishDate,
-    image: [`${BASE_URL}/dogtor_cover.png`],
+    image: [getGuideImage(article, BASE_URL).url],
     inLanguage: 'zh-TW',
     articleSection: article.category,
     keywords: (article.tags || []).join(', '),
@@ -213,6 +219,7 @@ export default async function GuideArticlePage({ params }) {
               <span className={styles.articleCategory}>{article.category}</span>
               <h1 className={styles.articleTitle}>{article.title}</h1>
               <div className={styles.articleMeta}>
+                {article.coverImage && <><span>Dogtor 逗課團隊</span><span>·</span></>}
                 <time dateTime={article.publishDate}>
                   {new Date(article.publishDate).toLocaleDateString('zh-TW', {
                     year: 'numeric',
@@ -240,13 +247,25 @@ export default async function GuideArticlePage({ params }) {
               </div>
             </header>
 
+            <GuideCover cover={article.coverImage} className={styles.articleCover} />
+
             <div className={styles.articleBody}>
               <div className={styles.articleIntro}>
                 <MarkdownContent>{article.content.intro}</MarkdownContent>
               </div>
 
+              {article.showTableOfContents && (
+                <GuideTableOfContents
+                  sections={article.content.sections}
+                  faq={article.faq}
+                  heading="文章目錄"
+                  faqLabel="常見問題"
+                  className={styles.tableOfContents}
+                />
+              )}
+
               {article.content.sections?.map((section, i) => (
-                <section key={i} className={styles.articleSection}>
+                <section id={article.showTableOfContents ? guideSectionId(i) : undefined} key={i} className={styles.articleSection}>
                   <h2>{section.h2}</h2>
                   <MarkdownContent>{section.body}</MarkdownContent>
                 </section>
@@ -260,7 +279,7 @@ export default async function GuideArticlePage({ params }) {
               </article>
 
               {article.faq?.length > 0 && (
-                <section className={styles.faqSection}>
+                <section id={article.showTableOfContents ? 'faq' : undefined} className={styles.faqSection}>
                   <h2>常見問題</h2>
                   <dl className={styles.faqList}>
                     {article.faq.map((item, i) => (

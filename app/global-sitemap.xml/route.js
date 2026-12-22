@@ -1,5 +1,6 @@
 import { GLOBAL_PATHS, MARKET_GLOBAL, siteUrl } from '@/lib/market'
 import { getAllGlobalArticles } from '@/lib/globalArticles'
+import { getGuideImage } from '@/lib/guideImages'
 import { AP_CALCULATORS, CALCULATOR_BASE_PATH } from '@/lib/apScoreCalculators'
 import { GLOBAL_LOCALES, LOCALIZED_PATHS, localizePath } from '@/lib/globalLocales'
 
@@ -47,12 +48,13 @@ export function GET() {
         (l) => `  <url><loc>${localizedUrl(path, l.code)}</loc>${lastmod}<priority>${priority}</priority>${alternates}</url>`
       )
     })
-  const articleUrls = getAllGlobalArticles().map(
-    (a) => `  <url><loc>${base}/guide/${a.slug}</loc><lastmod>${a.updateDate || a.publishDate}</lastmod><priority>${a.priority ?? 0.6}</priority></url>`
-  )
+  const articleUrls = getAllGlobalArticles().map((a) => {
+    const image = a.coverImage ? `<image:image><image:loc>${getGuideImage(a, base).url}</image:loc></image:image>` : ''
+    return `  <url><loc>${base}/guide/${a.slug}</loc><lastmod>${a.updateDate || a.publishDate}</lastmod><priority>${a.priority ?? 0.6}</priority>${image}</url>`
+  })
   const calculatorUrls = AP_CALCULATORS.map(
     (c) => `  <url><loc>${base}${CALCULATOR_BASE_PATH}/${c.slug}</loc><priority>0.9</priority></url>`
   )
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...pageUrls, ...calculatorUrls, ...articleUrls].join('\n')}\n</urlset>\n`
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${[...pageUrls, ...calculatorUrls, ...articleUrls].join('\n')}\n</urlset>\n`
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } })
 }
