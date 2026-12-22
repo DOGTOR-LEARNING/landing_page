@@ -210,7 +210,7 @@
     },
     {
       "slug": "best-ap-biology-apps",
-      "title": "Best Apps and Resources for AP Biology in 2026 (Mostly Free)",
+      "title": "Best Apps and Resources for AP Biology in 2027 (Mostly Free)",
       "description": "The best apps and resources for AP Biology: AP Classroom and AP Daily, Khan Academy, Bozeman Science and Amoeba Sisters videos, Anki or Quizlet for vocab, and Dogtor for daily AP Bio practice with friends. Plus how to combine them by unit.",
       "category": "AP Biology",
       "tags": [
@@ -225,7 +225,7 @@
         "Dogtor"
       ],
       "publishDate": "2026-11-26",
-      "updateDate": "2026-11-26",
+      "updateDate": "2026-12-22",
       "priority": 0.9,
       "excerpt": "AP Bio has a huge amount of content and a lot of data-analysis questions. The right mix of free resources covers both.",
       "content": {
@@ -234,6 +234,10 @@
           {
             "h2": "Quick picks",
             "body": "| Resource | Use it for | Price |\n|---|---|---|\n| AP Classroom and AP Daily | Official videos and progress checks | Free through your AP teacher |\n| Khan Academy | Learning concepts you missed | Free |\n| Bozeman Science (YouTube) | Clear videos organized around the AP Bio curriculum | Free |\n| Amoeba Sisters (YouTube) | Short, illustrated explanations of tricky concepts | Free |\n| Anki or Quizlet | Vocabulary and processes | Free (Anki iPhone app is paid) |\n| **Dogtor** | **Daily AP Bio practice, mistake review, quiz battles with friends** | **Free, optional Pro** |"
+          },
+          {
+            "h2": "How hard is it to get a 5?",
+            "body": "About 7 in 10 students who took AP Biology in 2026 scored 3 or higher, but only 15.4% got a 5.\n\n```chart\n{\"type\": \"stack\", \"title\": \"AP Biology scores, 2026 (% of test takers)\", \"keys\": [\"5\", \"4\", \"3\", \"2\", \"1\"], \"rows\": [{\"label\": \"All test takers\", \"values\": [15.4, 25.2, 30.5, 20.7, 8.1]}], \"source\": \"Source: College Board, 2026 AP Score Distributions.\", \"unit\": \"%\"}\n```\n\n**What that means for your tools:** content videos can get you to a passing score. Moving from a 3 to a 5 usually depends on data analysis and FRQs, so spend your later weeks on AP Classroom and past FRQs. No flashcard or quiz app, including ours, replaces writing full answers and grading them against the official guidelines."
           },
           {
             "h2": "Learn the content: AP Daily, Khan Academy and YouTube",
@@ -319,8 +323,118 @@
       "cta": "Make AP Bio practice a daily habit. Dogtor has AP Biology levels by unit, explains every miss, brings back what you got wrong and lets you battle classmates. Free on iOS and Android."
     },
     {
+      "slug": "best-ap-psychology-apps",
+      "title": "Best AP Psychology Apps and Resources in 2027: An Honest Comparison",
+      "description": "The best AP Psychology apps and resources compared for the 2027 exam: AP Classroom, Fiveable, UWorld, Anki, Quizlet and Dogtor, with prices, question counts, score data and what each one is bad at.",
+      "category": "AP Psychology",
+      "tags": [
+        "best AP Psychology app",
+        "AP Psych app",
+        "AP Psychology practice questions",
+        "AP Psychology review",
+        "AP Psych study apps",
+        "AAQ and EBQ practice"
+      ],
+      "publishDate": "2026-12-22",
+      "updateDate": "2026-12-22",
+      "priority": 0.9,
+      "excerpt": "AP Psych is mostly vocabulary you have to apply, plus two very predictable FRQs. Here is which tool to use for each part, and what each one is bad at.",
+      "content": {
+        "intro": "**Short answer:** use **AP Classroom** for official questions, **Anki or Quizlet** for terms, and **Fiveable** for FRQ practice with feedback. Add **UWorld** if you want detailed explanations and can pay, or **Dogtor** if you keep skipping practice and would rather battle a friend.\n\nWe make Dogtor, so treat our view of it with some caution. We list prices, question counts and weaknesses for every tool, including ours. The 2027 AP Psychology exam is on **Friday, May 14, 2027**.",
+        "sections": [
+          {
+            "h2": "Quick comparison",
+            "body": "| Resource | Best for | Price | Main weakness |\n|---|---|---|---|\n| AP Classroom | Official questions and progress checks | Free through your AP teacher | Needs a class; your teacher controls some of it |\n| Fiveable | Study guides, a big question bank, AI-graded FRQs | Free content; paid plans up to $129 a year | Not official; the best tools are paid |\n| UWorld | Detailed answer explanations | From $39 | Paid, and a smaller bank (350+ questions) |\n| Anki | Remembering terms for months | Free on computer and Android; $24.99 on iPhone | Takes setup; no exam-style questions |\n| Quizlet | Ready-made term sets | Free; Plus is $44.99 a year on iPhone | Shared sets can be wrong or predate the redesign |\n| **Dogtor** | **Short daily practice and friend battles** | **Free; Pro is $99.99 a year** | **No dedicated AAQ or EBQ grading; new, with no US ratings yet** |\n\nPrices checked in December 2026."
+          },
+          {
+            "h2": "What the exam rewards",
+            "body": "The exam has 75 multiple-choice questions in 90 minutes (67% of your score) and two free-response questions in 70 minutes (33%): the Article Analysis Question (AAQ) and the Evidence-Based Question (EBQ). It is fully digital, in the Bluebook app.\n\n```chart\n{\"type\": \"bar\", \"title\": \"Share of your AP Psychology score\", \"data\": [{\"label\": \"Multiple choice\", \"value\": 67, \"text\": \"67%\"}, {\"label\": \"Free response\", \"value\": 33, \"text\": \"33%\"}], \"source\": \"Source: College Board, AP Psychology exam page.\", \"max\": 100}\n```\n\nSo you need three things: terms, practice applying them to scenarios, and FRQ writing. No single app covers all three well. The full breakdown is in our [AP Psychology exam format guide](/guide/ap-psychology-exam-format)."
+          },
+          {
+            "h2": "How students score",
+            "body": "AP Psychology was redesigned for 2024–25. Since then, more students pass, but 5s are less common than in 2024.\n\n```chart\n{\"type\": \"stack\", \"title\": \"AP Psychology scores by year (% of test takers)\", \"keys\": [\"5\", \"4\", \"3\", \"2\", \"1\"], \"rows\": [{\"label\": \"2026\", \"values\": [16.0, 34.2, 24.1, 18.1, 7.6]}, {\"label\": \"2025\", \"values\": [14.4, 30.9, 25.2, 19.7, 9.8]}, {\"label\": \"2024 (old exam)\", \"values\": [19.2, 23.1, 19.5, 11.8, 26.5]}], \"source\": \"Source: College Board, Past AP Psychology Score Distributions.\", \"unit\": \"%\"}\n```\n\nAbout 74% scored 3 or higher in 2026, compared with 61.7% in 2024. The largest group scored a 4, so careful FRQ practice is a realistic way to move up."
+          },
+          {
+            "h2": "1. AP Classroom: start here",
+            "body": "**Best for:** questions that match the real exam.\n\nAP Classroom has topic questions, unit progress checks and AP Daily videos from the College Board. Past AAQ and EBQ prompts with scoring guidelines are on AP Central. Because the exam changed in 2024–25, official material is the safest way to know you're practicing the current version.\n\n**Not so good:** you need to be in an AP class section, and there's nothing to keep you coming back every day."
+          },
+          {
+            "h2": "2. Fiveable: the most practice, with FRQ feedback",
+            "body": "**Best for:** students who want volume and a score on their FRQs.\n\nFiveable lists 5,561 AP Psychology practice questions and 149 FRQs scored part by part on the rubric, plus study guides for all five units. For AAQ and EBQ practice, it does more than Dogtor, Anki or Quizlet.\n\n```chart\n{\"type\": \"bar\", \"title\": \"AP Psychology practice questions, as published\", \"data\": [{\"label\": \"Fiveable\", \"value\": 5561, \"text\": \"5,561\"}, {\"label\": \"UWorld\", \"value\": 350, \"text\": \"350+\"}], \"source\": \"Source: each company's AP Psychology page, checked December 2026. UWorld's count includes free-response questions. AP Classroom and Dogtor don't publish a per-subject count.\"}\n```\n\n**Not so good:** the questions aren't official, and AI grading is an estimate, not a real reader's score."
+          },
+          {
+            "h2": "3. UWorld: the best explanations, if you can pay",
+            "body": "**Best for:** students aiming for a 5 who learn from detailed explanations.\n\nUWorld has 350+ AP Psychology questions, with a free 7-day trial. Plans listed on its site start at $39. The bank is much smaller than Fiveable's, so choose it for the explanations rather than the volume.\n\n**Not so good:** it's paid, and there are no social or game features."
+          },
+          {
+            "h2": "4. Anki or Quizlet: for the vocabulary",
+            "body": "**Best for:** the long list of terms, theories and researchers.\n\n**Anki** schedules each card for when you're likely to forget it, which makes it the strongest choice if you start months ahead. **Quizlet** is faster to start because other students have already made sets.\n\n**Not so good:** knowing a definition isn't enough. The exam describes a situation and asks which concept it shows, so put an example on every card. Avoid Quizlet sets made before 2024, which follow the old nine-unit course."
+          },
+          {
+            "h2": "5. Dogtor: for students who keep skipping practice",
+            "body": "**Best for:** short daily practice, especially with a friend in the same class.\n\nDogtor has AP Psychology levels that take a few minutes, explains every miss, and saves it to a mistake book. You can challenge a classmate to a real-time quiz battle, and a corgi study buddy keeps you company.\n\n**Not so good:** it has no dedicated AAQ or EBQ grading, its questions aren't official, and the international app is new enough to have no US App Store ratings. Don't use it as your only resource. Use it to practice on the days you otherwise wouldn't."
+          },
+          {
+            "h2": "Which one should you use?",
+            "body": "| Your situation | Use |\n|---|---|\n| You only want one resource | AP Classroom |\n| You can't remember the terms | Anki, or Quizlet if you're short on time |\n| You lose points on the AAQ or EBQ | Fiveable, plus official prompts on AP Central |\n| You don't understand why answers are wrong | UWorld |\n| You know what to do but don't do it | Dogtor with a friend |\n| You're self-studying for free | AP Central FRQs, Anki on a computer and Fiveable's free guides |\n\n**A simple week:** 10 minutes of terms every day, 15 minutes of multiple-choice practice four days a week, and one AAQ or EBQ every weekend, checked against the official scoring guidelines. After a full practice test, estimate your score with the [AP Psychology score calculator](/ap-score-calculator/ap-psychology)."
+          }
+        ]
+      },
+      "faq": [
+        {
+          "question": "What is the best app for AP Psychology?",
+          "answer": "There is no single best app. AP Classroom is best for official questions, Fiveable for volume and FRQ feedback, UWorld for detailed explanations, Anki for remembering terms, and Dogtor for short daily practice and quiz battles with friends."
+        },
+        {
+          "question": "What is the best free resource for AP Psychology?",
+          "answer": "AP Classroom, if you are in an AP class, plus the past free-response questions and scoring guidelines on AP Central. Anki is free on computers and Android for vocabulary, and Dogtor and Fiveable both have free versions."
+        },
+        {
+          "question": "When is the 2027 AP Psychology exam?",
+          "answer": "Friday, May 14, 2027, in the second session of the day. Confirm the time and place with your AP coordinator."
+        },
+        {
+          "question": "What percentage of students get a 5 on AP Psychology?",
+          "answer": "16.0% of students scored a 5 in 2026, and about 74% scored a 3 or higher, according to the College Board."
+        },
+        {
+          "question": "Can I still use older AP Psychology materials?",
+          "answer": "Use them carefully. The course was redesigned for 2024–25 with five units and two new free-response types, the AAQ and EBQ. Many terms are the same, but old FRQs and nine-unit study plans no longer match the exam."
+        }
+      ],
+      "cta": "Got a friend in AP Psych? Challenge them to a quiz battle. Dogtor turns AP Psychology review into short levels you can finish in minutes. Free on iOS and Android.",
+      "itemList": [
+        {
+          "name": "AP Classroom",
+          "description": "Official AP Psychology topic questions, progress checks and AP Daily videos, through your AP teacher.",
+          "free": true
+        },
+        {
+          "name": "Fiveable",
+          "description": "AP Psychology study guides, a large practice question bank and AI-graded FRQs."
+        },
+        {
+          "name": "UWorld",
+          "description": "Paid AP Psychology question bank with detailed explanations."
+        },
+        {
+          "name": "Anki",
+          "description": "Spaced-repetition flashcards for AP Psychology terms."
+        },
+        {
+          "name": "Quizlet",
+          "description": "Flashcards with shared AP Psychology sets."
+        },
+        {
+          "name": "Dogtor",
+          "description": "Short AP Psychology practice levels with explanations, a mistake book and quiz battles with friends.",
+          "free": true
+        }
+      ]
+    },
+    {
       "slug": "best-sat-practice-apps",
-      "title": "Best SAT Practice Apps (2026): 6 Free and Paid Picks for the Digital SAT",
+      "title": "Best SAT Practice Apps (2027): 6 Free and Paid Picks for the Digital SAT",
       "description": "The best SAT practice apps for the digital SAT, compared: Bluebook for official adaptive tests, Khan Academy and the SAT Suite Question Bank for free skill practice, Dogtor for fun daily Reading and Writing practice with friend battles and a pet that practices with you, UWorld for extra questions and Desmos for the calculator. Which to use and how to combine them.",
       "category": "SAT",
       "tags": [
@@ -338,7 +452,7 @@
         "Dogtor"
       ],
       "publishDate": "2026-11-26",
-      "updateDate": "2026-12-03",
+      "updateDate": "2026-12-22",
       "priority": 0.95,
       "excerpt": "The digital SAT has the best free official practice of any big test. What decides your score is whether you keep practicing between tests. Here are the 6 apps worth using and how to combine them.",
       "content": {
@@ -346,15 +460,19 @@
         "sections": [
           {
             "h2": "Quick comparison: the best SAT practice apps at a glance",
-            "body": "| App | Best for | Sections | Price |\n|---|---|---|---|\n| Bluebook | Official full-length adaptive practice tests | Reading and Writing, Math | Free |\n| Khan Academy | Free official lessons and skill practice | Reading and Writing, Math | Free |\n| SAT Suite Question Bank | Official questions filtered by skill and difficulty | Reading and Writing, Math | Free |\n| **Dogtor** | **Fun daily practice and quiz battles with friends** | **Reading and Writing** | **Free, optional Pro** |\n| UWorld | Large paid bank with detailed explanations | Reading and Writing, Math | Paid |\n| Desmos | Practicing the built-in graphing calculator | Math | Free |\n\nAll prices are as of 2026; check each app for current plans."
+            "body": "| App | Best for | Sections | Price |\n|---|---|---|---|\n| Bluebook | Official full-length adaptive practice tests | Reading and Writing, Math | Free |\n| Khan Academy | Free official lessons and skill practice | Reading and Writing, Math | Free |\n| SAT Suite Question Bank | Official questions filtered by skill and difficulty | Reading and Writing, Math | Free |\n| **Dogtor** | **Fun daily practice and quiz battles with friends** | **Reading and Writing** | **Free, optional Pro** |\n| UWorld | Large paid bank with detailed explanations | Reading and Writing, Math | Question bank from $99 |\n| Desmos | Practicing the built-in graphing calculator | Math | Free |\n\nPrices checked in December 2026; check each app for current plans."
           },
           {
             "h2": "How we picked these apps",
             "body": "An SAT practice app is only worth installing if it helps with one of three jobs:\n\n1. **Measuring where you are.** Only official, adaptive practice tests give you a realistic score.\n2. **Fixing specific weak skills.** You need questions you can filter by skill, with explanations.\n3. **Keeping you practicing between tests.** This is the job most students skip, and it's usually what separates a 1300 from a 1400. The app has to be something you *want* to open, not just something you should open.\n\nEach pick below covers at least one of these jobs. You don't need all six; most students do well with three."
           },
           {
+            "h2": "Where each app wins, and where it loses",
+            "body": "We make Dogtor, so we list checkable numbers and say where other tools are the better choice.\n\n| App | Clear strength | Real weakness |\n|---|---|---|\n| Bluebook | The only adaptive tests from the people who write the SAT | Limited number of tests; not for daily practice |\n| Khan Academy | Free lessons for both sections, 4.6 stars from 114,309 US ratings | Can feel like homework |\n| SAT Suite Question Bank | Thousands of official questions, filtered by skill and difficulty | No lessons or motivation built in |\n| Dogtor | Friend battles and short daily levels | No Math, unofficial questions, no US ratings yet |\n| UWorld | 2,100+ questions with detailed explanations | Costs $99 or more |\n| Desmos | The same calculator you get on test day | A tool, not a question source |\n\n**If you only want one free setup, use Bluebook plus Khan Academy.** They cover both sections with official material. Add Dogtor if the problem is that you stop practicing, and UWorld if you run out of questions."
+          },
+          {
             "h2": "First, what you're practicing for: the digital SAT format",
-            "body": "Knowing the format tells you what kind of practice matters:\n\n- **Reading and Writing:** 54 questions in 64 minutes, split into two modules. Short passages, one question each.\n- **Math:** 44 questions in 70 minutes, split into two modules, with a built-in Desmos calculator for the whole section.\n- **Adaptive by module:** how you do on the first module decides whether the second module is easier or harder.\n- **Scored 400 to 1600.**\n\nBecause every Reading and Writing question is a short passage with a single question, this section rewards lots of short, frequent practice more than long reading sessions. That's why a daily practice app pays off especially well here."
+            "body": "Knowing the format tells you what kind of practice matters:\n\n- **Reading and Writing:** 54 questions in 64 minutes, split into two modules. Short passages, one question each.\n- **Math:** 44 questions in 70 minutes, split into two modules, with a built-in Desmos calculator for the whole section.\n- **Adaptive by module:** how you do on the first module decides whether the second module is easier or harder.\n- **Scored 400 to 1600.**\n\nBecause every Reading and Writing question is a short passage with a single question, this section rewards lots of short, frequent practice more than long reading sessions. That's why a daily practice app pays off especially well here.\n\n```chart\n{\"type\": \"bar\", \"title\": \"Average time per question on the digital SAT\", \"data\": [{\"label\": \"Reading and Writing\", \"value\": 71, \"text\": \"71 seconds\"}, {\"label\": \"Math\", \"value\": 95, \"text\": \"95 seconds\"}], \"source\": \"Calculated from the official format: 54 questions in 64 minutes and 44 questions in 70 minutes.\"}\n```"
           },
           {
             "h2": "1. Bluebook: the only realistic full-length practice test",
@@ -370,11 +488,11 @@
           },
           {
             "h2": "4. Dogtor: fun daily Reading and Writing practice with friends",
-            "body": "**Best for:** students who find SAT prep boring, struggle to practice consistently, or want to study with friends. **Price:** free, with optional Pro. **Platforms:** iOS, Android.\n\nMost SAT apps assume you'll practice because you should. Dogtor assumes you won't unless it's fun. It turns SAT Reading and Writing practice into short game-style levels you can finish in a few minutes, with streaks and achievements that make it feel more like a game than prep.\n\n**What makes it different:**\n\n- **Battle your friends, not your textbook:** challenge friends to real-time quiz battles on SAT Reading and Writing questions and see who's faster and more accurate. A little competition does more for consistency than any study schedule.\n- **Raise a pet that practices with you:** you raise your own virtual pet that keeps you company while you study, so opening the app feels like checking in on a friend, not starting homework.\n- **Bite-sized levels:** practice covers the Reading and Writing question types on the test, in rounds short enough to do between classes or on the bus.\n- **Instant explanations:** every miss comes with an explanation right away, so you learn the rule while the question is still fresh.\n- **A mistake book that brings questions back:** missed questions are saved and resurfaced later, so you review what you actually got wrong instead of rereading notes.\n\n**How to use it:** do a few levels every day between Bluebook tests, and use battles with friends and your pet to keep the streak going. Dogtor started in Taiwan, where the original app reached #1 in the free Education charts on both the App Store and Google Play.\n\n**Limits:** Dogtor covers SAT Reading and Writing only, not Math. Pair it with Khan Academy, the Question Bank or Desmos for math, and keep using Bluebook for full-length tests. See also [Digital SAT Reading and Writing question types](/guide/sat-reading-and-writing-question-types) and [how quiz battles with friends work](/guide/ap-quiz-battles-with-friends)."
+            "body": "**Best for:** students who find SAT prep boring, struggle to practice consistently, or want to study with friends. **Price:** free, with optional Pro. **Platforms:** iOS, Android.\n\nMost SAT apps assume you'll practice because you should. Dogtor assumes you won't unless it's fun. It turns SAT Reading and Writing practice into short game-style levels you can finish in a few minutes, with streaks and achievements that make it feel more like a game than prep.\n\n**What makes it different:**\n\n- **Battle your friends, not your textbook:** challenge friends to real-time quiz battles on SAT Reading and Writing questions and see who's faster and more accurate. A little competition does more for consistency than any study schedule.\n- **Raise a pet that practices with you:** you raise your own virtual pet that keeps you company while you study, so opening the app feels like checking in on a friend, not starting homework.\n- **Bite-sized levels:** practice covers the Reading and Writing question types on the test, in rounds short enough to do between classes or on the bus.\n- **Instant explanations:** every miss comes with an explanation right away, so you learn the rule while the question is still fresh.\n- **A mistake book that brings questions back:** missed questions are saved and resurfaced later, so you review what you actually got wrong instead of rereading notes.\n\n**How to use it:** do a few levels every day between Bluebook tests, and use battles with friends and your pet to keep the streak going. Dogtor started in Taiwan, where the original app reached #1 in the free Education charts on both the App Store and Google Play.\n\n**Limits:** Dogtor covers SAT Reading and Writing only, not Math, and its questions are not official College Board questions. Dogtor's international app is new and has no US App Store ratings yet, so you have less outside evidence to go on than with the bigger names here. Pair it with Khan Academy, the Question Bank or Desmos for math, and keep using Bluebook for full-length tests. See also [Digital SAT Reading and Writing question types](/guide/sat-reading-and-writing-question-types) and [how quiz battles with friends work](/guide/ap-quiz-battles-with-friends)."
           },
           {
             "h2": "5. UWorld: a big paid question bank",
-            "body": "**Best for:** students who have used up the official material and want more volume. **Price:** paid. **Platforms:** web, iOS, Android.\n\nUWorld offers a large bank of SAT-style questions with detailed, illustrated explanations, plus performance tracking by topic.\n\n**Limits:** it's a paid product and the questions are not official College Board questions. Most students should work through the free official material first."
+            "body": "**Best for:** students who have used up the official material and want more volume. **Price:** question bank from $99. **Platforms:** web, iOS, Android.\n\nUWorld offers 2,100+ SAT-style questions with detailed, illustrated explanations, plus performance tracking by topic.\n\n**Limits:** it's a paid product and the questions are not official College Board questions. Most students should work through the free official material first."
           },
           {
             "h2": "6. Desmos: practice the calculator you'll actually use",
@@ -471,7 +589,7 @@
     },
     {
       "slug": "best-ap-practice-question-apps",
-      "title": "Best AP Practice Question Apps and Websites (2026): Free and Paid, Compared",
+      "title": "Best AP Practice Question Apps and Websites (2027): Free and Paid, Compared",
       "description": "Where to get good AP practice questions: AP Classroom, Khan Academy, Dogtor, Fiveable, UWorld and Albert.io compared by price, subjects and explanations, plus how to use practice questions so your AP score actually goes up.",
       "category": "Study Tips",
       "tags": [
@@ -486,7 +604,7 @@
         "Dogtor"
       ],
       "publishDate": "2026-11-26",
-      "updateDate": "2026-11-26",
+      "updateDate": "2026-12-22",
       "priority": 0.95,
       "excerpt": "Practice questions are the fastest way to raise an AP score, but not all question banks are equal. Here's where to find good ones, free and paid.",
       "content": {
@@ -494,7 +612,11 @@
         "sections": [
           {
             "h2": "Quick comparison",
-            "body": "| Source | Type | Subjects | Explanations | Price |\n|---|---|---|---|---|\n| AP Classroom | Official progress checks and past FRQs | All AP subjects | Scoring guidelines for FRQs | Free through your AP teacher |\n| Khan Academy | Lessons with practice exercises | Many AP subjects | Hints and worked solutions | Free |\n| **Dogtor** | **Gamified practice levels and quiz battles** | **AP Bio, AP Psych, APES, AP Gov (and your own notes)** | **Instant explanation for every miss, AI tutor** | **Free, optional Pro** |\n| Fiveable | Study guides, review sessions, practice | Most AP subjects | Yes | Free content, paid plans available |\n| UWorld | Large exam-style question banks | Popular AP subjects | Very detailed | Paid |\n| Albert.io | Question banks often licensed by schools | Most AP subjects | Yes | Paid, often through school |\n\nCheck each source for current subjects and prices."
+            "body": "| Source | Type | Subjects | Explanations | Price |\n|---|---|---|---|---|\n| AP Classroom | Official progress checks and past FRQs | All AP subjects | Scoring guidelines for FRQs | Free through your AP teacher |\n| Khan Academy | Lessons with practice exercises | Many AP subjects | Hints and worked solutions | Free |\n| **Dogtor** | **Gamified practice levels and quiz battles** | **AP Bio, AP Psych, APES, AP Gov (and your own notes)** | **Instant explanation for every miss, AI tutor** | **Free, optional Pro** |\n| Fiveable | Study guides, review sessions, practice | Most AP subjects | Yes, with AI-graded FRQs | Free content; paid plans up to $129 a year |\n| UWorld | Large exam-style question banks | Popular AP subjects | Very detailed | Paid; AP Psychology from $39 |\n| Albert.io | Question banks often licensed by schools | Most AP subjects | Yes | Paid, often through school |\n\nCheck each source for current subjects and prices."
+          },
+          {
+            "h2": "How big are the question banks? AP Psychology as an example",
+            "body": "We make Dogtor, so we list checkable numbers and say where other tools are the better choice. Published counts for one subject show how different these sources are:\n\n```chart\n{\"type\": \"bar\", \"title\": \"AP Psychology multiple-choice questions, as published\", \"data\": [{\"label\": \"Fiveable\", \"value\": 5561, \"text\": \"5,561\"}, {\"label\": \"UWorld\", \"value\": 350, \"text\": \"350+\"}], \"source\": \"Source: each company's AP Psychology page, checked December 2026. UWorld's count includes free-response questions. AP Classroom and Dogtor don't publish a per-subject count, so they are not shown.\"}\n```\n\n**A bigger bank isn't automatically better.** UWorld's is much smaller but known for long explanations; Fiveable's is large and comes with 149 AP Psychology FRQs scored on the rubric. AP Classroom is the one written by the exam's own makers. Use it first, then choose a second source for volume (Fiveable), explanations (UWorld) or habit and friends (Dogtor)."
           },
           {
             "h2": "1. AP Classroom: the official source",
@@ -506,7 +628,7 @@
           },
           {
             "h2": "3. Dogtor: practice you'll actually keep doing",
-            "body": "Question banks fail when you stop opening them. Dogtor is built to fix that: questions come in bite-sized levels you can clear in a few minutes, every miss is explained right away and saved to a mistake book, and you can battle friends in real-time quizzes. Each question maps to one concept from the course framework, so Dogtor tracks your weakest concepts and gives you more of those, while a cute corgi study buddy and streaks keep the habit going.\n\nAP subjects today: AP Biology, AP Psychology, AP Environmental Science and AP U.S. Government. For other classes, upload notes or a PDF and AI turns them into a practice level."
+            "body": "Question banks fail when you stop opening them. Dogtor is built to fix that: questions come in bite-sized levels you can clear in a few minutes, every miss is explained right away and saved to a mistake book, and you can battle friends in real-time quizzes. Each question maps to one concept from the course framework, so Dogtor tracks your weakest concepts and gives you more of those, while a cute corgi study buddy and streaks keep the habit going.\n\nIt has far fewer subjects than AP Classroom, Fiveable or Albert.io, and no FRQ grading. AP subjects today: AP Biology, AP Psychology, AP Environmental Science and AP U.S. Government. For other classes, upload notes or a PDF and AI turns them into a practice level."
           },
           {
             "h2": "4. Fiveable: guides plus practice",
@@ -582,7 +704,7 @@
     },
     {
       "slug": "quizlet-alternatives",
-      "title": "Quizlet Alternatives for Students in 2026: 6 Free and Fun Options",
+      "title": "Quizlet Alternatives for Students in 2027: 6 Free and Fun Options",
       "description": "Looking for a Quizlet alternative? Compare Anki, Knowt, Brainscape, Dogtor, Kahoot and Blooket: which are free, which use spaced repetition, which import your Quizlet sets, and which make studying feel like a game with friends.",
       "category": "Study Tips",
       "tags": [
@@ -598,7 +720,7 @@
         "Dogtor"
       ],
       "publishDate": "2026-11-26",
-      "updateDate": "2026-11-26",
+      "updateDate": "2026-12-22",
       "priority": 0.95,
       "excerpt": "Quizlet is great for flashcards, but it isn't the only option, and flashcards aren't the only way to study. Here are six alternatives depending on what you actually need.",
       "content": {
@@ -607,6 +729,10 @@
           {
             "h2": "Quick comparison",
             "body": "| App | Best for | Spaced repetition | Game or social features | Price |\n|---|---|---|---|---|\n| Anki | Long-term memorization | Yes, the gold standard | No | Free on desktop and Android; paid iPhone app |\n| Knowt | A free Quizlet-style experience | Yes | Some | Free, paid plan available |\n| Brainscape | Confidence-based flashcards | Yes | No | Free, paid plan available |\n| **Dogtor** | **Exam-style practice that feels like a game** | **Yes, review is scheduled from your mistakes** | **Quiz battles with friends, streaks, achievements** | **Free, optional Pro** |\n| Kahoot | Live quiz games in class | No | Yes | Free for basic use |\n| Blooket | Game-mode review with a class or friends | No | Yes | Free, paid plan available |\n\nFeatures and prices change, so check each app's site."
+          },
+          {
+            "h2": "What the paid plans cost",
+            "body": "We make Dogtor, so we list checkable numbers and say where other tools are the better choice.\n\n```chart\n{\"type\": \"bar\", \"title\": \"Price of the paid version (US dollars)\", \"data\": [{\"label\": \"Dogtor Pro\", \"value\": 99.99, \"text\": \"$99.99 a year\", \"highlight\": true}, {\"label\": \"Brainscape Pro\", \"value\": 95.99, \"text\": \"$95.99 a year\"}, {\"label\": \"Quizlet Plus\", \"value\": 44.99, \"text\": \"$44.99 a year\"}, {\"label\": \"Anki on iPhone\", \"value\": 24.99, \"text\": \"$24.99 once\"}], \"source\": \"Source: US App Store, checked December 22, 2026. Yearly in-app prices; promotions and web prices can differ. Knowt lists several prices for its Ultra plan and is not shown.\"}\n```\n\n| App | US App Store rating | Number of ratings | Free version |\n|---|---|---|---|\n| Quizlet | 4.8 | 1,155,434 | Flashcards; limits on some study modes |\n| Kahoot | 4.6 | 48,165 | Basic games |\n| Brainscape | 4.8 | 21,804 | Unlimited cards you make yourself |\n| Knowt | 4.7 | 11,722 | Flashcards, with ads |\n| Anki (iPhone) | 3.9 | 2,538 | Free on computer and Android |\n| Dogtor | None yet | 0 | Core practice, battles and mistake book |\n\n**What this means:** if price is why you're leaving Quizlet, Dogtor Pro is not the bargain here. Anki is the cheapest over several years, and Knowt or Brainscape's free plan is the easiest switch. Dogtor makes sense if you want exam-style questions and friend battles, and the free version is the place to start. It is also the newest option, with no US ratings yet."
           },
           {
             "h2": "1. Anki: if you want the strongest memory system",
@@ -690,7 +816,7 @@
     },
     {
       "slug": "best-ai-tutor-apps-for-ap-and-sat",
-      "title": "Best AI Tutor and Homework Helper Apps for AP and SAT Students (2026)",
+      "title": "Best AI Tutor and Homework Helper Apps for AP and SAT Students (2027)",
       "description": "The best AI tutor apps for AP and SAT students compared: Dogtor, Khanmigo, ChatGPT, Photomath and Gauth. What each one is good at, which ones teach instead of just giving answers, and how to use AI help without hurting your score.",
       "category": "Study Tips",
       "tags": [
@@ -706,7 +832,7 @@
         "Dogtor"
       ],
       "publishDate": "2026-11-26",
-      "updateDate": "2026-11-26",
+      "updateDate": "2026-12-22",
       "priority": 0.95,
       "excerpt": "AI can explain a stuck problem at midnight. It can also quietly stop you from learning anything. Here's which AI tutor apps actually help AP and SAT students, and how to use them well.",
       "content": {
@@ -714,7 +840,11 @@
         "sections": [
           {
             "h2": "Quick comparison",
-            "body": "| App | Best for | Subjects | Teaches or answers? | Price |\n|---|---|---|---|---|\n| **Dogtor** | **AP and SAT practice with an AI tutor built in** | **AP Bio, AP Psych, APES, AP Gov, SAT Reading and Writing, GRE vocab, plus your own notes** | **Explains, then gives you similar questions to practice** | **Free, optional Pro** |\n| Khanmigo | Guided tutoring alongside Khan Academy lessons | Math, science, humanities | Teaches; designed not to just give answers | Varies by region and plan |\n| ChatGPT | Open-ended questions in any subject | Any | Either, depending on how you ask | Free, paid plans available |\n| Photomath | Step-by-step math solutions | Math | Shows steps | Free, paid plan available |\n| Gauth | Photo-based homework help | Math and other subjects | Mostly answers with steps | Free, paid plan available |\n\nFeatures and prices change often, so check each app before you commit."
+            "body": "| App | Best for | Subjects | Teaches or answers? | Price |\n|---|---|---|---|---|\n| **Dogtor** | **AP and SAT practice with an AI tutor built in** | **AP Bio, AP Psych, APES, AP Gov, SAT Reading and Writing, GRE vocab, plus your own notes** | **Explains, then gives you similar questions to practice** | **Free, optional Pro** |\n| Khanmigo | Guided tutoring alongside Khan Academy lessons | Math, science, humanities | Teaches; designed not to just give answers | $4 a month or $44 a year |\n| ChatGPT | Open-ended questions in any subject | Any | Either, depending on how you ask | Free, paid plans available |\n| Photomath | Step-by-step math solutions | Math | Shows steps | Free, paid plan available |\n| Gauth | Photo-based homework help | Math and other subjects | Mostly answers with steps | Free, paid plan available |\n\nFeatures and prices change often, so check each app before you commit."
+          },
+          {
+            "h2": "What the paid plans cost per month",
+            "body": "We make Dogtor, so we list checkable numbers and say where other tools are the better choice.\n\n```chart\n{\"type\": \"bar\", \"title\": \"Monthly price of the paid plan (US dollars)\", \"data\": [{\"label\": \"Dogtor Pro\", \"value\": 12.99, \"text\": \"$12.99\", \"highlight\": true}, {\"label\": \"Gauth Plus\", \"value\": 11.99, \"text\": \"$11.99\"}, {\"label\": \"Photomath Plus\", \"value\": 9.99, \"text\": \"$9.99\"}, {\"label\": \"Khanmigo\", \"value\": 4, \"text\": \"$4.00\"}], \"source\": \"Sources: US App Store in-app prices and khanmigo.ai, checked December 2026. ChatGPT is not shown because we didn't verify its current price.\"}\n```\n\n| App | US App Store rating | Number of ratings | When it's the better choice |\n|---|---|---|---|\n| Gauth | 4.8 | 1,571,993 | You need a fast worked solution to one problem |\n| Photomath | 4.8 | 733,128 | The subject is math |\n| ChatGPT | 4.8 | 13,352,108 | The question doesn't fit any subject app |\n| Dogtor | None yet | 0 | You want practice questions plus explanations in its AP and SAT subjects |\n\nKhanmigo runs inside Khan Academy, so it has no separate rating here. **For learning a concept on a budget, Khanmigo is the best value on this list**, and for math neither Dogtor nor a general chatbot replaces Photomath's step-by-step view. All of these can be wrong, so check important answers."
           },
           {
             "h2": "1. Dogtor: an AI tutor attached to your practice",
@@ -722,7 +852,7 @@
           },
           {
             "h2": "2. Khanmigo: a tutor that won't just give you the answer",
-            "body": "**Best for:** working through a concept step by step, especially in math.\n\nKhanmigo is Khan Academy's AI tutor. It's built to ask you guiding questions rather than hand over solutions, which is exactly what you want when you're learning. It pairs naturally with Khan Academy's free lessons and AP course content. Availability and pricing depend on your region and whether you use it through a school, so check Khan Academy's site for what applies to you."
+            "body": "**Best for:** working through a concept step by step, especially in math.\n\nKhanmigo is Khan Academy's AI tutor. It's built to ask you guiding questions rather than hand over solutions, which is exactly what you want when you're learning. It pairs naturally with Khan Academy's free lessons and AP course content. It costs $4 a month or $44 a year for individuals, the lowest price of the paid plans we checked. Khan Academy lists the learner subscription as US-only."
           },
           {
             "h2": "3. ChatGPT: flexible, if you ask the right way",
@@ -749,7 +879,7 @@
         },
         {
           "question": "Is there a free AI homework helper?",
-          "answer": "Yes. Dogtor, ChatGPT, Photomath and Gauth all have free versions; Khanmigo's availability and price vary by region and school. Free tiers usually limit how many questions or features you can use per day."
+          "answer": "Yes. Dogtor, ChatGPT, Photomath and Gauth all have free versions; Khanmigo costs $4 a month and is US-only for individual learners. Free tiers usually limit how many questions or features you can use per day."
         },
         {
           "question": "Can AI help you study for the SAT?",
@@ -1157,7 +1287,7 @@
           },
           {
             "h2": "How to study for the redesigned exam",
-            "body": "- **Learn concepts with examples, not definitions alone.** Multiple-choice questions describe a scenario and ask which concept it shows. For each term, know one concrete example.\n- **Master research methods early.** They appear in every unit and in both FRQs: variables, operational definitions, random sampling versus random assignment, correlation versus causation, and ethics.\n- **Write one AAQ and one EBQ a week** from the released samples on AP Central, then grade yourself against the scoring guidelines.\n- **Mix units in your practice.** Because all five units carry similar weight, short mixed review sessions protect you from forgetting the units you studied first."
+            "body": "- **Learn concepts with examples, not definitions alone.** Multiple-choice questions describe a scenario and ask which concept it shows. For each term, know one concrete example.\n- **Master research methods early.** They appear in every unit and in both FRQs: variables, operational definitions, random sampling versus random assignment, correlation versus causation, and ethics.\n- **Write one AAQ and one EBQ a week** from the released samples on AP Central, then grade yourself against the scoring guidelines.\n- **Mix units in your practice.** Because all five units carry similar weight, short mixed review sessions protect you from forgetting the units you studied first.\n\nChoosing study tools? See [Best AP Psychology Apps and Resources](/guide/best-ap-psychology-apps)."
           }
         ]
       },
@@ -1176,7 +1306,7 @@
         }
       ],
       "cta": "Dogtor's AP Psychology island has short daily practice levels, an AI tutor that explains any concept you're stuck on, and a mistake book for the ones you miss. It's free to start.",
-      "updateDate": "2026-11-26"
+      "updateDate": "2026-12-22"
     },
     {
       "slug": "ap-environmental-science-exam-format",
@@ -1519,8 +1649,8 @@
     },
     {
       "slug": "best-study-apps-for-high-school-students",
-      "title": "7 Best Study Apps for High School Students in 2026",
-      "description": "The best study apps for high school students in 2026, one for each job: Quizlet for memorizing, Dogtor for fun practice with friends, Forest for focus, Anki for spaced repetition, Notion for notes, Khan Academy for lessons and Google Calendar for planning.",
+      "title": "7 Best Study Apps for High School Students in 2027",
+      "description": "The best study apps for high school students in 2027, one for each job: Quizlet for memorizing, Dogtor for fun practice with friends, Forest for focus, Anki for spaced repetition, Notion for notes, Khan Academy for lessons and Google Calendar for planning.",
       "category": "Study Tips",
       "tags": [
         "best study apps",
@@ -1545,11 +1675,11 @@
           },
           {
             "h2": "2. Dogtor: practice questions that feel like a game, with friends",
-            "body": "**Best for:** students who know they should practice more questions but find it hard to start.\n\nMost study apps help you organize, time or memorize. The part that actually moves your score is **doing practice questions and fixing the ones you miss**, and that is usually the part students avoid. Dogtor is built to make that part feel good:\n\n- **A cute, calm study buddy.** Dogtor the study-whiz corgi keeps you company, so opening the app feels like a break, not a chore.\n- **Practice that feels like a game.** Bite-sized levels on subject islands, streaks and achievements. Ten minutes a day adds up.\n- **Study with your friends.** Add friends, battle them in real-time quizzes and climb the monthly leaderboard together.\n- **Every miss explained.** Wrong answers get an instant explanation and go into a mistake book you can practice again.\n- **An AI tutor on call.** Type or photograph any question, or turn your own notes and handouts into a quiz.\n\nSubjects today: AP Biology, AP Psychology, AP Environmental Science, AP U.S. Government, SAT Reading and Writing and GRE Vocabulary. Free on iOS and Android, with an optional Pro subscription.\n\nIf you're preparing for an AP exam or the SAT, see the [AP and SAT prep app comparison](/guide/best-ap-and-sat-prep-apps) for how Dogtor fits next to the official tools."
+            "body": "**Best for:** students who know they should practice more questions but find it hard to start.\n\nMost study apps help you organize, time or memorize. The part that actually moves your score is **doing practice questions and fixing the ones you miss**, and that is usually the part students avoid. Dogtor is built to make that part feel good:\n\n- **A cute, calm study buddy.** Dogtor the study-whiz corgi keeps you company, so opening the app feels like a break, not a chore.\n- **Practice that feels like a game.** Bite-sized levels on subject islands, streaks and achievements. Ten minutes a day adds up.\n- **Study with your friends.** Add friends, battle them in real-time quizzes and climb the monthly leaderboard together.\n- **Every miss explained.** Wrong answers get an instant explanation and go into a mistake book you can practice again.\n- **An AI tutor on call.** Type or photograph any question, or turn your own notes and handouts into a quiz.\n\nSubjects today: AP Biology, AP Psychology, AP Environmental Science, AP U.S. Government, SAT Reading and Writing and GRE Vocabulary. Free on iOS and Android, with an optional Pro subscription. The international app is new and has no US App Store ratings yet.\n\nIf you're preparing for an AP exam or the SAT, see the [AP and SAT prep app comparison](/guide/best-ap-and-sat-prep-apps) for how Dogtor fits next to the official tools."
           },
           {
             "h2": "3. Forest: stay off your phone",
-            "body": "**Best for:** students who pick up their phone \"for a second\" and lose twenty minutes.\n\nForest turns focus into a small game: start a timer and a tree grows; leave the app to check social media and the tree dies. Over time you grow a forest that shows how much focused time you've put in. You can also plant together with friends, so everyone's tree depends on nobody picking up their phone.\n\nForest is free on Android and a small one-time purchase on iPhone (check your app store for the current price)."
+            "body": "**Best for:** students who pick up their phone \"for a second\" and lose twenty minutes.\n\nForest turns focus into a small game: start a timer and a tree grows; leave the app to check social media and the tree dies. Over time you grow a forest that shows how much focused time you've put in. You can also plant together with friends, so everyone's tree depends on nobody picking up their phone.\n\nForest is free to download on iPhone and Android, with optional in-app purchases."
           },
           {
             "h2": "4. Anki: spaced repetition for the long haul",
@@ -1569,7 +1699,7 @@
           },
           {
             "h2": "Summary: one app for each job",
-            "body": "| Job | App | Price |\n|---|---|---|\n| Memorize terms | Quizlet | Free, paid plan available |\n| **Practice questions and review mistakes, with friends** | **Dogtor** | **Free, optional Pro** |\n| Stay focused | Forest | Free on Android, paid on iPhone |\n| Long-term memory | Anki | Free, paid iPhone app |\n| Notes and plans | Notion | Free for personal use |\n| Learn a new topic | Khan Academy | Free |\n| Schedule study time | Google Calendar | Free |\n\nIf you only install two, make it one **focus** tool and one **practice** tool. Memorizing and planning matter, but practice questions and reviewing your mistakes are what turn studying into points. For a full setup with a weekly routine, see [The Study App Stack for AP and SAT Season](/guide/study-app-stack-for-ap-and-sat).\n\nLooking for something specific? See [Quizlet Alternatives](/guide/quizlet-alternatives), [Best AI Tutor and Homework Helper Apps](/guide/best-ai-tutor-apps-for-ap-and-sat) and [Best AP Practice Question Apps](/guide/best-ap-practice-question-apps)."
+            "body": "| Job | App | Price |\n|---|---|---|\n| Memorize terms | Quizlet | Free, paid plan available |\n| **Practice questions and review mistakes, with friends** | **Dogtor** | **Free, optional Pro** |\n| Stay focused | Forest | Free, in-app purchases |\n| Long-term memory | Anki | Free, paid iPhone app |\n| Notes and plans | Notion | Free for personal use |\n| Learn a new topic | Khan Academy | Free |\n| Schedule study time | Google Calendar | Free |\n\nIf you only install two, make it one **focus** tool and one **practice** tool. Memorizing and planning matter, but practice questions and reviewing your mistakes are what turn studying into points. For a full setup with a weekly routine, see [The Study App Stack for AP and SAT Season](/guide/study-app-stack-for-ap-and-sat).\n\nLooking for something specific? See [Quizlet Alternatives](/guide/quizlet-alternatives), [Best AI Tutor and Homework Helper Apps](/guide/best-ai-tutor-apps-for-ap-and-sat) and [Best AP Practice Question Apps](/guide/best-ap-practice-question-apps).\n\n**How established is each one?** We make Dogtor, so we list checkable numbers and say where other tools are the better choice.\n\n| App | US App Store rating | Number of ratings |\n|---|---|---|\n| Quizlet | 4.8 | 1,155,434 |\n| Khan Academy | 4.6 | 114,309 |\n| Forest | 4.8 | 49,661 |\n| Anki (iPhone) | 3.9 | 2,538 |\n| Dogtor | None yet | 0 |\n\nSource: US App Store, checked December 22, 2026. Notion and Google Calendar are general tools, so we left them out.\n\n**Why one of your apps should quiz you:** in a well-known memory study, students who tested themselves remembered more a week later than students who kept rereading.\n\n```chart\n{\"type\": \"bar\", \"title\": \"How much students remembered a week later\", \"data\": [{\"label\": \"Read once, then self-tested\", \"value\": 61, \"text\": \"61%\"}, {\"label\": \"Read repeatedly\", \"value\": 40, \"text\": \"40%\"}], \"source\": \"Roediger & Karpicke (2006), figures as reported by Washington University in St. Louis. College students, short prose passages.\", \"max\": 100}\n```\n\nThe study used short passages, not AP exams, so don't read it as a score prediction. Any tool that makes you answer from memory works: Anki, Quizlet's test mode, Khan Academy exercises or Dogtor."
           }
         ]
       },
@@ -1580,7 +1710,7 @@
         },
         {
           "question": "Are there free study apps that actually help?",
-          "answer": "Yes. Quizlet, Dogtor, Notion, Khan Academy and Google Calendar all have free versions, and Anki and Forest are free on Android."
+          "answer": "Yes. Quizlet, Dogtor, Notion, Khan Academy and Google Calendar all have free versions, Forest is free to download, and Anki is free on computers and Android."
         },
         {
           "question": "Is there a study app where you can study with friends?",
@@ -1632,7 +1762,7 @@
           "applicationCategory": "ProductivityApplication"
         }
       ],
-      "updateDate": "2026-11-26"
+      "updateDate": "2026-12-22"
     },
     {
       "slug": "study-app-stack-for-ap-and-sat",
@@ -1747,7 +1877,7 @@
     },
     {
       "slug": "best-apps-to-study-with-friends",
-      "title": "Best Apps to Study With Friends in 2026 (and How to Make Group Study Actually Work)",
+      "title": "Best Apps to Study With Friends in 2027 (and How to Make Group Study Actually Work)",
       "description": "The best apps and tools for studying with friends: quiz battles in Dogtor, planting trees together in Forest, shared flashcards in Quizlet, virtual study rooms on Discord and shared notes in Google Docs, plus tips to keep group study productive.",
       "category": "Study Tips",
       "tags": [
@@ -1768,7 +1898,7 @@
         "sections": [
           {
             "h2": "1. Dogtor: quiz battles with your friends",
-            "body": "**Best for:** turning review into a friendly competition.\n\nIn Dogtor you add friends and **battle them in real-time quizzes** on AP, SAT or GRE topics: same questions, who's faster and more accurate. There's also ranked matchmaking and a monthly leaderboard, so a group of friends can keep a running rivalry all semester.\n\nThe rest of the app is designed to make practice feel light: a cute corgi study buddy, bite-sized levels and streaks. When you get something wrong in a battle, you see an explanation right away and the question goes into your mistake book, so losing a round still makes you better.\n\nFree on iOS and Android."
+            "body": "**Best for:** turning review into a friendly competition.\n\nIn Dogtor you add friends and **battle them in real-time quizzes** on AP, SAT or GRE topics: same questions, who's faster and more accurate. There's also ranked matchmaking and a monthly leaderboard, so a group of friends can keep a running rivalry all semester.\n\nThe rest of the app is designed to make practice feel light: a cute corgi study buddy, bite-sized levels and streaks. When you get something wrong in a battle, you see an explanation right away and the question goes into your mistake book, so losing a round still makes you better.\n\nFree on iOS and Android. It only works well if your friends take the same subjects (four APs, SAT Reading and Writing, GRE vocabulary). For any other class, Quizlet or Kahoot is a better fit."
           },
           {
             "h2": "2. Forest: plant together, stay off your phones together",
@@ -1788,7 +1918,7 @@
           },
           {
             "h2": "How to keep group study productive",
-            "body": "- **Set a goal before you start**, such as \"finish Unit 4 practice\" or \"everyone explains one topic\".\n- **Study first, hang out after.** Use a timer: 25 minutes on, 5 minutes off, and save the long break for the end.\n- **Teach each other.** Explaining a concept to a friend is one of the best ways to find out whether you really understand it.\n- **Compete on practice, not on hours.** A 10-minute quiz battle tells you more than a contest over who studied longest.\n\n| App | What you do together |\n|---|---|\n| **Dogtor** | **Real-time quiz battles and leaderboards** |\n| Forest | Stay focused, phones down |\n| Quizlet | Share flashcard sets |\n| Discord | Virtual study room |\n| Google Docs | Build a study guide |\n\nWant the full guide to battling friends on AP and SAT questions? See [Battle Your Friends in AP and SAT](/guide/ap-quiz-battles-with-friends)."
+            "body": "- **Set a goal before you start**, such as \"finish Unit 4 practice\" or \"everyone explains one topic\".\n- **Study first, hang out after.** Use a timer: 25 minutes on, 5 minutes off, and save the long break for the end.\n- **Teach each other.** Explaining a concept to a friend is one of the best ways to find out whether you really understand it.\n- **Compete on practice, not on hours.** A 10-minute quiz battle tells you more than a contest over who studied longest.\n\n```chart\n{\"type\": \"stack\", \"title\": \"A one-hour group session that works\", \"keys\": [\"Set a goal\", \"Practice\", \"Break\", \"Teach each other\", \"Recap misses\"], \"rows\": [{\"label\": \"60 minutes\", \"values\": [5, 25, 5, 20, 5]}], \"source\": \"Our suggested split; adjust to your group.\", \"unit\": \" min\"}\n```\n\n| App | What you do together | Not good for |\n|---|---|---|\n| **Dogtor** | **Real-time quiz battles and leaderboards** | Subjects outside its list |\n| Forest | Stay focused, phones down | Checking what you learned |\n| Quizlet | Share flashcard sets | Unchecked sets can have mistakes |\n| Discord | Virtual study room | Easy to drift into chatting |\n| Google Docs | Build a study guide | Quizzing each other |\n\nWant the full guide to battling friends on AP and SAT questions? See [Battle Your Friends in AP and SAT](/guide/ap-quiz-battles-with-friends)."
           }
         ]
       },
@@ -1840,7 +1970,7 @@
           "applicationCategory": "ProductivityApplication"
         }
       ],
-      "updateDate": "2026-11-26"
+      "updateDate": "2026-12-22"
     },
     {
       "slug": "ap-exam-30-day-study-plan",
@@ -1963,7 +2093,7 @@
     },
     {
       "slug": "best-gre-vocabulary-apps",
-      "title": "Best GRE Vocabulary Apps in 2026: Flashcards, Spaced Repetition and Practice in Context",
+      "title": "Best GRE Vocabulary Apps in 2027: Flashcards, Spaced Repetition and Practice in Context",
       "description": "A comparison of GRE vocabulary apps — Magoosh GRE Vocabulary Flashcards, Anki, Quizlet, Vocabulary.com and Dogtor — with what each does best and how to combine them for Text Completion and Sentence Equivalence.",
       "category": "GRE",
       "tags": [
@@ -1987,8 +2117,12 @@
             "body": "| App | Type | Best for | Price |\n|---|---|---|---|\n| Magoosh GRE Vocabulary Flashcards | Ready-made flashcards | A curated starter word list | Free |\n| Anki | Spaced-repetition flashcards | Long-term memory, custom decks | Free; paid iPhone app |\n| Quizlet | Flashcards | Shared GRE word sets, quick review | Free, paid plan available |\n| Vocabulary.com | Adaptive vocabulary practice | Words in example sentences | Free, paid plan available |\n| **Dogtor** | **Practice levels and quiz battles** | **Daily practice, with friends** | **Free, optional Pro** |\n\nFeatures and prices change, so check each app's store page."
           },
           {
+            "h2": "How long does a 1,500-word list take?",
+            "body": "Work backward from your test date before choosing an app. This is the time to see every word once, using Magoosh's 1,500-word list:\n\n```chart\n{\"type\": \"bar\", \"title\": \"Days to get through 1,500 words\", \"data\": [{\"label\": \"10 new words a day\", \"value\": 150, \"text\": \"150 days\"}, {\"label\": \"20 new words a day\", \"value\": 75, \"text\": \"75 days\"}, {\"label\": \"30 new words a day\", \"value\": 50, \"text\": \"50 days\"}], \"source\": \"Simple division; it does not include review time, which grows as you add words.\"}\n```\n\nIf your test is less than two months away, don't try to finish the whole list. Start with the most common words and spend the saved time on Text Completion and Sentence Equivalence practice."
+          },
+          {
             "h2": "Flashcard apps: Magoosh, Anki and Quizlet",
-            "body": "- **Magoosh GRE Vocabulary Flashcards** gives you a curated GRE word list grouped by difficulty, so you don't have to build your own. A good place to start.\n- **Anki** shows each card right before you'd forget it. It takes setup, but for learning hundreds of words over two months it's the most efficient flashcard tool.\n- **Quizlet** has many shared GRE sets and quick games. Check shared sets for mistakes and stick to one list instead of mixing several."
+            "body": "- **Magoosh GRE Vocabulary Flashcards** gives you 1,500 words picked by a GRE tutor, with example sentences, grouped by difficulty, so you don't have to build your own. A good place to start.\n- **Anki** shows each card right before you'd forget it. It takes setup, but for learning hundreds of words over two months it's the most efficient flashcard tool.\n- **Quizlet** has many shared GRE sets and quick games. Check shared sets for mistakes and stick to one list instead of mixing several."
           },
           {
             "h2": "Context apps: Vocabulary.com",
@@ -1996,7 +2130,7 @@
           },
           {
             "h2": "Dogtor: practice GRE words every day, with friends",
-            "body": "Dogtor's **GRE Vocabulary island** is built for the daily-practice half of the job: answering questions on the words every day, without it feeling like a chore.\n\n- **Bite-sized levels** you can clear in a few minutes, with a cute corgi study buddy and daily streaks.\n- **A mistake book** that brings back the words you miss, so your review targets your weak spots.\n- **Quiz battles** with a friend who's also taking the GRE: a two-minute battle is a lot more fun than another round of flashcards.\n- **An AI tutor** that explains any sentence or word you're unsure about."
+            "body": "Dogtor's **GRE Vocabulary island** is built for the daily-practice half of the job: answering questions on the words every day, without it feeling like a chore.\n\n- **Bite-sized levels** you can clear in a few minutes, with a cute corgi study buddy and daily streaks.\n- **A mistake book** that brings back the words you miss, so your review targets your weak spots.\n- **Quiz battles** with a friend who's also taking the GRE: a two-minute battle is a lot more fun than another round of flashcards.\n- **An AI tutor** that explains any sentence or word you're unsure about.\n\n**Where it falls short:** it isn't a full GRE course (no Quant or Writing), and the international app has no US App Store ratings yet. If you only install one free app for GRE words, start with Magoosh's: it has a 4.8 rating from 11,404 people."
           },
           {
             "h2": "How to combine them",
@@ -2048,7 +2182,7 @@
           "url": "https://global.superb-tutor.com"
         }
       ],
-      "updateDate": "2026-11-26"
+      "updateDate": "2026-12-22"
     },
     {
       "slug": "how-to-prepare-for-the-sat",

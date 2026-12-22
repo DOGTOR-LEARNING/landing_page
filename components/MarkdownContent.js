@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkBreaks from 'remark-breaks'
 import remarkCjkFriendly from 'remark-cjk-friendly'
+import ArticleChart from './ArticleChart'
 import styles from './MarkdownContent.module.css'
 
 function MarkdownLink({ node, href, children, ...props }) {
@@ -13,6 +14,15 @@ function MarkdownLink({ node, href, children, ...props }) {
     return <Link href={href} {...props}>{children}</Link>
   }
   return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>
+}
+
+// ```chart 區塊畫成圖表（格式見 ArticleChart.js），其他程式碼區塊照常顯示。
+function MarkdownPre({ node, children, ...props }) {
+  const code = node?.children?.[0]
+  if (code?.properties?.className?.includes('language-chart')) {
+    return <ArticleChart source={code.children?.[0]?.value || ''} />
+  }
+  return <pre {...props}>{children}</pre>
 }
 
 export default function MarkdownContent({ children, className }) {
@@ -28,6 +38,7 @@ export default function MarkdownContent({ children, className }) {
         remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkBreaks]}
         components={{
           a: MarkdownLink,
+          pre: MarkdownPre,
         }}
       >
         {children}

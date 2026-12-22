@@ -87,7 +87,9 @@ export default async function GuideArticlePage({ params }) {
   const fullText = [
     article.content?.intro || '',
     ...(article.content?.sections?.map((s) => s.body) || []),
-  ].join(' ')
+  ]
+    .join(' ')
+    .replace(/```chart[\s\S]*?```/g, '')
 
   const articleJsonLd = {
     '@context': 'https://schema.org',

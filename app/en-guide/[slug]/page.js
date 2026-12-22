@@ -80,6 +80,7 @@ export default async function GlobalGuideArticlePage({ params }) {
   const related = getRelatedGlobalArticles(article.slug, 3)
   const words = [article.content.intro, ...article.content.sections.map((s) => s.body)]
     .join(' ')
+    .replace(/```chart[\s\S]*?```/g, '')
     .split(/\s+/)
     .filter(Boolean).length
   const readingMinutes = Math.max(3, Math.round(words / 220))
