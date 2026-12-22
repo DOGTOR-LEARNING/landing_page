@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LayoutDashboard, Megaphone, Mail, ClipboardList, Users, ShieldCheck, Settings, LogOut, ReceiptText, MessagesSquare, Bot, ListTodo, BookOpen, PawPrint, Bell, ArrowUpRight, Menu, X, ChevronRight, Blocks, MonitorPlay, Gift, FileBarChart, PanelLeftClose, ListChecks, PanelLeftOpen } from 'lucide-react'
+import { LayoutDashboard, Megaphone, Mail, ClipboardList, Users, ShieldCheck, Settings, LogOut, ReceiptText, MessagesSquare, Bot, ListTodo, BookOpen, PawPrint, Bell, ArrowUpRight, Menu, X, ChevronRight, Blocks, MonitorPlay, Gift, FileBarChart, ListChecks, ChevronLeft } from 'lucide-react'
 import styles from './admin.module.css'
 
 const AdminContext = createContext(null)
@@ -12,30 +12,31 @@ export const useAdmin = () => useContext(AdminContext)
 // (remembered per browser) and, until it is touched, is open only while one of its pages shows.
 export const NAV_GROUPS = [
   { key: 'home', title: null },
-  { key: 'company', title: '公司管理' },
-  { key: 'dogtor', title: 'Dogtor App 管理' },
-  { key: 'projects', title: '其他專案' },
+  { key: 'company', title: '公司管理', short: '公司' },
+  { key: 'dogtor', title: 'Dogtor App 管理', short: 'App' },
+  { key: 'projects', title: '其他專案', short: '專案' },
   { key: 'account', title: null },
 ]
+// `short` is the label under the icon when the sidebar is collapsed: keep it within 4 characters.
 export const NAV = [
-  { href: '/admin', group: 'home', title: '工作總覽', icon: LayoutDashboard, permission: 'admin.access', desc: '從這裡開始今天的工作' },
-  { href: '/admin/todos', group: 'company', title: '待辦', icon: ListTodo, permission: 'todos.view', desc: '討論後的待辦、負責人與期限，Team Lead 也會幫忙更新' },
-  { href: '/admin/ai-team', group: 'company', title: 'AI Team', icon: MessagesSquare, permission: 'chat.view', desc: '和夥伴、AI 角色一起討論，@Finance 就能請 AI 回覆' },
-  { href: '/admin/finance', group: 'company', title: '財務報帳', icon: ReceiptText, permission: 'finance.view', desc: '說明＋收據交給 AI 記帳，自動存 Drive、寫 Notion；每月收入由 AI 整理' },
-  { href: '/admin/reports', group: 'company', title: '內部報表', icon: FileBarChart, permission: 'admin.access', roles: ['super_admin', 'admin'], internal: true, desc: '估值、投入與營運盤點等股東層級報表，只有管理員看得到' },
-  { href: '/admin/team/users', group: 'company', title: '員工管理', icon: Users, permission: 'users.view', desc: '讓每位夥伴都有自己的工作入口' },
-  { href: '/admin/team/roles', group: 'company', title: '角色與權限', icon: ShieldCheck, permission: 'users.view', desc: '清楚掌握團隊的功能存取範圍' },
-  { href: '/admin/team/modules', group: 'company', title: '功能模組負責人', icon: Blocks, permission: 'admin.access', internal: true, desc: '我們有哪些功能模組、用了哪些技術、由誰負責' },
-  { href: '/admin/ai-team/agents', group: 'company', title: 'AI 角色與用量', icon: Bot, permission: 'agents.view', desc: '調整 AI 角色設定，查看使用次數與費用' },
-  { href: '/admin/push', group: 'dogtor', title: '系統廣播', icon: Megaphone, permission: 'push.view', desc: '讓重要消息，準時抵達每一位用戶' },
-  { href: '/admin/email', group: 'dogtor', title: '指定用戶通知', icon: Mail, permission: 'push.view', desc: '把合適的消息，傳給需要的人' },
-  { href: '/admin/announcements', group: 'dogtor', title: 'App 公告', icon: ClipboardList, permission: 'announcements.view', desc: '管理公告、發布狀態與版本更新' },
-  { href: '/admin/knowledge', group: 'dogtor', title: 'AI 知識庫', icon: BookOpen, permission: 'knowledge.view', desc: '汪汪題與 LINE 回答產品問題時依據的文件，存檔一分鐘內生效' },
-  { href: '/admin/nest', group: 'dogtor', title: '寵物窩', icon: PawPrint, permission: 'nest.manage', desc: '寵物、擺件、背景、留言貼圖的目錄與上下架，以及客服補發' },
-  { href: '/admin/house-ads', group: 'dogtor', title: '自家廣告', icon: MonitorPlay, permission: ['ads.view', 'ads.manage', 'ads.submit'], desc: '用自己的影片和 banner 取代部分 AdMob 廣告，可指定地區與年級；廣告商在這裡送審' },
-  { href: '/admin/gifts', group: 'dogtor', title: '捐贈配對', icon: Gift, permission: 'grants.view', desc: '民眾捐出的 Pro 授權碼，配對給需要的學生後自動感謝捐贈人' },
-  { href: '/admin/onigiri-todos', group: 'projects', title: '飯糰待辦', icon: ListChecks, permission: 'onigiri.todos', desc: '飯糰 App 團隊的待辦、負責人與期限，只有飯糰團隊成員和超級管理員看得到' },
-  { href: '/admin/settings', group: 'account', title: '帳號設定', icon: Settings, permission: 'admin.access', desc: '管理你的個人登入密碼' },
+  { href: '/admin', group: 'home', title: '工作總覽', short: '總覽', icon: LayoutDashboard, permission: 'admin.access', desc: '從這裡開始今天的工作' },
+  { href: '/admin/todos', group: 'company', title: '待辦', short: '待辦', icon: ListTodo, permission: 'todos.view', desc: '討論後的待辦、負責人與期限，Team Lead 也會幫忙更新' },
+  { href: '/admin/ai-team', group: 'company', title: 'AI Team', short: 'AI Team', icon: MessagesSquare, permission: 'chat.view', desc: '和夥伴、AI 角色一起討論，@Finance 就能請 AI 回覆' },
+  { href: '/admin/finance', group: 'company', title: '財務報帳', short: '報帳', icon: ReceiptText, permission: 'finance.view', desc: '說明＋收據交給 AI 記帳，自動存 Drive、寫 Notion；每月收入由 AI 整理' },
+  { href: '/admin/reports', group: 'company', title: '內部報表', short: '報表', icon: FileBarChart, permission: 'admin.access', roles: ['super_admin', 'admin'], internal: true, desc: '估值、投入與營運盤點等股東層級報表，只有管理員看得到' },
+  { href: '/admin/team/users', group: 'company', title: '員工管理', short: '員工', icon: Users, permission: 'users.view', desc: '讓每位夥伴都有自己的工作入口' },
+  { href: '/admin/team/roles', group: 'company', title: '角色與權限', short: '權限', icon: ShieldCheck, permission: 'users.view', desc: '清楚掌握團隊的功能存取範圍' },
+  { href: '/admin/team/modules', group: 'company', title: '功能模組負責人', short: '模組', icon: Blocks, permission: 'admin.access', internal: true, desc: '我們有哪些功能模組、用了哪些技術、由誰負責' },
+  { href: '/admin/ai-team/agents', group: 'company', title: 'AI 角色與用量', short: 'AI 角色', icon: Bot, permission: 'agents.view', desc: '調整 AI 角色設定，查看使用次數與費用' },
+  { href: '/admin/push', group: 'dogtor', title: '系統廣播', short: '廣播', icon: Megaphone, permission: 'push.view', desc: '讓重要消息，準時抵達每一位用戶' },
+  { href: '/admin/email', group: 'dogtor', title: '指定用戶通知', short: '用戶通知', icon: Mail, permission: 'push.view', desc: '把合適的消息，傳給需要的人' },
+  { href: '/admin/announcements', group: 'dogtor', title: 'App 公告', short: '公告', icon: ClipboardList, permission: 'announcements.view', desc: '管理公告、發布狀態與版本更新' },
+  { href: '/admin/knowledge', group: 'dogtor', title: 'AI 知識庫', short: '知識庫', icon: BookOpen, permission: 'knowledge.view', desc: '汪汪題與 LINE 回答產品問題時依據的文件，存檔一分鐘內生效' },
+  { href: '/admin/nest', group: 'dogtor', title: '寵物窩', short: '寵物窩', icon: PawPrint, permission: 'nest.manage', desc: '寵物、擺件、背景、留言貼圖的目錄與上下架，以及客服補發' },
+  { href: '/admin/house-ads', group: 'dogtor', title: '自家廣告', short: '廣告', icon: MonitorPlay, permission: ['ads.view', 'ads.manage', 'ads.submit'], desc: '用自己的影片和 banner 取代部分 AdMob 廣告，可指定地區與年級；廣告商在這裡送審' },
+  { href: '/admin/gifts', group: 'dogtor', title: '捐贈配對', short: '捐贈', icon: Gift, permission: 'grants.view', desc: '民眾捐出的 Pro 授權碼，配對給需要的學生後自動感謝捐贈人' },
+  { href: '/admin/onigiri-todos', group: 'projects', title: '飯糰待辦', short: '飯糰待辦', icon: ListChecks, permission: 'onigiri.todos', desc: '飯糰 App 團隊的待辦、負責人與期限，只有飯糰團隊成員和超級管理員看得到' },
+  { href: '/admin/settings', group: 'account', title: '帳號設定', short: '設定', icon: Settings, permission: 'admin.access', desc: '管理你的個人登入密碼' },
 ]
 
 /**
@@ -53,6 +54,7 @@ export const adminHome = user => isAdvertiserOnly(user) ? '/admin/house-ads' : i
 const advertiserAdsPage = {
   ...NAV.find(item => item.href === '/admin/house-ads'),
   title: '我的廣告',
+  short: '我的廣告',
   desc: '提交廣告素材，查看審核進度與投放成效。',
 }
 const advertiserNav = [advertiserAdsPage, NAV.find(item => item.href === '/admin/settings')]
@@ -127,7 +129,7 @@ export default function AdminWorkspace({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
-  // Desktop only: the sidebar folds into an icon rail. Remembered per browser.
+  // Desktop only: the sidebar folds into a narrow rail of icons with short labels. Remembered per browser.
   const [collapsed, setCollapsed] = useState(false)
   const [serviceError, setServiceError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
@@ -232,25 +234,27 @@ export default function AdminWorkspace({ children }) {
           {NAV_GROUPS.map(group => {
             const items = navigation.filter(item => (item.group || 'home') === group.key && permits(user, item.permission, item))
             if (!items.length) return null
-            const link = ({ href, title, icon: Icon }) => <Link key={href} href={href} title={collapsed ? title : undefined} className={`${styles.navItem} ${pathname === href ? styles.navActive : ''}`} aria-current={pathname === href ? 'page' : undefined}><Icon size={19} /><span>{title}</span>{pathname === href && <ChevronRight size={16} />}</Link>
+            const link = ({ href, title, short, icon: Icon }) => <Link key={href} href={href} title={collapsed ? title : undefined} className={`${styles.navItem} ${pathname === href ? styles.navActive : ''}`} aria-current={pathname === href ? 'page' : undefined}><Icon size={19} /><span className={styles.fullLabel}>{title}</span><span className={styles.shortLabel}>{short}</span>{pathname === href && <ChevronRight size={16} />}</Link>
             // Advertisers and 飯糰成員 have two pages: no sections to fold.
             if (!group.title || advertiser || onigiri) return <div key={group.key} className={group.key === 'account' ? styles.navAccount : styles.navGroupItems}>{items.map(link)}</div>
-            const open = collapsed || (openGroups[group.key] ?? items.some(item => item.href === pathname))
+            const open = (collapsed && !mobileOpen) || (openGroups[group.key] ?? items.some(item => item.href === pathname))
             return <div key={group.key} className={styles.navGroup}>
-              <button type="button" className={styles.navGroupHead} onClick={() => toggleGroup(group.key, open)} aria-expanded={open}>
-                <span>{group.title}</span><ChevronRight size={14} className={open ? styles.navGroupOpen : ''} />
+              <button type="button" className={styles.navGroupHead} onClick={() => { if (!collapsed || mobileOpen) toggleGroup(group.key, open) }} aria-expanded={open}>
+                <span className={styles.fullLabel}>{group.title}</span><span className={styles.shortLabel}>{group.short}</span><ChevronRight size={14} className={open ? styles.navGroupOpen : ''} />
               </button>
               {open && <div className={styles.navGroupItems}>{items.map(link)}</div>}
             </div>
           })}
         </nav>
         <div className={styles.sidebarFoot}>
-          <Link href="/" className={styles.websiteLink} title={collapsed ? '前往 Dogtor 官網' : undefined}><span>前往 Dogtor 官網</span><ArrowUpRight size={16} /></Link>
-          <div className={styles.profile}><span className={styles.avatar}>{user.display_name.slice(0, 1)}</span><div><strong>{user.display_name}</strong><span>{roleLabel}</span></div><button onClick={logout} disabled={loggingOut} aria-label="登出" title="登出"><LogOut size={18} /></button></div>
+          <Link href="/" className={styles.websiteLink} title={collapsed ? '前往 Dogtor 官網' : undefined}><span className={styles.fullLabel}>前往 Dogtor 官網</span><span className={styles.shortLabel}>官網</span><ArrowUpRight size={16} /></Link>
+          <div className={styles.profile}><span className={styles.avatar}>{user.display_name.slice(0, 1)}</span><div><strong>{user.display_name}</strong><span>{roleLabel}</span></div><button onClick={logout} disabled={loggingOut} aria-label="登出" title="登出"><LogOut size={18} /><span className={styles.shortLabel}>登出</span></button></div>
         </div>
       </aside>
+      {/* Outside the aside, whose scrolling would clip a button sitting on its edge. */}
+      <button type="button" className={styles.collapseToggle} onClick={toggleCollapsed} aria-label={collapsed ? '展開側欄' : '收合側欄'} title={collapsed ? '展開側欄' : '收合側欄'} aria-expanded={!collapsed}>{collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}</button>
       <div className={styles.workArea}>
-        <header className={styles.topbar}><div><button className={styles.mobileMenu} onClick={() => setMobileOpen(true)} aria-label="開啟導航"><Menu size={21} /></button><button className={styles.collapseToggle} onClick={toggleCollapsed} aria-label={collapsed ? '展開側欄' : '收合側欄'} title={collapsed ? '展開側欄' : '收合側欄'} aria-expanded={!collapsed}>{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button><span>{workspaceTitle}</span><ChevronRight size={14} /><strong>{heading.title}</strong></div>{!advertiser && <div className={styles.topbarRight}><span className={styles.internalBadge}><span />內部管理系統</span><NotificationBell /></div>}</header>
+        <header className={styles.topbar}><div><button className={styles.mobileMenu} onClick={() => setMobileOpen(true)} aria-label="開啟導航"><Menu size={21} /></button><span>{workspaceTitle}</span><ChevronRight size={14} /><strong>{heading.title}</strong></div>{!advertiser && <div className={styles.topbarRight}><span className={styles.internalBadge}><span />內部管理系統</span><NotificationBell /></div>}</header>
         <main className={`${styles.workMain} ${knowledge ? styles.knowledgeMain : ''}`} id="admin-content">
           {((!knowledge && pathname !== '/admin') || !allowed) && <div className={styles.pageHeading}><div><p className={styles.eyebrow}>DOGTOR / WORKSPACE</p><h1>{heading.title}</h1><p>{heading.desc}</p></div><span className={styles.dateLabel}>{new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())}</span></div>}
           {serviceError && <p role="alert" className={styles.loginError}>{serviceError}</p>}

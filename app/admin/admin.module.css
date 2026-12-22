@@ -1656,25 +1656,35 @@
 
 .workMain.knowledgeMain { max-width: none; }
 
-/* ===== 桌機側欄收合：只剩圖示的窄欄（手機仍用抽屜） ===== */
-.collapseToggle { display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ws-muted); cursor: pointer; padding: 6px; margin-left: -6px; border-radius: 8px; transition: background .15s, color .15s; }
-.collapseToggle:hover { background: var(--ws-card-blue); color: var(--ws-text); }
+/* ===== 桌機側欄收合：圖示＋短名稱的窄欄（手機仍用抽屜） ===== */
+.shortLabel { display: none; }
+/* A round handle on the sidebar's right edge, halfway down the screen. */
+.collapseToggle { position: fixed; left: 248px; top: 50%; transform: translate(-50%, -50%); z-index: 41; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--ws-line); border-radius: 50%; background: #fff; color: var(--ws-brand); box-shadow: 0 2px 8px rgba(16,32,49,.18); cursor: pointer; transition: left .2s ease, background .15s, color .15s; }
+.collapseToggle::before { content: ''; position: absolute; inset: -8px; }
+.collapseToggle:hover { background: var(--ws-orange); color: #fff; }
+.collapseToggle:focus-visible { outline: 2px solid var(--ws-orange); outline-offset: 2px; }
 .sidebar, .workArea { transition: width .2s ease, margin-left .2s ease, padding .2s ease; }
+@media (max-width: 1100px) { .collapseToggle { left: 224px; } }
 @media (min-width: 761px) {
-  .collapsed .sidebar { width: 76px; padding-inline: 12px; overflow-x: hidden; }
-  .collapsed .workArea { margin-left: 76px; }
+  .collapsed .sidebar { width: 88px; padding-inline: 8px; overflow-x: hidden; scrollbar-width: none; }
+  .collapsed .workArea { margin-left: 88px; }
+  .collapsed .collapseToggle { left: 88px; }
+  .collapsed .fullLabel { display: none; }
+  .collapsed .shortLabel { display: block; flex: none; font-size: 11px; line-height: 1.2; white-space: nowrap; }
   .collapsed .brand { justify-content: center; }
-  .collapsed .brand img:nth-child(2), .collapsed .brandCaption { display: none; }
+  .collapsed .brand img:nth-child(2), .collapsed .brandCaption, .collapsed .navLabel { display: none; }
   .collapsed .brand img:first-child { height: 14px; }
-  .collapsed .navLabel { visibility: hidden; margin-inline: 0; }
-  .collapsed .navGroupHead { visibility: hidden; height: 1px; padding: 0; overflow: hidden; }
-  .collapsed .navGroup { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
-  .collapsed .navItem { justify-content: center; padding-inline: 0; }
-  .collapsed .navItem span, .collapsed .navItem svg + span + svg { display: none; }
-  .collapsed .websiteLink { justify-content: center; margin-inline: 0; }
-  .collapsed .websiteLink span { display: none; }
+  .collapsed .navList { margin-top: 20px; }
+  .collapsed .navGroup { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); }
+  .collapsed .navGroupHead { justify-content: center; padding: 2px 0; cursor: default; pointer-events: none; }
+  .collapsed .navGroupHead svg { display: none; }
+  .collapsed .navGroupItems { gap: 2px; }
+  .collapsed .navItem { flex-direction: column; justify-content: center; gap: 4px; padding: 7px 0; }
+  .collapsed .navItem span + svg { display: none; }
+  .collapsed .websiteLink { flex-direction: column-reverse; justify-content: center; gap: 4px; margin-inline: 0; }
   .collapsed .profile { flex-direction: column; padding-inline: 0; }
   .collapsed .profile > div { display: none; }
+  .collapsed .profile button { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 }
 @media (max-width: 760px) { .collapseToggle { display: none; } }
 
