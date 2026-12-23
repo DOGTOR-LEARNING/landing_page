@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useMessages } from '@/components/LocaleProvider'
 import AnimatedIcon from '@/components/AnimatedIcons'
-import { trackEvent } from '@/lib/analytics'
+import { identifyLineParent, trackEvent } from '@/lib/analytics'
 import styles from '../page.module.css'
 
 const LIFF_ID = process.env.NEXT_PUBLIC_LIFF_ID
@@ -51,6 +51,7 @@ export default function ManageSubscription() {
 
         const profile = await liff.getProfile()
         setLineUserId(profile.userId)
+        identifyLineParent(profile.userId)
         setLiffReady(true)
       } catch (err) {
         console.error('LIFF init error:', err)

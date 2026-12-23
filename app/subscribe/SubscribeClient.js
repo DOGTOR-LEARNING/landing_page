@@ -6,7 +6,7 @@ import Script from 'next/script'
 import { useLocale, useMessages } from '@/components/LocaleProvider'
 import AnimatedIcon from '@/components/AnimatedIcons'
 import Header from '@/components/Header'
-import { trackSubscribeClick, trackEvent } from '@/lib/analytics'
+import { identifyLineParent, trackSubscribeClick, trackEvent } from '@/lib/analytics'
 import { findPromo, promoView as getPromoView } from '@/lib/promoCodes'
 import styles from './page.module.css'
 
@@ -94,6 +94,7 @@ export default function SubscribeClient({ previewMode = false }) {
 
         const profile = await liff.getProfile()
         setLineUserId(profile.userId)
+        identifyLineParent(profile.userId)
 
         const pendingRedirect = localStorage.getItem('liff_redirect')
         if (pendingRedirect && pendingRedirect !== window.location.pathname) {
