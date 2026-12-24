@@ -4,7 +4,12 @@ import { X, GitCommitHorizontal, RotateCcw, ExternalLink } from 'lucide-react'
 import { adminFetch } from '../AdminWorkspace'
 import styles from '../admin.module.css'
 import page from './todos.module.css'
-import { ago } from './NotionDialog'
+
+function ago(iso) {
+  if (!iso) return '尚未同步'
+  const minutes = Math.round((Date.now() - new Date(iso + (iso.endsWith('Z') ? '' : 'Z')).getTime()) / 60000)
+  return minutes < 1 ? '剛剛' : minutes < 60 ? `${minutes} 分鐘前` : minutes < 1440 ? `${Math.round(minutes / 60)} 小時前` : `${Math.round(minutes / 1440)} 天前`
+}
 
 async function api(url, options) {
   const response = await adminFetch(url, options)

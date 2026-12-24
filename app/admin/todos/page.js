@@ -2,11 +2,10 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { Plus, Bot, CalendarDays, Hash, X, RotateCcw, Play, Check, RefreshCw, ExternalLink, CloudOff, GitCommitHorizontal, BellRing } from 'lucide-react'
+import { Plus, Bot, CalendarDays, Hash, X, RotateCcw, Play, Check, GitCommitHorizontal, BellRing } from 'lucide-react'
 import { adminFetch, useAdmin } from '../AdminWorkspace'
 import styles from '../admin.module.css'
 import page from './todos.module.css'
-import NotionDialog, { ago } from './NotionDialog'
 import CommitDialog from './CommitDialog'
 import ReminderDialog from './ReminderDialog'
 import ContributionReview from './ContributionReview'
@@ -75,9 +74,6 @@ function TodosPage() {
   const [showCancelled, setShowCancelled] = useState(false)
   const [editing, setEditing] = useState(null)
   const [message, setMessage] = useState('')
-  const [notion, setNotion] = useState(null)
-  const [notionOpen, setNotionOpen] = useState(false)
-  const [syncing, setSyncing] = useState(false)
   const [commitsOpen, setCommitsOpen] = useState(false)
   const [remindersOpen, setRemindersOpen] = useState(false)
   const [dragId, setDragId] = useState(null)
@@ -148,23 +144,6 @@ function TodosPage() {
       }
     }).catch(() => {})
   }, [todos, view, load])
-  // With Notion connected, pull its edits when the board opens and every minute while it stays open.
-  const syncNotion = useCallback(async (quiet = true) => {
-    setSyncing(true)
-    try {
-      const data = (await api('/api/admin/todos/notion/sync', { method: 'POST' })).data
-      setNotion(data.status)
-      if (data.pulled.imported || data.pulled.updated || data.pulled.removed || data.pushed.created) await load()
-    } catch (e) { if (!quiet) setMessage(e.message) } finally { setSyncing(false) }
-  }, [load])
-  useEffect(() => {
-    let timer
-    api('/api/admin/todos/notion').then(d => {
-      setNotion(d.data)
-      if (d.data.connected) { syncNotion(); timer = setInterval(syncNotion, 60000) }
-    }).catch(() => {})
-    return () => clearInterval(timer)
-  }, [syncNotion])
   // A link to /admin/todos?todo=<id> (bell, push, another page) opens that to-do once, then drops
   // the parameter: left in the URL, every 15-second reload reopened the dialog after it was closed.
   const openedLink = useRef(null)
@@ -246,12 +225,6 @@ function TodosPage() {
       <div className={styles.langTabs}>{FOCUS.map(([value, label]) => <button key={value} title={FOCUS_HINT[value] || ''} className={`${styles.langTab} ${focus === value ? styles.langTabActive : ''}`} onClick={() => setFocus(value)}>{label}</button>)}</div>
       <span className={page.summary}>{open.length} 件未完成{openPoints > 0 && ` · 預估 ${openPoints} 小時`}{overdueCount > 0 && <> · <span className={page.overdue}>{overdueCount} 件逾期</span></>}</span>
       <label className={page.check}><input type="checkbox" checked={showCancelled} onChange={e => setShowCancelled(e.target.checked)} />顯示已取消</label>
-      {notion && (notion.connected
-        ? <button className={page.notionChip} onClick={() => setNotionOpen(true)} title={notion.last_error || ''}>
-          <span className={notion.last_error ? page.dotError : page.dotOk} />Notion · {syncing ? '同步中…' : ago(notion.last_pull_at)}
-          <RefreshCw size={13} className={syncing ? page.spin : ''} onClick={e => { e.stopPropagation(); syncNotion(false) }} aria-label="立即同步" />
-        </button>
-        : canManage && <button className={page.notionChip} onClick={() => setNotionOpen(true)}><CloudOff size={13} />連接 Notion</button>)}
       <button className={page.notionChip} onClick={() => setRemindersOpen(true)} title="每天提醒你和團隊還沒完成的待辦"><BellRing size={14} />提醒設定</button>
       {canManage && <button className={page.notionChip} onClick={() => setCommitsOpen(true)} title="Team Lead 讀最近的 commit，關閉已經做完的待辦"><GitCommitHorizontal size={14} />從 commit 檢查</button>}
       {canManage && <button className={styles.btnPrimary} onClick={() => setEditing({ ...EMPTY })}><Plus size={16} />新增待辦</button>}
@@ -285,7 +258,7 @@ function TodosPage() {
               draggable={draggable} onDragStart={draggable ? e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(t.id)); setDragId(t.id) } : undefined}
               onDragEnd={() => { setDragId(null); setDropOn(null) }}>
               <div className={page.cardTop}><span className={page.id}>#{t.id}</span>{t.priority !== 'normal' && <span className={`${page.priority} ${page[t.priority]}`}>{PRIORITY[t.priority]}</span>}{t.estimate_points ? <span className={page.points} title={t.estimate_source === 'ai' ? `AI 預估：${t.estimate_reason || ''}` : '手動設定預估工時'}>{t.estimate_source === 'ai' && <Bot size={11} />}{t.estimate_points} 小時</span>
-                : isOpen(t) && <span className={page.pointsPending} title="AI 稍後會預估工時，也可以手動設定">估工時中</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}{t.notion_url && <a className={page.notion} href={t.notion_url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} title={t.notion_pending ? '還沒寫入 Notion，稍後會自動同步' : '在 Notion 打開'}>N{t.notion_pending ? '…' : ''}</a>}</div>
+                : isOpen(t) && <span className={page.pointsPending} title="AI 稍後會預估工時，也可以手動設定">估工時中</span>}{t.created_by_ai && <span className={page.ai}><Bot size={11} />AI 建立</span>}{t.status === 'cancelled' && <span className={page.priority}>已取消</span>}</div>
               <h3>{t.title}</h3>
               <div className={page.meta}>
                 {t.steps?.length ? <Owners todo={t} colors={colors} />
@@ -306,8 +279,6 @@ function TodosPage() {
     {todoDialog}
     {remindersOpen && <ReminderDialog canManage={canManage} onClose={() => setRemindersOpen(false)} />}
     {commitsOpen && <CommitDialog canManage={canManage} onClose={() => setCommitsOpen(false)} onChanged={load} />}
-    {notionOpen && <NotionDialog people={people} canManage={canManage} onClose={() => setNotionOpen(false)}
-      onSynced={async () => { setNotion((await api('/api/admin/todos/notion')).data); await load() }} />}
   </>
 }
 
@@ -335,7 +306,7 @@ function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved, todos, c
     e.preventDefault()
     if (todo.start_date && todo.due_date && todo.start_date > todo.due_date) { setError('開始日不能晚於期限'); return }
     setBusy(true); setError('')
-    // A Notion-only assignee stays as it is unless someone else is picked.
+    // A legacy Notion-only assignee stays as it is unless someone else is picked.
     const keepExternal = (todo.assignee || '').startsWith('external:')
     const body = { title: todo.title, description: todo.description || null, status: todo.status, priority: todo.priority, due_date: todo.due_date || null, start_date: todo.start_date || null, ...(keepExternal ? {} : assigneeFields(todo.assignee || '')) }
     // Points are sent only when changed here: resending an AI estimate would turn it into a manual one.
@@ -367,7 +338,7 @@ function TodoDialog({ todo, setTodo, people, areas, canManage, onSaved, todos, c
   return <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="todo-title"><form className={`${styles.modal} ${styles.employeeModal}`} onSubmit={submit}>
     <button type="button" className={styles.modalClose} onClick={() => setTodo(null)} aria-label="關閉"><X size={18} /></button>
     <h2 id="todo-title">{todo.id ? `待辦 #${todo.id}` : '新增待辦'}</h2>
-    {todo.id && <p className={styles.hint}>由 {todo.created_by || '—'} 建立{todo.room_id && <> · 來自 <Link href={`/admin/ai-team?room=${todo.room_id}&message=${todo.source_message_id || ''}`}>#{todo.room_name}</Link></>}{todo.notion_url && <> · <a href={todo.notion_url} target="_blank" rel="noreferrer">在 Notion 打開 <ExternalLink size={12} /></a></>}</p>}
+    {todo.id && <p className={styles.hint}>由 {todo.created_by || '—'} 建立{todo.room_id && <> · 來自 <Link href={`/admin/ai-team?room=${todo.room_id}&message=${todo.source_message_id || ''}`}>#{todo.room_name}</Link></>}</p>}
     <fieldset className={styles.form} disabled={disabled} style={{ border: 0 }}>
       <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-name">標題</label><input id="todo-name" className={styles.input} required maxLength={200} value={todo.title} onChange={e => setTodo({ ...todo, title: e.target.value })} /></div>
       <div className={styles.fieldGroup}><label className={styles.label} htmlFor="todo-desc">說明</label><textarea id="todo-desc" className={styles.textarea} rows={3} maxLength={4000} value={todo.description || ''} onChange={e => setTodo({ ...todo, description: e.target.value })} /></div>
