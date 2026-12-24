@@ -40,6 +40,7 @@
 .details dt { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #1c64a8; }
 .details dd { margin: 2px 0 14px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
 .details a { color: inherit; }
+.addressPart { display: block; }
 
 .dog { position: absolute; right: 12px; bottom: 14px; width: 108px; height: auto; }
 
@@ -75,3 +76,10 @@
 .secondary { padding: 8px; color: #1c64a8; font-size: 15px; font-weight: 600; text-align: center; }
 
 .tabs button:focus-visible, .save:focus-visible, .secondary:focus-visible { outline: 3px solid #f3a72e; outline-offset: 2px; }
+
+@media (max-width: 374px) {
+  .card { padding-inline: 20px; }
+  .tagline { font-size: 13px; }
+  .details { padding-right: 72px; }
+  .dog { width: 80px; }
+}

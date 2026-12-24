@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { getTeamCard } from '@/lib/teamCards'
+import { WEBSITE, getTeamCard } from '@/lib/teamCards'
 import BusinessCard from '../BusinessCard'
 import styles from '../card.module.css'
 
@@ -19,7 +19,7 @@ export default async function CardPage({ params }) {
     <main className={styles.page}>
       <BusinessCard card={card} />
       <a className={styles.save} href={`/card/${card.slug}/contact.vcf`}>儲存到手機聯絡人</a>
-      <a className={styles.secondary} href="https://dogtor.superb-tutor.com">認識 Dogtor 逗課</a>
+      <a className={styles.secondary} href={WEBSITE}>前往超棒軟體官網</a>
     </main>
   )
 }

@@ -12,7 +12,7 @@ export default function BusinessCard({ card }) {
         <dt>EMAIL</dt>
         <dd><a href={`mailto:${card.email}`}>{card.email}</a></dd>
         <dt>ADDRESS</dt>
-        <dd>{CARD_ADDRESS}</dd>
+        <dd>{CARD_ADDRESS.map((part) => <span key={part} className={styles.addressPart}>{part}</span>)}</dd>
       </dl>
       <img className={styles.dog} src="/card/dogtor.webp" alt="" />
     </article>
