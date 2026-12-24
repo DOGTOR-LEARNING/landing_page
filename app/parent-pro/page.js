@@ -14,7 +14,8 @@ import LineCtaButton from '@/components/LineCtaButton'
 import { ParentDemoSection } from '@/components/demo/DemoSections'
 import styles from './page.module.css'
 
-const PARENT_SLIDES = [1, 2, 3, 4, 5, 6, 7, 8]
+// 第 8 張圖上寫著舊的優惠價，換圖之前先不放
+const PARENT_SLIDES = [1, 2, 3, 4, 5, 6, 7]
 
 export default function ParentPro() {
   const m = useMessages()

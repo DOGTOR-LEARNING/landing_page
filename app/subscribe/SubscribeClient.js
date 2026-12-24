@@ -304,13 +304,15 @@ export default function SubscribeClient({ previewMode = false }) {
 
         {/* 標價跟 parent-pro 同步：原價劃掉、顯示特價；帶有效優惠碼時再打 9 折。
             優惠碼要在結帳前就看得到，否則家長要到 Paddle 視窗裡才發現有折扣。 */}
-        <p className={styles.promoNotice}>
-          {promoView
-            ? promoView.event
-              ? sub.promoEventNotice(promoView)
-              : sub.promoNotice(promoView)
-            : pp.promoNotice}
-        </p>
+        {(promoView || pp.promoNotice) && (
+          <p className={styles.promoNotice}>
+            {promoView
+              ? promoView.event
+                ? sub.promoEventNotice(promoView)
+                : sub.promoNotice(promoView)
+              : pp.promoNotice}
+          </p>
+        )}
 
         <div className={styles.planGrid} role="radiogroup" aria-label={sub.choosePlan}>
           {PLANS.map((key) => {
@@ -331,14 +333,18 @@ export default function SubscribeClient({ previewMode = false }) {
                   trackEvent('subscribe_plan_toggle', { plan: key })
                 }}
               >
-                <span className={isMonthly ? styles.planBadgeSale : styles.planBadgeSave}>
-                  {badge}
-                </span>
+                {badge && (
+                  <span className={isMonthly ? styles.planBadgeSale : styles.planBadgeSave}>
+                    {badge}
+                  </span>
+                )}
                 <span className={styles.planRadio} aria-hidden="true" />
                 <span className={styles.planName}>{isMonthly ? pp.monthlyPlan : pp.yearlyPlan}</span>
-                <span className={styles.planPriceOriginal}>
-                  {isMonthly ? pp.monthlyOriginalPrice : pp.yearlyOriginalPrice}
-                </span>
+                {(isMonthly ? pp.monthlyOriginalPrice : pp.yearlyOriginalPrice) && (
+                  <span className={styles.planPriceOriginal}>
+                    {isMonthly ? pp.monthlyOriginalPrice : pp.yearlyOriginalPrice}
+                  </span>
+                )}
                 <span className={styles.planPrice}>
                   {promoDiscountId
                     ? (isMonthly ? sub.promoMonthlyPrice(promoView) : sub.promoYearlyPrice(promoView))
