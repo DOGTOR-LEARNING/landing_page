@@ -201,6 +201,26 @@
   }
 }
 
+/* 次要行動：往下捲到互動 demo */
+.tryLink {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-white);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-orange);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@media (min-width: 768px) {
+  .tryLink {
+    align-self: flex-start;
+  }
+}
+
 /* 按鈕本體已抽到 components/LineCtaButton；這裡只留首頁專屬的版面覆寫
    （首頁 hero 在桌機是靠左對齊，不是置中） */
 @media (min-width: 768px) {
@@ -627,23 +647,8 @@
 }
 
 .youtubeWrapper {
-  display: flex;
-  justify-content: center;
-}
-
-.youtubeEmbed {
-  width: 315px;
-  height: 560px;
-  border: none;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-}
-
-@media (max-width: 480px) {
-  .youtubeEmbed {
-    width: 270px;
-    height: 480px;
-  }
+  width: min(315px, 80vw);
+  margin: 0 auto;
 }
 
 /* Parent Pro Section */
@@ -662,42 +667,6 @@
   max-width: 700px;
   margin: 0 auto;
   text-align: center;
-}
-
-.parentProContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.parentProBadge {
-  display: inline-block;
-  padding: 0.5rem 1rem;
-  background: linear-gradient(135deg, var(--accent-orange) 0%, var(--accent-orange-light) 100%);
-  color: var(--text-white);
-  border-radius: 2rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  box-shadow: 0 2px 4px rgba(16, 32, 49, 0.2);
-}
-
-.parentProTitle {
-  font-size: 2rem;
-  color: var(--text-white);
-}
-
-@media (min-width: 768px) {
-  .parentProTitle {
-    font-size: 2.5rem;
-  }
-}
-
-.parentProDesc {
-  font-size: 1.125rem;
-  color: rgba(255, 255, 255, 0.85);
-  line-height: 1.7;
-  margin-bottom: var(--space-md);
 }
 
 .parentProTrust {
@@ -788,10 +757,6 @@
 .parentProAuthorRole {
   font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.65);
-}
-
-.parentProCta {
-  text-align: center;
 }
 
 /* CTA Section */

@@ -1,0 +1,107 @@
+.section {
+  padding: 3rem 0;
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: center;
+}
+
+/* 手機先放標題與說明，再放 demo；demo 上方的說明只留重點，讓手機框早點出現 */
+.copy h2 {
+  margin-bottom: var(--space-sm);
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.lead {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  padding-left: var(--space-sm);
+  border-left: 3px solid var(--accent-orange);
+}
+
+.list h3 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.list p {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.95rem;
+}
+
+.badge {
+  display: inline-block;
+  margin-bottom: var(--space-sm);
+  padding: 0.35rem 1rem;
+  border: 1px solid rgba(6, 199, 85, 0.45);
+  border-radius: 99px;
+  background: rgba(6, 199, 85, 0.14);
+  color: #4fe08a;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.media {
+  min-width: 0;
+}
+
+.note {
+  text-wrap: balance;
+  max-width: 352px;
+  margin: var(--space-sm) auto 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+@media (min-width: 860px) {
+  .section {
+    padding: 5rem 0;
+  }
+
+  .layout {
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--space-2xl);
+  }
+
+  .reverse {
+    grid-template-columns: 1fr 1.15fr;
+  }
+
+  .reverse .copy {
+    order: 2;
+  }
+
+  .copy h2 {
+    font-size: 2.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+  }
+}

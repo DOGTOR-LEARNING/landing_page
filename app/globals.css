@@ -90,6 +90,28 @@ body {
   overflow-x: hidden;
 }
 
+/* 鍵盤操作時看得到焦點在哪；滑鼠點擊不受影響 */
+:focus-visible {
+  outline: 3px solid var(--accent-orange-light);
+  outline-offset: 3px;
+}
+
+/* 系統設定「減少動態效果」時，全站關掉循環動畫與平滑捲動 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* 容器 */
 .container {
   width: 100%;

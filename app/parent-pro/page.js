@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import Header from '@/components/Header'
@@ -11,9 +11,9 @@ import AnimatedIcon from '@/components/AnimatedIcons'
 import { trackCTAClick, trackPricingPlanClick } from '@/lib/analytics'
 import ParentProStickyCta from '@/components/ParentProStickyCta'
 import LineCtaButton from '@/components/LineCtaButton'
+import { ParentDemoSection } from '@/components/demo/DemoSections'
 import styles from './page.module.css'
 
-const DAILY_CARDS = [1, 2, 3, 4]
 const PARENT_SLIDES = [1, 2, 3, 4, 5, 6, 7, 8]
 
 export default function ParentPro() {
@@ -28,81 +28,6 @@ export default function ParentPro() {
     setPromo(findPromo(new URLSearchParams(window.location.search).get('discount')))
   }, [])
   const pv = getPromoView(promo, locale)
-  const dailyReportsRef = useRef(null)
-  const stageRef = useRef(null)
-  const cardsRef = useRef([])
-
-  useEffect(() => {
-    let rafId = 0
-    const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4)
-
-    const update = () => {
-      const section = dailyReportsRef.current
-      if (!section) return
-
-      const rect = section.getBoundingClientRect()
-      const total = section.offsetHeight - window.innerHeight
-      let p = 0
-      if (total > 0) {
-        p = Math.max(0, Math.min(1, -rect.top / total))
-      }
-
-      const N = DAILY_CARDS.length
-
-      cardsRef.current.forEach((card, i) => {
-        if (!card) return
-        
-        // Calculate relative progress for this card
-        const cp = p * (N - 1) - i
-        
-        let x = 0
-        let y = 0
-        let scale = 1
-        let opacity = 1
-        let zIndex = 10 - i
-        
-        if (cp <= 0) {
-          // Upcoming cards (stacked to the right)
-          const dist = -cp
-          x = dist * 40
-          y = dist * 15
-          scale = 1 - dist * 0.05
-          opacity = 1 - dist * 0.1
-        } else {
-          // Active & past cards (moving to the left non-linearly)
-          const easeCp = Math.min(1, cp)
-          const moveProgress = easeOutQuart(easeCp)
-          
-          x = -moveProgress * (card.offsetWidth * 1.5)
-          y = 0
-          scale = 1 + moveProgress * 0.05
-          opacity = 1 - moveProgress * 1.5
-        }
-        
-        card.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`
-        card.style.opacity = Math.max(0, opacity)
-        card.style.zIndex = zIndex
-      })
-    }
-
-    const onScroll = () => {
-      if (rafId) return
-      rafId = requestAnimationFrame(() => {
-        rafId = 0
-        update()
-      })
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    update()
-
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (rafId) cancelAnimationFrame(rafId)
-    }
-  }, [])
 
   return (
     <>
@@ -145,7 +70,7 @@ export default function ParentPro() {
                     width={320}
                     height={285}
                     className={styles.heroCorgiImg}
-                    priority
+                    preload
                   />
                 </div>
               </div>
@@ -208,7 +133,6 @@ export default function ParentPro() {
                   height={844}
                   className={styles.parentSlideImg}
                   sizes="(max-width: 768px) 68vw, 320px"
-                  priority={idx <= 2}
                 />
               </div>
             ))}
@@ -229,108 +153,45 @@ export default function ParentPro() {
             <p className={styles.storyDesc}>{pp.storyDesc}</p>
           </section>
 
-          {/* Section 1: Core Feature (LINE Reports) */}
-          <section
-            id="features"
-            ref={dailyReportsRef}
-            className={styles.dailyReportsSection}
+        </div>
+
+        {/* 核心功能：可以操作的 LINE 報告範例 */}
+        <ParentDemoSection id="features" location="parent_pro">
+          <Link
+            href={subscribeHref('monthly', promo)}
+            className={styles.heroCtaPrimary}
+            onClick={() => trackPricingPlanClick('monthly_demo')}
           >
-            <div className={styles.dailyReportsSticky}>
-              <div className={styles.dailyReportsLayout}>
-                <div className={styles.splitText}>
-                  <div className={`${styles.sectionBadge} ${styles.badgeGreen}`}>
-                    {pp.coreFeatureBadge}
-                  </div>
-                  <h2 className={styles.splitTitle}>{pp.coreFeatureTitle}</h2>
-                  <p className={styles.splitDesc}>{pp.coreFeatureDesc}</p>
-                </div>
-                <div ref={stageRef} className={styles.dailyCardsStage} aria-hidden="true">
-                  <div className={styles.dailyCardsStrip}>
-                    {DAILY_CARDS.map((idx, i) => (
-                      <div 
-                        key={idx} 
-                        className={styles.dailyCard}
-                        ref={(el) => (cardsRef.current[i] = el)}
-                      >
-                        <Image
-                          src={`/daily-card-${idx}.png`}
-                          alt=""
-                          width={663}
-                          height={858}
-                          className={styles.dailyCardImg}
-                          priority={i < 2}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            {pp.subscribeButton}
+          </Link>
+        </ParentDemoSection>
 
-              {/* Section 2: Supercharged Learning (Centered Block) */}
-              <div className={styles.centeredSection} style={{ marginTop: 'var(--space-2xl)' }}>
-                <div className={`${styles.sectionBadge} ${styles.badgeOrange}`}>
-                  Power Up
-                </div>
-                <h2 className={styles.splitTitle} style={{ textAlign: 'center' }}>
-                  {m.locale === 'en' ? 'Supercharged Learning' : '全面升級學習動力'}
-                </h2>
-                <p className={styles.splitDesc} style={{ textAlign: 'center', maxWidth: '600px', margin: '0 auto var(--space-lg)' }}>
-                  {m.locale === 'en' 
-                    ? 'Equip your child with unlimited resources to keep the momentum going without any interruptions.'
-                    : '提供孩子無限的學習資源，讓探索知識的動能持續不中斷。'}
-                </p>
-                
-                <div className={styles.featureList} style={{ width: '100%', alignItems: 'center' }}>
-                  <div className={styles.featureItem} style={{ maxWidth: '550px', width: '100%' }}>
-                    <div className={styles.featureItemIcon}>
-                      <AnimatedIcon name="BatteryCharging" size={24} color="#FFD166" strokeWidth={2} variant="float" />
-                    </div>
-                    <div className={styles.featureItemText} style={{ textAlign: 'left' }}>
-                      <h3 className={styles.featureItemTitle}>{pp.featureEnergyTitle}</h3>
-                      <p className={styles.featureItemDesc}>{pp.featureEnergyDesc}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 3: Personalized & Focused */}
+        <div className="container">
+          {/* 孩子的帳號會一起升級的功能 */}
           <section className={styles.splitSection}>
             <div className={styles.splitText}>
-              <div className={`${styles.sectionBadge} ${styles.badgeBlue}`}>
-                Focused
-              </div>
-              <h2 className={styles.splitTitle}>{m.locale === 'en' ? 'Personalized AI Guidance' : 'AI 精準客製化學習'}</h2>
-              <p className={styles.splitDesc}>
-                {m.locale === 'en' 
-                  ? 'Leverage advanced AI to tailor every exam and answer every question instantly, turning weaknesses into strengths.'
-                  : '運用先進 AI 技術為孩子量身打造專屬試卷，並即時解答疑惑，將弱點徹底轉化為強項。'}
-              </p>
-              
+              <h2 className={styles.splitTitle}>{pp.gridTitle}</h2>
+              <p className={styles.splitDesc}>{pp.gridSubtitle}</p>
+
               <div className={styles.featureList}>
-                <div className={styles.featureItem}>
-                  <div className={styles.featureItemIcon}>
-                    <AnimatedIcon name="Camera" size={24} color="#118AB2" strokeWidth={2} variant="float" />
+                {[
+                  ['BatteryCharging', '#FFD166', pp.featureEnergyTitle, pp.featureEnergyDesc],
+                  ['Camera', '#55C4DF', pp.featureCustomTitle, pp.featureCustomDesc],
+                  ['Sparkles', '#FF7D99', pp.featureNotebookTitle, pp.featureNotebookDesc],
+                ].map(([icon, color, title, desc]) => (
+                  <div key={icon} className={styles.featureItem}>
+                    <div className={styles.featureItemIcon}>
+                      <AnimatedIcon name={icon} size={24} color={color} strokeWidth={2} variant="float" />
+                    </div>
+                    <div className={styles.featureItemText}>
+                      <h3 className={styles.featureItemTitle}>{title}</h3>
+                      <p className={styles.featureItemDesc}>{desc}</p>
+                    </div>
                   </div>
-                  <div className={styles.featureItemText}>
-                    <h3 className={styles.featureItemTitle}>{pp.featureCustomTitle}</h3>
-                    <p className={styles.featureItemDesc}>{pp.featureCustomDesc}</p>
-                  </div>
-                </div>
-                
-                <div className={styles.featureItem}>
-                  <div className={styles.featureItemIcon}>
-                    <AnimatedIcon name="Sparkles" size={24} color="#EF476F" strokeWidth={2} variant="float" />
-                  </div>
-                  <div className={styles.featureItemText}>
-                    <h3 className={styles.featureItemTitle}>{pp.featureNotebookTitle}</h3>
-                    <p className={styles.featureItemDesc}>{pp.featureNotebookDesc}</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
-            
+
             <div className={styles.splitImage}>
               <div className={styles.imagePlaceholder}>
                 <Image
@@ -338,6 +199,7 @@ export default function ParentPro() {
                   alt=""
                   width={600}
                   height={400}
+                  sizes="(max-width: 991px) 100vw, 560px"
                   className={styles.splitFeatureImg}
                 />
               </div>

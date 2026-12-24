@@ -1,0 +1,35 @@
+.phone {
+  width: 100%;
+  max-width: 352px;
+  margin: 0 auto;
+  padding: 9px;
+  border-radius: 40px;
+  background: linear-gradient(145deg, #2b3440 0%, #0b1118 60%, #1c242e 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.12) inset,
+    0 30px 60px rgba(0, 0, 0, 0.4);
+}
+
+/* 高度固定，換畫面時整頁不會跳動；矮螢幕（橫放）縮短，仍能一眼看完整支手機 */
+.screen {
+  position: relative;
+  height: clamp(480px, calc(100svh - 130px), 640px);
+  overflow: hidden;
+  border-radius: 32px;
+  background: #ffffff;
+  color: #102031;
+}
+
+.screen h3 {
+  color: inherit;
+}
+
+.screen :focus-visible {
+  outline: 3px solid #1e3875;
+  outline-offset: 2px;
+}
+
+/* 換畫面時由程式帶過來的焦點，不需要外框 */
+.screen h3:focus {
+  outline: none;
+}

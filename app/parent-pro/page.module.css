@@ -491,35 +491,6 @@
   z-index: 2;
 }
 
-.sectionBadge {
-  display: inline-block;
-  padding: 0.4rem 1.2rem;
-  border-radius: 2rem;
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin-bottom: var(--space-md);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.badgeGreen {
-  background: rgba(6, 199, 85, 0.15);
-  color: #06C755;
-  border: 1px solid rgba(6, 199, 85, 0.3);
-}
-
-.badgeOrange {
-  background: rgba(245, 155, 3, 0.15);
-  color: var(--accent-orange-light);
-  border: 1px solid rgba(245, 155, 3, 0.3);
-}
-
-.badgeBlue {
-  background: rgba(49, 156, 182, 0.15);
-  color: #55c4df;
-  border: 1px solid rgba(49, 156, 182, 0.3);
-}
-
 .splitTitle {
   font-size: 2.2rem;
   margin-bottom: var(--space-md);
@@ -614,90 +585,6 @@
 @media (max-width: 991px) {
   .imagePlaceholder {
     aspect-ratio: 2 / 1;
-  }
-}
-
-/* Daily Reports — scroll-driven sticky section */
-.dailyReportsSection {
-  position: relative;
-  height: 250vh;
-  margin-top: var(--space-xl);
-  margin-bottom: var(--space-lg);
-  z-index: 2;
-}
-
-.dailyReportsSticky {
-  position: sticky;
-  top: 100px;
-  padding: 20px 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.dailyReportsLayout {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-lg);
-  position: relative;
-}
-
-@media (min-width: 992px) {
-  .dailyReportsLayout {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 4rem;
-    align-items: center;
-  }
-}
-
-.dailyCardsStage {
-  flex: 1;
-  position: relative;
-  width: 100%;
-  max-width: 300px;
-  aspect-ratio: 663 / 858;
-}
-
-.dailyCardsStrip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.dailyCard {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  will-change: transform, opacity;
-  transform-origin: center center;
-}
-
-.dailyCardImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
-}
-
-@media (max-width: 991px) {
-  .dailyReportsSection {
-    height: 250vh;
-    margin-bottom: var(--space-lg);
-  }
-  .dailyReportsSticky {
-    top: 72px;
-  }
-  .dailyCardsStage {
-    max-width: 200px;
   }
 }
 
