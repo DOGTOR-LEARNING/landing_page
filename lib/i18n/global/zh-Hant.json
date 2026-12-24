@@ -102,32 +102,48 @@
         "label": "下載，練習、對戰和 AI 家教通通包含"
       }
     ],
-    "showcaseTitle": "比起題庫，更像一款遊戲",
-    "showcaseSubtitle": "同學打開 Dogtor 的兩大理由，而且兩個都不像在寫作業。",
-    "showcase": [
-      {
-        "imageAlt": "Dogtor App 截圖：兩位玩家的 AP Biology 即時答題對戰",
-        "badge": "答題對戰",
-        "title": "跟朋友即時對戰",
-        "desc": "同樣 10 題、同樣倒數，只有一個贏家。對面坐的是朋友，複習就不再是苦差事。",
-        "points": [
-          "用邀請碼挑戰朋友，或直接進排位配對",
-          "答對就得分，答得快分數更多，搶先答對還有額外加分",
-          "贏得排位賽賺積分，一路往上爬段位"
-        ]
-      },
-      {
-        "imageAlt": "Dogtor App 截圖：寵物小窩，柯基、企鵝和小貓熊待在溫馨的房間裡",
-        "badge": "寵物小窩",
-        "title": "養一群陪你讀書的寵物",
-        "desc": "領養可愛寵物，讓牠們吃飽又開心，再把小窩布置成你的風格，每天都多一個回來的理由。",
-        "points": [
-          "查看每隻寵物的心情和飽足度，記得餵食",
-          "布置小窩，在相簿裡收藏回憶",
-          "邀請朋友解鎖新寵物"
-        ]
-      }
-    ],
+    "demo": {
+      "title": "玩看看",
+      "tap": "點這裡",
+      "regionLabel": "Dogtor App 互動示範",
+      "profile": "用戶",
+      "friends": "好友",
+      "nest": "寵物窩",
+      "arena": "競技場",
+      "mistakes": "錯題本",
+      "stats": "學習統計",
+      "ask": "問 AI",
+      "back": "回到島嶼",
+      "progress": "問題 1/1",
+      "choose": "請選擇答案",
+      "confirm": "確認答案",
+      "correct": "答對了！",
+      "wrong": "答錯了！",
+      "explanation": "解釋：",
+      "showExplanation": "查看詳解",
+      "hideExplanation": "隱藏詳解",
+      "addMistake": "加入錯題本",
+      "added": "已加入",
+      "finish": "完成測驗",
+      "askDogtor": "還是不懂？問 Dogtor",
+      "pointPass": "掌握",
+      "pointFail": "要加強",
+      "food": "+1 飼料",
+      "feed": "去餵寵物",
+      "again": "再玩一次",
+      "download": "下載 App 繼續練"
+    },
+    "battleCaption": "跟朋友即時對戰",
+    "pets": {
+      "title": "過關拿飼料，養自己的寵物",
+      "desc": "每完成一關，就能餵牠一次。你有念書，牠就有飯吃。",
+      "label": "寵物窩互動示範",
+      "pet1": "逗逗",
+      "pet2": "小熊貓",
+      "fullness": "飽足度",
+      "feed": "餵食",
+      "full": "吃飽了"
+    },
     "subjectsTitle": "可以練習的科目",
     "subjectsSubtitle": "題庫依照 College Board 課程架構打造，更多科目陸續推出。",
     "subjectsCustom": "還沒有你要的科目？拍下筆記或上傳 PDF，Dogtor 就幫你變成練習關卡。",
@@ -171,7 +187,6 @@
     "storyBadge": "在台灣實證有效",
     "storyTitle": "台灣第一的讀書 App，現在支援 AP 和 SAT",
     "storyP1": "Dogtor 從台灣的 Dogtor 逗課起家，曾登上 App Store 與 Google Play 免費教育類排行榜第一名。同學選擇它只有一個原因：玩起來像遊戲，而不是作業。",
-    "storyP2": "我們保留了大家最愛的部分：可愛的柯基、短短的關卡、跟同學對戰，再依照 AP、SAT 和 GRE 的考試架構重新打造題庫。",
     "storyPoints": [
       "由國立臺灣大學（台大）團隊與資深升學老師打造",
       "學習設計由台大 AI 與人機互動領域教授擔任顧問",

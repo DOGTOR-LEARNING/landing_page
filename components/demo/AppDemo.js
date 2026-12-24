@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ArrowLeft, BookmarkCheck, BookmarkPlus, Check, CheckCircle2, Star, X, XCircle } from 'lucide-react'
-import { useLocale } from '@/components/LocaleProvider'
-import { getAppDemo, demoStars } from '@/data/appDemo'
+import {
+  ArrowLeft, Check, CheckCircle2, Info, MessageCircle, Pencil, Star, TriangleAlert, X, XCircle,
+} from 'lucide-react'
 import { trackCTAClick, trackEvent } from '@/lib/analytics'
 import DemoPhone from './DemoPhone'
 import styles from './AppDemo.module.css'
@@ -12,127 +12,144 @@ import styles from './AppDemo.module.css'
 // 括號裡的算式不要從中間斷行
 const keepMath = (text) => text.replace(/\([^()\u4e00-\u9fff]{1,9}\)/g, (m) => m.replace(/ /g, '\u00a0'))
 
+const HEARTS = [0, 1, 2, 3, 4]
+
 /**
- * 可以實際操作的迷你版 App：選島 → 答三題 → 結算。
- * 純前端，題目在 data/appDemo.js。
+ * 可以實際操作的迷你版 App：選島 → 答一題 → 結算。
+ * 版面對齊 App 的首頁與作答頁；首頁上只有島嶼和寵物窩能點，其他是裝飾。
  */
-export default function AppDemo({ parentHref, downloadHref = '/download?from=home_demo' }) {
-  const { ui, subjects } = getAppDemo(useLocale())
-  const [subjectId, setSubjectId] = useState(null)
-  const [index, setIndex] = useState(0)
+export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
+  const [subject, setSubject] = useState(null)
   const [picked, setPicked] = useState(null)
   const [confirmed, setConfirmed] = useState(false)
-  const [results, setResults] = useState([])
-  const [saved, setSaved] = useState([])
-  const screenRef = useRef(null)
+  const [open, setOpen] = useState(false)
+  const [asked, setAsked] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [done, setDone] = useState(false)
   const headingRef = useRef(null)
-  const feedbackRef = useRef(null)
+  const hintRef = useRef(null)
+  const answerRef = useRef(null)
   const interacted = useRef(false)
 
-  const subject = subjects.find((s) => s.id === subjectId)
-  const total = subject?.questions.length ?? 0
-  const done = subject && index >= total
-  const question = done ? null : subject?.questions[index]
-  const isRight = confirmed && picked === question?.answer
+  const isRight = confirmed && picked === subject?.answer
   const screen = !subject ? 'home' : done ? 'result' : 'quiz'
 
-  // 換畫面時把手機內的捲軸拉回頂端，並把焦點帶到新標題，鍵盤與報讀器才跟得上。
+  // 換畫面時把焦點帶到新標題，鍵盤與報讀器才跟得上。
   // preventScroll 避免整頁跟著跳；第一次載入不搶焦點。
   useEffect(() => {
-    if (!interacted.current) return
-    if (screenRef.current) screenRef.current.scrollTop = 0
-    headingRef.current?.focus({ preventScroll: true })
-  }, [screen, index])
+    if (interacted.current) headingRef.current?.focus({ preventScroll: true })
+  }, [screen])
 
-  // 詳解出現在選項下方，直接捲到看得見的位置（只捲手機裡面，不動整頁）。
+  // 詳解展開後會蓋掉下面的選項，把正確答案捲到看得見的位置（只捲手機裡面）
   useEffect(() => {
-    if (!confirmed || !screenRef.current || !feedbackRef.current) return
-    const box = screenRef.current
-    const offset = feedbackRef.current.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom
-    if (offset > 0) box.scrollBy({ top: offset + 12, behavior: 'smooth' })
-  }, [confirmed])
+    const box = answerRef.current?.closest('[data-scroll]')
+    if (!confirmed || !box) return
+    const hidden = answerRef.current.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom
+    if (hidden > 0) box.scrollBy({ top: hidden + 8, behavior: 'smooth' })
+  }, [confirmed, asked])
 
-  const start = (id) => {
+  // 只捲詳解面板，不動整頁
+  useEffect(() => {
+    const panel = hintRef.current?.parentElement
+    if (asked && panel) panel.scrollTo({ top: panel.scrollHeight, behavior: 'smooth' })
+  }, [asked])
+
+  const start = (s) => {
     interacted.current = true
-    setSubjectId(id)
-    setIndex(0)
+    setSubject(s)
     setPicked(null)
     setConfirmed(false)
-    setResults([])
-    setSaved([])
-    trackEvent('app_demo_start', { subject: id })
-  }
-
-  const goHome = () => {
-    interacted.current = true
-    setSubjectId(null)
+    setOpen(false)
+    setAsked(false)
+    setSaved(false)
+    setDone(false)
+    trackEvent('app_demo_start', { subject: s.id })
   }
 
   const confirm = () => {
     setConfirmed(true)
-    setResults((r) => [...r, picked === question.answer])
+    setOpen(true)
   }
 
-  const next = () => {
-    if (index + 1 === total) {
-      trackEvent('app_demo_complete', { subject: subjectId, correct: results.filter(Boolean).length, total })
-    }
-    setIndex(index + 1)
-    setPicked(null)
-    setConfirmed(false)
+  const finish = () => {
+    setDone(true)
+    trackEvent('app_demo_complete', { subject: subject.id, correct: isRight ? 1 : 0, total: 1 })
   }
 
   return (
-    <DemoPhone label={ui.regionLabel} screenClassName={styles.app}>
+    <DemoPhone label={ui.regionLabel} dark={screen === 'result'}>
       {screen === 'home' && (
         <div className={styles.home}>
           <Image src="/demo/home-bg.webp" alt="" fill sizes="340px" className={styles.homeBg} />
-          <div className={styles.statusRow}>
-            <span className={styles.pill} aria-label={ui.streak}>
-              <Image src="/demo/fire.webp" alt="" width={18} height={20} /> 5
+          <span className={styles.streak} aria-hidden="true">
+            <Image src="/demo/fire.webp" alt="" width={15} height={17} />
+            <b>5</b>
+          </span>
+          <span className={styles.arena} aria-hidden="true">
+            <Image src="/demo/arena.webp" alt="" width={320} height={320} sizes="130px" />
+            <b>{ui.arena}</b>
+          </span>
+          <div className={styles.rail}>
+            <span className={styles.hearts} aria-hidden="true">
+              {HEARTS.map((i) => <Image key={i} src="/demo/heart.webp" alt="" width={16} height={16} />)}
             </span>
-            <span className={styles.pill} aria-label={ui.hearts}>
-              <Image src="/demo/heart.webp" alt="" width={18} height={18} /> 5
+            <span className={styles.railItem} aria-hidden="true">
+              <Image src="/demo/avatar.webp" alt="" width={34} height={34} /><b>{ui.profile}</b>
             </span>
+            <span className={styles.railItem} aria-hidden="true">
+              <Image src="/demo/icon-friends.webp" alt="" width={34} height={34} /><b>{ui.friends}</b>
+            </span>
+            <a href={nestHref} className={styles.railItem} onClick={() => trackCTAClick('pet_nest', 'app_demo_home')}>
+              <Image src="/demo/icon-nest.webp" alt="" width={34} height={34} /><b>{ui.nest}</b>
+            </a>
           </div>
-          <h3 ref={headingRef} tabIndex={-1} className={styles.homeTitle}>{ui.pickTitle}</h3>
+          <h3 ref={headingRef} tabIndex={-1} className="visually-hidden">{ui.title}</h3>
           <div className={styles.islands}>
             {subjects.map((s) => (
-              <button key={s.id} type="button" className={styles.island} onClick={() => start(s.id)}>
-                <Image src={s.image} alt="" width={420} height={315} sizes="190px" className={styles.islandImg} />
+              <button key={s.id} type="button" className={styles.island} onClick={() => start(s)}>
+                <Image src={s.image} alt="" width={420} height={315} sizes="170px" className={styles.islandImg} />
                 <span className={styles.islandName}>{s.name}</span>
               </button>
             ))}
           </div>
-          <p className={styles.pickHint}>{ui.pickHint}</p>
+          <div className={styles.nav} aria-hidden="true">
+            {[['question', ui.mistakes], ['study', ui.stats], ['chat', ui.ask]].map(([art, label]) => (
+              <span key={art}>
+                <Image src={`/demo/nav-${art}.webp`} alt="" width={260} height={368} sizes="110px" />
+                {label}
+              </span>
+            ))}
+          </div>
         </div>
       )}
 
       {screen === 'quiz' && (
         <div className={styles.quiz}>
           <div className={styles.quizBar}>
-            <button type="button" className={styles.iconButton} onClick={goHome} aria-label={ui.back}>
+            <button type="button" className={styles.iconButton} onClick={() => setSubject(null)} aria-label={ui.back}>
               <ArrowLeft size={20} aria-hidden="true" />
             </button>
             <span className={styles.chapter}>{subject.chapter}</span>
+            <span className={styles.barIcons} aria-hidden="true">
+              <Pencil size={17} /><Info size={17} /><TriangleAlert size={17} />
+            </span>
           </div>
           <div className={styles.progressMeta}>
-            <span>{ui.progress(index + 1, total)}</span>
-            <span className={styles.pointTag}>{question.point}</span>
+            <span>{ui.progress}</span>
+            <span className={styles.pointTag}>{subject.point}</span>
           </div>
-          <div className={styles.progressTrack} aria-hidden="true">
-            <span style={{ transform: `scaleX(${(index + 1) / total})` }} />
-          </div>
+          <div className={styles.progressTrack} aria-hidden="true" />
 
-          <div ref={screenRef} className={styles.quizScroll}>
-            <h3 key={index} ref={headingRef} tabIndex={-1} className={styles.question}>{keepMath(question.question)}</h3>
+          <div className={styles.quizScroll} data-scroll>
+            <h3 ref={headingRef} tabIndex={-1} className={styles.question}>{keepMath(subject.question)}</h3>
             <div className={styles.options} role="group" aria-label={ui.choose}>
-              {question.options.map((option, i) => {
-                const right = confirmed && i === question.answer
+              {subject.options.map((option, i) => {
+                const right = confirmed && i === subject.answer
                 const wrong = confirmed && i === picked && !right
                 return (
                   <button
-                    key={`${index}-${i}`}
+                    key={option}
+                    ref={i === subject.answer ? answerRef : undefined}
                     type="button"
                     className={[
                       styles.option,
@@ -143,7 +160,7 @@ export default function AppDemo({ parentHref, downloadHref = '/download?from=hom
                     style={{ animationDelay: `${i * 70}ms` }}
                     aria-pressed={picked === i}
                     disabled={confirmed}
-                    onClick={() => setPicked(i)}
+                    onClick={() => setPicked(picked === i ? null : i)}
                   >
                     <span>{option}</span>
                     {right && <CheckCircle2 size={20} aria-hidden="true" />}
@@ -152,41 +169,45 @@ export default function AppDemo({ parentHref, downloadHref = '/download?from=hom
                 )
               })}
             </div>
-            <div ref={feedbackRef} aria-live="polite">
-              {confirmed && (
-                <div className={styles.feedback}>
-                  <p className={isRight ? styles.feedbackRight : styles.feedbackWrong}>
-                    {isRight ? <CheckCircle2 size={20} aria-hidden="true" /> : <XCircle size={20} aria-hidden="true" />}
-                    {isRight ? ui.correct : ui.wrong}
+          </div>
+
+          {/* App 的詳解從按鈕上方展開，不是接在選項下面 */}
+          <div aria-live="polite">
+            {confirmed && open && (
+              <div className={`${styles.sheet} ${isRight ? styles.sheetRight : styles.sheetWrong}`}>
+                <p className={styles.verdict}>
+                  {isRight ? <CheckCircle2 size={20} aria-hidden="true" /> : <XCircle size={20} aria-hidden="true" />}
+                  {isRight ? ui.correct : ui.wrong}
+                </p>
+                <p><strong>{ui.explanation}</strong>{keepMath(subject.explanation)}</p>
+                {asked ? (
+                  <p ref={hintRef} className={styles.hint}>
+                    <Image src="/demo/avatar.webp" alt="Dogtor" width={28} height={28} />
+                    <span>{keepMath(subject.hint)}</span>
                   </p>
-                  {!isRight && (
-                    <p className={styles.answerLine}>{ui.correctAnswer}<strong>{question.options[question.answer]}</strong></p>
-                  )}
-                  <p className={styles.explanation}><strong>{ui.explanation}</strong>{keepMath(question.explanation)}</p>
-                </div>
-              )}
-            </div>
+                ) : (
+                  <button type="button" className={styles.ask} onClick={() => setAsked(true)}>
+                    <MessageCircle size={16} aria-hidden="true" />{ui.askDogtor}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <div className={styles.actions}>
             {!confirmed ? (
-              <button type="button" className={styles.primary} disabled={picked === null} onClick={confirm}>
+              <button type="button" className={styles.confirm} disabled={picked === null} onClick={confirm}>
                 {picked === null ? ui.choose : ui.confirm}
               </button>
             ) : (
               <>
-                <button
-                  type="button"
-                  className={styles.secondary}
-                  disabled={saved.includes(index)}
-                  onClick={() => setSaved([...saved, index])}
-                >
-                  {saved.includes(index) ? <BookmarkCheck size={16} aria-hidden="true" /> : <BookmarkPlus size={16} aria-hidden="true" />}
-                  {saved.includes(index) ? ui.added : ui.addMistake}
+                <button type="button" aria-expanded={open} className={open ? styles.grey : styles.orange} onClick={() => setOpen(!open)}>
+                  {open ? ui.hideExplanation : ui.showExplanation}
                 </button>
-                <button type="button" className={styles.primary} onClick={next}>
-                  {index + 1 < total ? ui.next : ui.finish}
+                <button type="button" className={saved ? styles.grey : styles.orange} disabled={saved} onClick={() => setSaved(true)}>
+                  {saved ? ui.added : ui.addMistake}
                 </button>
+                <button type="button" className={styles.orange} onClick={finish}>{ui.finish}</button>
               </>
             )}
           </div>
@@ -195,76 +216,46 @@ export default function AppDemo({ parentHref, downloadHref = '/download?from=hom
       )}
 
       {screen === 'result' && (
-        <Result
-          ui={ui}
-          subject={subject}
-          results={results}
-          savedCount={saved.length}
-          headingRef={headingRef}
-          onAgain={goHome}
-          parentHref={parentHref}
-          downloadHref={downloadHref}
-        />
+        <div className={styles.result}>
+          <div className={styles.resultCard}>
+            <Image
+              src={isRight ? '/demo/corgi-happy.webp' : '/demo/corgi-upset.webp'}
+              alt=""
+              width={isRight ? 360 : 240}
+              height={isRight ? 360 : 339}
+              sizes="150px"
+              className={styles.resultDog}
+            />
+            <div className={styles.stars} aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <Star
+                  key={i}
+                  size={i === 1 ? 40 : 30}
+                  className={isRight ? styles.starOn : styles.starOff}
+                  style={{ animationDelay: `${250 + i * 160}ms` }}
+                />
+              ))}
+            </div>
+            <h3 ref={headingRef} tabIndex={-1} className={styles.resultTitle}>{isRight ? ui.correct : ui.wrong}</h3>
+            <p className={styles.resultRow}>
+              <span>{subject.point}</span>
+              <b className={isRight ? styles.pass : styles.fail}>
+                {isRight ? <Check size={15} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
+                {isRight ? ui.pointPass : ui.pointFail}
+              </b>
+            </p>
+            <a href={nestHref} className={styles.food} onClick={() => trackCTAClick('pet_nest', 'app_demo_result')}>
+              <Image src="/demo/kibble.webp" alt="" width={34} height={34} />
+              <b>{ui.food}</b>
+              <span>{ui.feed} ↓</span>
+            </a>
+            <a href={downloadHref} className={styles.confirm} onClick={() => trackCTAClick('download_app', 'app_demo_result')}>
+              {ui.download}
+            </a>
+            <button type="button" className={styles.again} onClick={() => setSubject(null)}>{ui.again}</button>
+          </div>
+        </div>
       )}
     </DemoPhone>
-  )
-}
-
-function Result({ ui, subject, results, savedCount, headingRef, onAgain, parentHref, downloadHref }) {
-  const total = results.length
-  const right = results.filter(Boolean).length
-  const stars = demoStars(right, total)
-  const weak = subject.questions.find((_, i) => !results[i])
-  // App 裡 70% 以上是開心的狗狗
-  const happy = right / total >= 0.7
-
-  return (
-    <div className={styles.result}>
-      <div className={styles.resultCard}>
-        <Image
-          src={happy ? '/demo/corgi-happy.webp' : '/demo/corgi-upset.webp'}
-          alt=""
-          width={happy ? 360 : 240}
-          height={happy ? 360 : 339}
-          sizes="130px"
-          className={styles.resultDog}
-        />
-        <div className={styles.stars} role="img" aria-label={ui.resultLabel(stars)}>
-          {[0, 1, 2].map((i) => (
-            <Star
-              key={i}
-              size={i === 1 ? 36 : 28}
-              className={i < stars ? styles.starOn : styles.starOff}
-              style={{ animationDelay: `${250 + i * 160}ms` }}
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-        <h3 ref={headingRef} tabIndex={-1} className={styles.resultTitle}>{ui.score(right, total)}</h3>
-        <p className={styles.resultMessage}>{weak ? ui.messageSome(weak.point) : ui.messageAll}</p>
-        <p className={styles.pointsTitle}>{ui.points}</p>
-        <ul className={styles.points}>
-          {subject.questions.map((q, i) => (
-            <li key={q.point}>
-              <span>{q.point}</span>
-              <span className={results[i] ? styles.pass : styles.fail}>
-                {results[i] ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
-                {results[i] ? ui.pointPass : ui.pointFail}
-              </span>
-            </li>
-          ))}
-        </ul>
-        {savedCount > 0 && <p className={styles.savedNote}>{ui.mistakes(savedCount)}</p>}
-        <a href={downloadHref} className={styles.primary} onClick={() => trackCTAClick('download_app', 'app_demo_result')}>
-          {ui.download}
-        </a>
-        <button type="button" className={styles.secondary} onClick={onAgain}>{ui.again}</button>
-        {parentHref && (
-          <a href={parentHref} className={styles.parentLink} onClick={() => trackCTAClick('parent_demo', 'app_demo_result')}>
-            {ui.parentLink}
-          </a>
-        )}
-      </div>
-    </div>
   )
 }

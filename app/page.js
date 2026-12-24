@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Heart, GraduationCap, Smile, Gift } from 'lucide-react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import { useMarket, useMessages } from '@/components/LocaleProvider'
+import { useLocale, useMarket, useMessages } from '@/components/LocaleProvider'
 import GlobalHome from '@/components/GlobalHome'
 import { MARKET_GLOBAL } from '@/lib/market'
 import { getFeaturedArticles } from '@/lib/articles'
@@ -14,6 +14,8 @@ import LineCtaButton from '@/components/LineCtaButton'
 import StoreButtons from '@/components/StoreButtons'
 import LiteYouTube from '@/components/LiteYouTube'
 import { AppDemoSection, ParentDemoSection } from '@/components/demo/DemoSections'
+import PetNest from '@/components/demo/PetNest'
+import { getAppDemo } from '@/data/appDemo'
 import styles from './page.module.css'
 
 const testimonialIcons = { Heart, GraduationCap, Smile }
@@ -21,6 +23,7 @@ const testimonialIcons = { Heart, GraduationCap, Smile }
 export default function Home() {
   const market = useMarket()
   const m = useMessages()
+  const demo = getAppDemo(useLocale())
   if (market === MARKET_GLOBAL) return <GlobalHome />
   const featuredArticles = getFeaturedArticles(4)
 
@@ -99,7 +102,15 @@ export default function Home() {
           </div>
         </section>
 
-        <AppDemoSection id="try" parentHref="#parent-demo" />
+        <AppDemoSection id="try" ui={demo.ui} subjects={demo.subjects} downloadHref="/download?from=home_demo" nestHref="#pets">
+          <LiteYouTube
+            id="UeC47DDqQs0"
+            title={m.home.videoTitle}
+            playLabel={m.home.videoPlay}
+            vertical
+            autoplayInView
+          />
+        </AppDemoSection>
 
         {/* Features Section */}
         <section className={styles.features} id="features">
@@ -165,20 +176,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* YouTube Short Section */}
-        <section className={styles.youtubeSection}>
-          <div className="container">
-            <div className={styles.youtubeWrapper}>
-              <LiteYouTube
-                id="UeC47DDqQs0"
-                title={m.home.videoTitle}
-                playLabel={m.home.videoPlay}
-                vertical
-                autoplayInView
-              />
-            </div>
-          </div>
-        </section>
+        <PetNest id="pets" copy={m.home.pets} />
 
         {/* 家長報告互動範例，下面接家長見證 */}
         <ParentDemoSection

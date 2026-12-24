@@ -6,6 +6,9 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import StoreButtons from '@/components/StoreButtons'
 import PhoneFrame from '@/components/PhoneFrame'
+import { AppDemoSection } from '@/components/demo/DemoSections'
+import PetNest from '@/components/demo/PetNest'
+import { GLOBAL_DEMO_SUBJECTS } from '@/data/appDemo'
 import { Trophy, Swords, Clock, BadgeDollarSign, Check, Calculator } from 'lucide-react'
 import { trackCTAClick, trackGuideArticleClick } from '@/lib/analytics'
 import { useLocalePath, useMessages } from '@/components/LocaleProvider'
@@ -16,8 +19,7 @@ import styles from '@/app/page.module.css'
  * but not its sections: there is no parent plan, learning-support programme,
  * LINE account or Chinese guide library behind this app.
  */
-// Screenshots and artwork, in the order of home.showcase and home.features.
-const SHOWCASE_IMAGES = ['/global/screen-battle.webp', '/global/screen-pet-nest.webp']
+// Artwork, in the order of home.features.
 const FEATURE_IMAGES = ['/home-background-sky.png', '/feature_1.png', '/feature_2.png']
 
 export default function GlobalHome() {
@@ -49,6 +51,9 @@ export default function GlobalHome() {
                 <p className={styles.heroTagline}>{h.heroTagline}</p>
                 <p className={styles.heroSubtitle}>{h.heroSubtitle}</p>
                 <StoreButtons location="hero" className={styles.heroCta} />
+                <a href="#try" className={styles.tryLink} onClick={() => trackCTAClick('app_demo', 'hero')}>
+                  {h.demo.title} ↓
+                </a>
                 <p className={styles.heroNote}>{h.heroNote}</p>
               </div>
 
@@ -111,43 +116,14 @@ export default function GlobalHome() {
           </div>
         </section>
 
-        <section className={styles.showcase} id="battles">
-          <div className="container">
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>{h.showcaseTitle}</h2>
-              <p className={styles.sectionSubtitle}>{h.showcaseSubtitle}</p>
-            </div>
-            {h.showcase.map((item, i) => (
-              <div
-                key={item.title}
-                className={`${styles.showcaseRow} ${i % 2 === 1 ? styles.showcaseRowReverse : ''}`}
-              >
-                <div className={styles.showcaseMedia}>
-                  <div className={styles.showcaseGlow} aria-hidden="true" />
-                  <PhoneFrame
-                    src={SHOWCASE_IMAGES[i]}
-                    alt={item.imageAlt}
-                    className={styles.showcasePhone}
-                    sizes="(max-width: 768px) 62vw, 290px"
-                  />
-                </div>
-                <div className={styles.showcaseContent}>
-                  <span className={styles.giftBadge}>{item.badge}</span>
-                  <h3 className={styles.showcaseTitle}>{item.title}</h3>
-                  <p className={styles.showcaseText}>{item.desc}</p>
-                  <ul className={styles.storyPoints}>
-                    {item.points.map((point) => (
-                      <li key={point}>
-                        <Check size={18} strokeWidth={2.6} aria-hidden="true" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <AppDemoSection id="try" ui={h.demo} subjects={GLOBAL_DEMO_SUBJECTS} downloadHref={lp('/download')} nestHref="#pets">
+          <figure className={styles.battleFigure}>
+            <PhoneFrame src="/global/screen-battle.webp" alt={h.battleImgAlt} className={styles.battlePhone} sizes="(max-width: 768px) 62vw, 290px" />
+            <figcaption>{h.battleCaption}</figcaption>
+          </figure>
+        </AppDemoSection>
+
+        <PetNest id="pets" copy={h.pets} />
 
         <section className={styles.globalSubjects} id="subjects">
           <div className="container">
@@ -234,7 +210,6 @@ export default function GlobalHome() {
                 <span className={styles.giftBadge}>{h.storyBadge}</span>
                 <h2 className={styles.storyTitle}>{h.storyTitle}</h2>
                 <p className={styles.storyText}>{h.storyP1}</p>
-                <p className={styles.storyText}>{h.storyP2}</p>
                 <ul className={styles.storyPoints}>
                   {h.storyPoints.map((point) => (
                     <li key={point}>

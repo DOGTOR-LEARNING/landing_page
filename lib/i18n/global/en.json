@@ -102,32 +102,48 @@
         "label": "To download, with practice, battles and the AI tutor included"
       }
     ],
-    "showcaseTitle": "More game than question bank",
-    "showcaseSubtitle": "The two things students open Dogtor for — and neither looks like homework.",
-    "showcase": [
-      {
-        "imageAlt": "Dogtor app screenshot: a real-time AP Biology quiz battle between two players",
-        "badge": "Quiz battles",
-        "title": "Battle your friends in real time",
-        "desc": "Same 10 questions, same clock, one winner. Review stops being a chore when your friend is on the other side.",
-        "points": [
-          "Challenge a friend with an invite code, or jump into ranked matchmaking",
-          "Score for every right answer, more for answering fast, and a bonus for being first",
-          "Win ranked battles to earn points and climb the tiers"
-        ]
-      },
-      {
-        "imageAlt": "Dogtor app screenshot: the Pet Nest, with a corgi, penguin and red panda in a cozy room",
-        "badge": "Pet Nest",
-        "title": "Raise your own study pets",
-        "desc": "Adopt cute pets, keep them happy and fed, and make their room your own — a little reason to come back every day.",
-        "points": [
-          "Check on each pet’s mood and fullness, and feed them",
-          "Decorate the nest and collect memories in the album",
-          "Invite friends to unlock new pets"
-        ]
-      }
-    ],
+    "demo": {
+      "title": "Try it",
+      "tap": "Tap here",
+      "regionLabel": "Interactive Dogtor app demo",
+      "profile": "Profile",
+      "friends": "Friends",
+      "nest": "Pet Nest",
+      "arena": "Arena",
+      "mistakes": "Mistakes",
+      "stats": "Stats",
+      "ask": "Ask AI",
+      "back": "Back to the islands",
+      "progress": "Question 1 of 1",
+      "choose": "Choose an answer",
+      "confirm": "Check answer",
+      "correct": "Correct!",
+      "wrong": "Not quite!",
+      "explanation": "Explanation:",
+      "showExplanation": "Explain",
+      "hideExplanation": "Hide",
+      "addMistake": "Save",
+      "added": "Saved",
+      "finish": "Finish",
+      "askDogtor": "Still stuck? Ask Dogtor",
+      "pointPass": "Got it",
+      "pointFail": "Review",
+      "food": "+1 food",
+      "feed": "Feed your pets",
+      "again": "Play again",
+      "download": "Keep going in the app"
+    },
+    "battleCaption": "Battle your friends in real time",
+    "pets": {
+      "title": "Finish a level, feed your pet",
+      "desc": "Every level earns one meal. When you study, they eat.",
+      "label": "Interactive Pet Nest demo",
+      "pet1": "Doudou",
+      "pet2": "Red Panda",
+      "fullness": "Fullness",
+      "feed": "Feed",
+      "full": "Full"
+    },
     "subjectsTitle": "What you can practice",
     "subjectsSubtitle": "Question banks built around the College Board course frameworks, with more subjects on the way.",
     "subjectsCustom": "Your subject isn't here yet? Snap a photo of your notes or upload a PDF and Dogtor turns it into a practice level.",
@@ -171,7 +187,6 @@
     "storyBadge": "Proven in Taiwan",
     "storyTitle": "Taiwan's #1 study app, now for AP & SAT",
     "storyP1": "Dogtor started in Taiwan as Dogtor 逗課, where it climbed to #1 in the free Education charts on both the App Store and Google Play. Students picked it for one reason: it felt like a game, not homework.",
-    "storyP2": "We kept what they loved — the cute corgi, the short levels, the battles with classmates — and rebuilt the question banks around AP, SAT and GRE frameworks.",
     "storyPoints": [
       "Built by a National Taiwan University (NTU) team and experienced exam-prep teachers",
       "Learning design advised by NTU professors in AI and human-computer interaction",
