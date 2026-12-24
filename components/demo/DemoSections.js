@@ -1,31 +1,31 @@
 'use client'
 
 import { useLocale } from '@/components/LocaleProvider'
-import { getAppDemo } from '@/data/appDemo'
 import { getParentDemo } from '@/data/parentDemo'
 import AppDemo from './AppDemo'
 import ParentDemo from './ParentDemo'
 import styles from './DemoSections.module.css'
 
-/** 首頁的「先玩一關」：左邊說明三個步驟，右邊是可以操作的 App。 */
-export function AppDemoSection({ id, parentHref }) {
-  const { ui } = getAppDemo(useLocale())
+/**
+ * 首頁的「玩看看」：標題與箭頭 → 可以操作的 App → children（影片或對戰畫面）。
+ * 兩個市場共用，文案與題目由呼叫端給。
+ */
+export function AppDemoSection({ id, ui, subjects, downloadHref, nestHref, children }) {
   return (
     <section id={id} className={styles.section}>
-      <div className={`container ${styles.layout}`}>
-        <div className={styles.copy}>
+      <div className={`container ${styles.play}`}>
+        <div className={styles.playCopy}>
           <h2>{ui.title}</h2>
-          <p className={styles.lead}>{ui.subtitle}</p>
-          <ol className={styles.list}>
-            {ui.steps.map((s) => (
-              <li key={s.title}><h3>{s.title}</h3><p>{s.desc}</p></li>
-            ))}
-          </ol>
+          <p className={styles.tap}>
+            {ui.tap}
+            <svg viewBox="0 0 120 70" fill="none" aria-hidden="true">
+              <path d="M6 14c22 34 58 46 104 34" />
+              <path d="M92 34c8 5 13 9 19 14-8 3-14 8-20 15" />
+            </svg>
+          </p>
         </div>
-        <div className={styles.media}>
-          <AppDemo parentHref={parentHref} />
-          <p className={styles.note}>{ui.note}</p>
-        </div>
+        <AppDemo ui={ui} subjects={subjects} downloadHref={downloadHref} nestHref={nestHref} />
+        <div className={styles.playSide}>{children}</div>
       </div>
     </section>
   )
@@ -42,9 +42,7 @@ export function ParentDemoSection({ id, location, title, desc, children }) {
           <h2>{title || section.title}</h2>
           <p className={styles.lead}>{desc || section.desc}</p>
           <ul className={styles.list}>
-            {section.points.map((p) => (
-              <li key={p.title}><h3>{p.title}</h3><p>{p.desc}</p></li>
-            ))}
+            {section.points.map((p) => <li key={p}>{p}</li>)}
           </ul>
           {children && <div className={styles.cta}>{children}</div>}
         </div>

@@ -34,17 +34,8 @@
 .list li {
   padding-left: var(--space-sm);
   border-left: 3px solid var(--accent-orange);
-}
-
-.list h3 {
   font-size: 1.08rem;
   font-weight: 700;
-  line-height: 1.4;
-}
-
-.list p {
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 0.95rem;
 }
 
 .badge {
@@ -77,6 +68,96 @@
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.82rem;
   text-align: center;
+}
+
+/* ---------- 玩看看 ---------- */
+.play {
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: center;
+}
+
+.playCopy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.playCopy h2 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent-orange-light);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.tap svg {
+  width: 56px;
+  /* 手機版 demo 在下面，箭頭往下指 */
+  rotate: 50deg;
+  stroke: var(--accent-orange);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: nudge 1.4s ease-in-out infinite;
+}
+
+.playSide {
+  width: 100%;
+  max-width: 352px;
+}
+
+@keyframes nudge {
+  50% { transform: translateX(7px); }
+}
+
+/* 平板：兩支並排，標題放上面 */
+@media (min-width: 720px) {
+  .play {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .playCopy {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1040px) {
+  .play {
+    grid-template-columns: minmax(180px, 1fr) 352px 352px;
+    gap: var(--space-xl);
+  }
+
+  .playCopy {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-self: start;
+    gap: var(--space-md);
+  }
+
+  .playCopy h2 {
+    font-size: 3.2rem;
+  }
+
+  .tap {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 1.4rem;
+  }
+
+  .tap svg {
+    width: 130px;
+    rotate: none;
+  }
 }
 
 @media (min-width: 860px) {

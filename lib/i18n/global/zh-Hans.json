@@ -102,32 +102,48 @@
         "label": "免费下载，练习、对战和 AI 家教都包含在内"
       }
     ],
-    "showcaseTitle": "更像游戏，而不是题库",
-    "showcaseSubtitle": "同学们打开 Dogtor 的两大理由——没有一个像在写作业。",
-    "showcase": [
-      {
-        "imageAlt": "Dogtor App 截图：两名玩家正在进行 AP Biology 实时答题对战",
-        "badge": "答题对战",
-        "title": "和朋友实时对战",
-        "desc": "同样 10 道题、同一个倒计时，只有一个赢家。对面坐着好朋友，复习再也不是苦差事。",
-        "points": [
-          "用邀请码挑战好友，或直接进排位赛匹配",
-          "答对就得分，答得快分更高，抢先答对还有额外加分",
-          "赢下排位赛赚积分，一路冲段位"
-        ]
-      },
-      {
-        "imageAlt": "Dogtor App 截图：宠物小窝里，柯基、企鹅和小熊猫待在温馨的房间",
-        "badge": "宠物小窝",
-        "title": "养一群自己的学习宠物",
-        "desc": "领养萌宠，喂饱它们、让它们开心，再把小窝布置成你喜欢的样子——每天都多一个回来的理由。",
-        "points": [
-          "查看每只宠物的心情和饱食度，按时喂食",
-          "装饰小窝，把回忆收进相册",
-          "邀请好友解锁新宠物"
-        ]
-      }
-    ],
+    "demo": {
+      "title": "试玩一下",
+      "tap": "点这里",
+      "regionLabel": "Dogtor App 互动演示",
+      "profile": "用户",
+      "friends": "好友",
+      "nest": "宠物小窝",
+      "arena": "竞技场",
+      "mistakes": "错题本",
+      "stats": "学习统计",
+      "ask": "问 AI",
+      "back": "回到岛屿",
+      "progress": "问题 1/1",
+      "choose": "请选择答案",
+      "confirm": "确认答案",
+      "correct": "答对了！",
+      "wrong": "答错了！",
+      "explanation": "解释：",
+      "showExplanation": "查看详解",
+      "hideExplanation": "隐藏详解",
+      "addMistake": "加入错题本",
+      "added": "已加入",
+      "finish": "完成测验",
+      "askDogtor": "还是不懂？问 Dogtor",
+      "pointPass": "掌握",
+      "pointFail": "要加强",
+      "food": "+1 饲料",
+      "feed": "去喂宠物",
+      "again": "再玩一次",
+      "download": "下载 App 继续练"
+    },
+    "battleCaption": "和朋友实时对战",
+    "pets": {
+      "title": "过关拿饲料，养自己的宠物",
+      "desc": "每完成一关，就能喂它一次。你有学习，它就有饭吃。",
+      "label": "宠物小窝互动演示",
+      "pet1": "逗逗",
+      "pet2": "小熊猫",
+      "fullness": "饱足度",
+      "feed": "喂食",
+      "full": "吃饱了"
+    },
     "subjectsTitle": "可以练什么",
     "subjectsSubtitle": "题库依照 College Board 课程框架打造，更多科目陆续上线。",
     "subjectsCustom": "还没有你要的科目？拍下笔记或上传 PDF，Dogtor 帮你变成练习关卡。",
@@ -171,7 +187,6 @@
     "storyBadge": "台湾实战验证",
     "storyTitle": "台湾第一的学习软件，现在来备考 AP、SAT 了",
     "storyP1": "Dogtor 起步于台湾，原名 Dogtor 逗課，曾登上 App Store 和 Google Play 免费教育类榜单第一。同学们选它只有一个原因：它像游戏，不像作业。",
-    "storyP2": "我们保留了大家最爱的一切——可爱的柯基、短小的关卡、和同学的对战——并围绕 AP、SAT、GRE 的考试框架重新打造了题库。",
     "storyPoints": [
       "由台湾大学（NTU）团队与资深备考老师共同打造",
       "学习设计由台大 AI 与人机交互领域教授担任顾问",

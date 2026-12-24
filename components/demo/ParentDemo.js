@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useLocale } from '@/components/LocaleProvider'
 import { getParentDemo } from '@/data/parentDemo'
 import { trackEvent } from '@/lib/analytics'
@@ -177,6 +177,22 @@ function CardBody({ ui, card }) {
           <p className={styles.barNote}>{ui.outOfTen}</p>
         </>
       )
+    case 'mistakes':
+      return (
+        <>
+          <Stats stats={card.stats} />
+          <ul className={styles.points}>
+            {card.rows.map((p) => (
+              <li key={p.name}>
+                <span className={styles.chip}>{p.subject}</span>
+                <span className={styles.pointName}>{p.name}</span>
+                <strong className={styles.low}>{ui.missed(p.count)}</strong>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.insight}>{card.insight}</p>
+        </>
+      )
     case 'question':
       return <QuestionCard ui={ui} card={card} />
     default:
@@ -191,6 +207,10 @@ function QuestionCard({ ui, card }) {
     <>
       <p className={styles.qPoint}>{card.subject} · {card.point}</p>
       <p className={styles.qText}>{card.question}</p>
+      <dl className={styles.answers}>
+        <div className={styles.answerWrong}><dt><X size={15} aria-hidden="true" />{ui.picked}</dt><dd>{card.picked}</dd></div>
+        <div className={styles.answerRight}><dt><Check size={15} aria-hidden="true" />{ui.correct}</dt><dd>{card.correct}</dd></div>
+      </dl>
       <button
         type="button"
         className={styles.helpButton}

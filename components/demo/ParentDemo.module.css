@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px 10px;
+  padding: calc(var(--status) + 6px) 16px 10px;
   background: #f7f8fa;
 }
 
@@ -427,3 +427,46 @@
 @keyframes blink {
   50% { opacity: 0.3; }
 }
+
+/* ---------- 錯題 ---------- */
+.insight {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fdeceb;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.answers {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.answers div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.answers dt {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+
+.answers dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.answerWrong { background: #fdd9d7; }
+.answerRight { background: #dbf6dc; }
+.answerWrong dt { color: #b3261e; }
+.answerRight dt { color: #1d6f24; }

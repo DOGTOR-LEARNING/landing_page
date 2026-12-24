@@ -13,7 +13,9 @@
 /* 高度固定，換畫面時整頁不會跳動；矮螢幕（橫放）縮短，仍能一眼看完整支手機 */
 .screen {
   position: relative;
-  height: clamp(480px, calc(100svh - 130px), 640px);
+  display: flex;
+  flex-direction: column;
+  height: clamp(500px, calc(100svh - 130px), 660px);
   overflow: hidden;
   border-radius: 32px;
   background: #ffffff;
@@ -32,4 +34,41 @@
 /* 換畫面時由程式帶過來的焦點，不需要外框 */
 .screen h3:focus {
   outline: none;
+}
+
+/* 狀態列蓋在內容上，各畫面自己留 --status 的高度 */
+.phone {
+  --status: 38px;
+}
+
+.status {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--status);
+  padding: 4px 22px 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.status i {
+  width: 82px;
+  height: 22px;
+  border-radius: 22px;
+  background: #0b1118;
+}
+
+.status span:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.statusDark {
+  color: #ffffff;
 }

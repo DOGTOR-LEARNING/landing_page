@@ -3,7 +3,8 @@
 // 那邊改了內容或版型，這裡也要跟著改。
 //
 // card.type 對應 components/demo/ParentDemo.js 的卡片版型：
-//   summary 總覽、week 一週亮燈、bars 各科長條、tips 建議、question 錯題、points 知識點
+//   summary 總覽、week 一週亮燈、bars 各科長條、tips 建議、points 知識點、
+//   mistakes 錯題總覽、question 單一錯題（picked 是孩子選的、correct 是正解）
 
 const zh = {
   ui: {
@@ -18,6 +19,9 @@ const zh = {
     showHelp: '看解析，以及可以怎麼幫他',
     hideHelp: '收起',
     explanation: '解析',
+    picked: '孩子選',
+    correct: '正確答案',
+    missed: (n) => `錯 ${n} 題`,
     actions: '家長可以這樣做',
     outOfTen: '滿分 10',
     levels: (n) => `${n} 關`,
@@ -28,12 +32,8 @@ const zh = {
   section: {
     badge: '每天傳到 LINE',
     title: '點點看，這就是您每天會收到的報告',
-    desc: '不用另外下載 App，也不用追著孩子問。三個按鈕，三個家長最想知道的答案：',
-    points: [
-      { title: '今天有沒有念？', desc: '完成幾關、正確率多少、連續念了幾天。' },
-      { title: '這週有沒有進步？', desc: '每週五整理一次，跟上週比給您看。' },
-      { title: '到底卡在哪個觀念？', desc: '錯題附上解析，還有您今晚就能陪他做的一件事。' },
-    ],
+    desc: '不用另外下載 App，也不用追著孩子問。',
+    points: ['今天有沒有念？', '這週有沒有進步？', '錯了哪些題、卡在哪個觀念？'],
   },
   reports: [
     {
@@ -52,6 +52,18 @@ const zh = {
             { value: '5 天', label: '連續學習', color: '#C8501F' },
           ],
           foot: '連續學習 5 天，數學的手感明顯回來了 🔥',
+        },
+        {
+          type: 'question',
+          color: '#0B6E99',
+          title: '❌ 今日錯題',
+          subject: '英文',
+          point: '現在完成式',
+          question: 'She ___ English for three years.',
+          picked: 'learned',
+          correct: 'has learned',
+          explanation: '「for ＋ 一段時間」表示從過去持續到現在，要用現在完成式。',
+          actions: ['問孩子：for three years 前面的動詞要用什麼時態？', '請他用 since 2020 改寫同一句話'],
         },
         {
           type: 'bars',
@@ -141,13 +153,31 @@ const zh = {
       alt: '錯題分析',
       cards: [
         {
+          type: 'mistakes',
+          color: '#0B6E99',
+          title: '🔍 錯題分析 · 最近 7 天',
+          stats: [
+            { value: '6', label: '錯題數', color: '#0B6E99' },
+            { value: '8', label: '答錯次數', color: '#C62828' },
+            { value: '3', label: '涉及科目', color: '#1e374b' },
+          ],
+          rows: [
+            { subject: '英文', name: '現在完成式', count: 3 },
+            { subject: '數學', name: '一元二次方程式', count: 2 },
+            { subject: '理化', name: '化學反應平衡', count: 1 },
+          ],
+          insight: '最常卡住：看到 for、since 還是用過去式',
+        },
+        {
           type: 'question',
           color: '#0B6E99',
           title: '❌ 錯題參考（1/2）',
           subject: '英文',
           point: '現在完成式',
           question: 'She ___ English for three years.',
-          explanation: '答案是 has learned。for 加一段時間，表示從過去持續到現在，要用現在完成式。',
+          picked: 'learned',
+          correct: 'has learned',
+          explanation: '「for ＋ 一段時間」表示從過去持續到現在，要用現在完成式。',
           actions: ['問孩子：for three years 前面的動詞要用什麼時態？', '請他用 since 2020 改寫同一句話'],
         },
         {
@@ -157,6 +187,8 @@ const zh = {
           subject: '數學',
           point: '一元二次方程式',
           question: 'x² − 7x + 12 = 0 的兩根之和為何？',
+          picked: '−7',
+          correct: '7',
           explanation: '兩根之和 = −b/a = 7。也可以因式分解成 (x − 3)(x − 4) = 0，再把 3 和 4 相加。',
           actions: ['請孩子把 x² − 7x + 12 分解，說出兩個根', '換一題 x² − 5x + 6，看他能不能自己算出兩根之和'],
         },
@@ -178,6 +210,9 @@ const en = {
     showHelp: 'Explanation, and how you can help',
     hideHelp: 'Hide',
     explanation: 'Explanation',
+    picked: 'Picked',
+    correct: 'Answer',
+    missed: (n) => `${n} missed`,
     actions: 'What you can do',
     outOfTen: 'out of 10',
     levels: (n) => `${n} levels`,
@@ -188,12 +223,8 @@ const en = {
   section: {
     badge: 'On LINE, every day',
     title: 'Tap around: this is the report you get every day',
-    desc: 'No extra app and no nagging. Three buttons answer the three things parents ask most:',
-    points: [
-      { title: 'Did they study today?', desc: 'Levels finished, accuracy and current streak.' },
-      { title: 'Are they improving?', desc: 'A Friday round-up compared with the week before.' },
-      { title: 'Which concept is the problem?', desc: 'Mistakes with explanations, plus one thing you can do together tonight.' },
-    ],
+    desc: 'No extra app, and no need to chase your child for answers.',
+    points: ['Did they study today?', 'Are they improving this week?', 'Which questions did they miss, and why?'],
   },
   reports: [
     {
@@ -212,6 +243,18 @@ const en = {
             { value: '5 days', label: 'Streak', color: '#C8501F' },
           ],
           foot: 'Five days in a row, and math is clearly clicking again 🔥',
+        },
+        {
+          type: 'question',
+          color: '#0B6E99',
+          title: '❌ Today’s mistake',
+          subject: 'English',
+          point: 'Present perfect',
+          question: 'She ___ English for three years.',
+          picked: 'learned',
+          correct: 'has learned',
+          explanation: '“For” plus a length of time means it started in the past and continues now, so use the present perfect.',
+          actions: ['Ask: which tense goes with “for three years”?', 'Have them rewrite the sentence with “since 2020”'],
         },
         {
           type: 'bars',
@@ -301,13 +344,31 @@ const en = {
       alt: 'Mistake analysis',
       cards: [
         {
+          type: 'mistakes',
+          color: '#0B6E99',
+          title: '🔍 Mistakes · last 7 days',
+          stats: [
+            { value: '6', label: 'Questions', color: '#0B6E99' },
+            { value: '8', label: 'Attempts', color: '#C62828' },
+            { value: '3', label: 'Subjects', color: '#1e374b' },
+          ],
+          rows: [
+            { subject: 'English', name: 'Present perfect', count: 3 },
+            { subject: 'Math', name: 'Quadratic equations', count: 2 },
+            { subject: 'Science', name: 'Chemical equilibrium', count: 1 },
+          ],
+          insight: 'Main sticking point: past tense after “for” and “since”',
+        },
+        {
           type: 'question',
           color: '#0B6E99',
           title: '❌ Mistakes (1/2)',
           subject: 'English',
           point: 'Present perfect',
           question: 'She ___ English for three years.',
-          explanation: 'The answer is “has learned”. “For” plus a length of time means it started in the past and continues now, so use the present perfect.',
+          picked: 'learned',
+          correct: 'has learned',
+          explanation: '“For” plus a length of time means it started in the past and continues now, so use the present perfect.',
           actions: ['Ask: which tense goes with “for three years”?', 'Have them rewrite the sentence with “since 2020”'],
         },
         {
@@ -317,6 +378,8 @@ const en = {
           subject: 'Math',
           point: 'Quadratic equations',
           question: 'What is the sum of the roots of x² − 7x + 12 = 0?',
+          picked: '−7',
+          correct: '7',
           explanation: 'Sum of roots = −b/a = 7. Or factor into (x − 3)(x − 4) = 0 and add 3 and 4.',
           actions: ['Ask them to factor x² − 7x + 12 and name both roots', 'Try x² − 5x + 6 and see if they can find the sum alone'],
         },

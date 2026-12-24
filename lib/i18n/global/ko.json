@@ -102,32 +102,48 @@
         "label": "다운로드 무료, 문제 풀이·대결·AI 튜터까지 포함"
       }
     ],
-    "showcaseTitle": "문제집보다 게임에 가까워요",
-    "showcaseSubtitle": "학생들이 Dogtor를 여는 두 가지 이유 — 둘 다 숙제처럼 안 보여요.",
-    "showcase": [
-      {
-        "imageAlt": "Dogtor 앱 화면: 두 플레이어의 실시간 AP Biology 퀴즈 대결",
-        "badge": "퀴즈 대결",
-        "title": "친구와 실시간으로 대결해요",
-        "desc": "똑같은 10문제, 똑같은 제한 시간, 승자는 단 한 명. 상대가 친구라면 복습도 더 이상 귀찮지 않아요.",
-        "points": [
-          "초대 코드로 친구에게 도전하거나 랭크 매칭에 바로 참여해요",
-          "맞히면 점수, 빨리 맞히면 더 많은 점수, 가장 먼저 맞히면 보너스까지",
-          "랭크전에서 이겨 포인트를 모으고 티어를 올려요"
-        ]
-      },
-      {
-        "imageAlt": "Dogtor 앱 화면: 아늑한 방에 코기, 펭귄, 레서판다가 있는 펫 하우스",
-        "badge": "펫 하우스",
-        "title": "나만의 공부 펫을 키워요",
-        "desc": "귀여운 펫을 입양하고, 밥을 주고 기분을 챙기고, 방을 내 스타일로 꾸며요 — 매일 다시 오고 싶은 작은 이유예요.",
-        "points": [
-          "펫마다 기분과 포만감을 확인하고 밥을 줘요",
-          "하우스를 꾸미고 앨범에 추억을 모아요",
-          "친구를 초대해 새로운 펫을 잠금 해제해요"
-        ]
-      }
-    ],
+    "demo": {
+      "title": "직접 해보기",
+      "tap": "여기를 눌러요",
+      "regionLabel": "Dogtor 앱 체험판",
+      "profile": "프로필",
+      "friends": "친구",
+      "nest": "펫룸",
+      "arena": "아레나",
+      "mistakes": "오답",
+      "stats": "통계",
+      "ask": "AI 질문",
+      "back": "섬으로 돌아가기",
+      "progress": "1문제 중 1번",
+      "choose": "답을 골라 주세요",
+      "confirm": "정답 확인",
+      "correct": "정답!",
+      "wrong": "아쉬워요!",
+      "explanation": "해설:",
+      "showExplanation": "해설",
+      "hideExplanation": "숨기기",
+      "addMistake": "저장",
+      "added": "저장됨",
+      "finish": "끝내기",
+      "askDogtor": "아직 모르겠어요? Dogtor에게 묻기",
+      "pointPass": "이해했어요",
+      "pointFail": "복습 필요",
+      "food": "먹이 +1",
+      "feed": "펫에게 먹이 주기",
+      "again": "다시 하기",
+      "download": "앱에서 계속하기"
+    },
+    "battleCaption": "친구와 실시간으로 대결해요",
+    "pets": {
+      "title": "레벨을 깨고 펫에게 먹이를 주세요",
+      "desc": "레벨 하나에 먹이 하나. 내가 공부하면 펫도 배불러요.",
+      "label": "펫룸 체험판",
+      "pet1": "Doudou",
+      "pet2": "레서판다",
+      "fullness": "포만감",
+      "feed": "먹이",
+      "full": "배부름"
+    },
     "subjectsTitle": "연습할 수 있는 과목",
     "subjectsSubtitle": "College Board 과목 프레임워크에 맞춰 만든 문제은행, 앞으로 더 많은 과목이 추가돼요.",
     "subjectsCustom": "원하는 과목이 아직 없나요? 노트를 사진으로 찍거나 PDF를 올리면 Dogtor가 연습 레벨로 만들어 줘요.",
@@ -171,7 +187,6 @@
     "storyBadge": "대만에서 검증됐어요",
     "storyTitle": "대만 1위 학습 앱, 이제 AP & SAT로",
     "storyP1": "Dogtor는 대만에서 Dogtor 逗課로 시작해 App Store와 Google Play 무료 교육 차트 모두에서 1위에 올랐어요. 학생들이 고른 이유는 단 하나, 숙제가 아니라 게임처럼 느껴졌기 때문이에요.",
-    "storyP2": "학생들이 좋아한 것들 — 귀여운 코기, 짧은 레벨, 반 친구들과의 대결 — 은 그대로 두고, 문제은행을 AP, SAT, GRE 프레임워크에 맞춰 새로 만들었어요.",
     "storyPoints": [
       "국립대만대학교(NTU) 팀과 경험 많은 입시 강사들이 함께 만들었어요",
       "AI와 인간-컴퓨터 상호작용 분야 NTU 교수진이 학습 설계를 자문해요",
