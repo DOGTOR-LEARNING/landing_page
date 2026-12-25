@@ -17,8 +17,8 @@ const nextConfig = {
   // 而離站事件是用 sendBeacon 在 unload 當下送出的，多一次往返很可能就送不到，
   // 所以關掉內建正規化。
   skipTrailingSlashRedirect: true,
-  // 但關掉是全站生效的，會讓 /pricing 和 /pricing/ 都回 200。本站沒有 canonical
-  // 標籤，等於製造重複內容，所以這裡把頁面的正規化補回來，只排除 /ingest。
+  // 但關掉是全站生效的，會讓 /pricing 和 /pricing/ 都回 200，
+  // 等於製造重複內容，所以這裡把頁面的正規化補回來，只排除 /ingest。
   async headers() {
     return [{ source: '/admin/:path*', headers: [
       { key: 'Referrer-Policy', value: 'no-referrer' },

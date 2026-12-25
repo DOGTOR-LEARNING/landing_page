@@ -22,7 +22,7 @@ export async function generateMetadata() {
     title: t.metaTitle,
     description: t.metaDescription,
     alternates: { canonical: '/technology' },
-    openGraph: { title: t.metaTitle, description: t.metaDescription },
+    openGraph: { title: t.metaTitle, description: t.metaDescription, images: ['/dogtor_cover.png'] },
   }
 }
 

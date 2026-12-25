@@ -434,6 +434,57 @@
   line-height: 1.7;
 }
 
+/* Study agent loop */
+.agentSection {
+  padding: 3rem 0;
+}
+
+.agentSteps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: agent;
+}
+
+.agentStep {
+  counter-increment: agent;
+  padding-top: var(--space-md);
+  border-top: 2px solid var(--accent-orange-light);
+}
+
+.agentStepTitle {
+  margin-bottom: var(--space-sm);
+  font-size: 1.25rem;
+}
+
+.agentStepTitle::before {
+  content: counter(agent) '. ';
+  color: var(--accent-orange-light);
+}
+
+.agentStepDesc {
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.7;
+}
+
+.agentMore {
+  margin-top: var(--space-xl);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .agentSection {
+    padding: 5rem 0;
+  }
+
+  .agentSteps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* Features Section */
 .features {
   padding: 3rem 0;

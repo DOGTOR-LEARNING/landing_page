@@ -112,6 +112,27 @@ export default function Home() {
           />
         </AppDemoSection>
 
+        {/* 學習代理人的循環：練習 → 弱點 → 今天的複習 → 提醒與再挑戰 */}
+        <section className={styles.agentSection} id="agent">
+          <div className="container">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>{m.home.agentTitle}</h2>
+              <p className={styles.sectionSubtitle}>{m.home.agentSubtitle}</p>
+            </div>
+            <ol className={styles.agentSteps}>
+              {m.home.agentSteps.map((step) => (
+                <li key={step.title} className={styles.agentStep}>
+                  <h3 className={styles.agentStepTitle}>{step.title}</h3>
+                  <p className={styles.agentStepDesc}>{step.desc}</p>
+                </li>
+              ))}
+            </ol>
+            <p className={styles.agentMore}>
+              <Link href="/guide/xue-sheng-du-shu-ai-agent-tui-jian" className={styles.techLink}>{m.home.agentLink}</Link>
+            </p>
+          </div>
+        </section>
+
         {/* Features Section */}
         <section className={styles.features} id="features">
           <div className="container">

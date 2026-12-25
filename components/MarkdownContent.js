@@ -9,6 +9,10 @@ import ArticleChart from './ArticleChart'
 import styles from './MarkdownContent.module.css'
 
 function MarkdownLink({ node, href, children, ...props }) {
+  // public/downloads 裡的檔案要直接下載，不能走 Next 的頁面切換。
+  if (href?.startsWith('/downloads/')) {
+    return <a href={href} download {...props}>{children}</a>
+  }
   const isInternal = href && (href.startsWith('/') || href.startsWith('#'))
   if (isInternal) {
     return <Link href={href} {...props}>{children}</Link>

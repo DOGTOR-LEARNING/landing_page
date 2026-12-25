@@ -12,7 +12,7 @@ const TW_METADATA = {
   metadataBase: new URL('https://dogtor.superb-tutor.com'),
   title: 'Dogtor 逗課 | 國高中生最愛的 AI 複習 App・會考學測題庫、AI 解題、好友對戰',
   description:
-    'Dogtor 逗課是國高中生最喜歡的 AI 複習 App：海量題庫刷題、隨時問 AI 解題、跟朋友互動一起讀、即時對戰 PK、AI 分析弱點、個人化推薦下一題，一站搞定國中會考、高中學測、分科測驗複習。終結盲目刷題——刷一題就學透一個知識點，每天十分鐘、科目章節任你選，還能揪同學一起對戰。由台大學生與補習班老師聯手開發，並由多位台大教授顧問在 AI、軟體、HCI、學習互動等方面提供專業指導。',
+    'Dogtor 逗課是國高中生專用的讀書 AI Agent：記得你哪裡不會，每天告訴你該複習什麼。會考、學測題庫刷題，AI 解題、自動錯題本，還能養寵物、揪同學對戰。台大學生與補習班老師聯手開發，免費下載。',
   keywords: [
     // 品牌
     'Dogtor',
@@ -23,6 +23,8 @@ const TW_METADATA = {
     'AI 複習工具',
     'AI 複習 App',
     'AI 學習 App',
+    '讀書 AI Agent',
+    '學習代理人',
     '國高中讀書 App',
     '高中生讀書 App',
     '國中生讀書 App',
@@ -152,6 +154,7 @@ const TW_JSON_LD = [
     ],
     knowsAbout: [
       '台灣國高中教育',
+      '讀書 AI Agent（學習代理人）',
       '國中會考',
       '高中學測',
       '題庫練習',
@@ -276,7 +279,7 @@ const TW_JSON_LD = [
         '@type': 'HowToStep',
         position: 3,
         name: '填寫暱稱與選擇科目',
-        text: '輸入暱稱，選擇感興趣的科目（國中數學、自然、社會，高中化學、生物、公民、地理、歷史等），或直接拍照／上傳檔案生成客製化題庫。',
+        text: '輸入暱稱，選擇感興趣的科目（國中五科、高中國文、數學、英文單字、自然與社會各科），或直接拍照／上傳檔案生成客製化題庫。',
       },
       {
         '@type': 'HowToStep',
@@ -310,10 +313,12 @@ const TW_JSON_LD = [
     installUrl: 'https://apps.apple.com/tw/app/dogtor-%E9%80%97%E8%AA%B2/id6751773627',
     screenshot: 'https://dogtor.superb-tutor.com/dogtor_cover.png',
     description:
-      'Dogtor 逗課是台灣國高中生最喜歡的 AI 複習 App（免費下載），六大核心功能：(1) 海量題庫刷題，(2) 隨時問 AI 解題，(3) 跟朋友互動一起讀，(4) 即時 PvP 對戰 PK，(5) AI 分析學習弱點，(6) 個人化推薦每天最該複習的內容。一站搞定國中會考、高中學測、分科測驗複習，涵蓋國中數學、自然、社會與會考考古題，以及高中化學、生物、公民、地理、歷史。更支援「客製化 AI 生題庫」：只要拍照或上傳任何檔案（筆記、講義、課本、PDF、圖片），AI 就能依內容自動生成專屬題庫。特色是可愛的介面、輕鬆快樂刷題，還能揪同學一起對戰。由台大學生與補習班老師聯手開發，多位台大教授顧問在 AI、軟體、HCI、學習互動等方面提供專業指導。',
+      'Dogtor 逗課是台灣國高中生最喜歡的 AI 複習 App（免費下載），六大核心功能：(1) 海量題庫刷題，(2) 隨時問 AI 解題，(3) 跟朋友互動一起讀，(4) 即時 PvP 對戰 PK，(5) AI 分析學習弱點，(6) 個人化推薦每天最該複習的內容。一站搞定國中會考、高中學測、分科測驗複習，國中涵蓋國文、英文、數學、自然、歷史、地理、公民與會考考古題，高中涵蓋國文、數學、英文單字、物理、化學、生物、地科、歷史、地理、公民。Dogtor 逗課也是學生專用的讀書 AI Agent（學習代理人）：從作答找出弱點，每天挑出最該複習的觀念並說明原因，提醒還沒練習的學生，再用錯題挑戰確認是否學會。更支援「客製化 AI 生題庫」：只要拍照或上傳任何檔案（筆記、講義、課本、PDF、圖片），AI 就能依內容自動生成專屬題庫。特色是可愛的介面、輕鬆快樂刷題，還能揪同學一起對戰。由台大學生與補習班老師聯手開發，多位台大教授顧問在 AI、軟體、HCI、學習互動等方面提供專業指導。',
     disambiguatingDescription:
       'Dogtor 逗課（逗課）是一款教育學習 App，品牌形象為可愛的學霸小狗博士（非狗醫生），以療癒介面與遊戲化互動幫助台灣國高中生快樂準備會考與學測，與獸醫或寵物醫療服務無關。',
     featureList: [
+      '讀書 AI Agent：每天依弱點與遺忘曲線安排今日複習，並說明原因',
+      '練習提醒與錯題挑戰',
       '題庫刷題（國中會考、高中學測、分科測驗題庫）',
       '隨時問 AI 解題（AI 即時解析）',
       '好友互動一起讀',
@@ -337,7 +342,12 @@ const TW_JSON_LD = [
 
 export async function generateMetadata() {
   const h = await headers()
-  return normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL ? globalMetadata(globalLocaleInfo(h.get('x-locale')).code) : TW_METADATA
+  if (normalizeMarket(h.get('x-app-market')) === MARKET_GLOBAL) return globalMetadata(globalLocaleInfo(h.get('x-locale')).code)
+  // 台灣站每頁的 canonical 預設指向自己（路徑由 middleware.js 提供），
+  // 帶 ?lang=、?discount=、utm 等參數的網址才不會被當成另一頁。個別頁面可用自己的 alternates 覆寫。
+  const pathname = h.get('x-pathname')
+  if (!pathname || h.get('x-admin-workspace') === '1') return TW_METADATA
+  return { ...TW_METADATA, alternates: { canonical: pathname } }
 }
 
 export default async function RootLayout({ children }) {

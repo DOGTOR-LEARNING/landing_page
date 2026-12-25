@@ -77,6 +77,8 @@ export function middleware(request) {
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-admin-workspace', url.pathname === '/admin' || url.pathname.startsWith('/admin/') ? '1' : '0')
   requestHeaders.set('x-locale', locale)
+  // 給 app/layout.js 產生 canonical 用（不含 ?lang=、?discount= 等參數）。
+  requestHeaders.set('x-pathname', url.pathname)
   // Set here rather than trusted from the client, like x-paddle-preview below.
   requestHeaders.set('x-app-market', globalHost ? 'global' : 'tw')
 
@@ -100,7 +102,7 @@ export function middleware(request) {
     response.cookies.set(GLOBAL_COOKIE_NAME, globalLocale, { path: '/', maxAge: ONE_YEAR, sameSite: 'lax' })
   }
 
-  // Cloudflare 的測試網址（*.workers.dev）內容和正式站相同，本站又沒有 canonical，
+  // Cloudflare 的測試網址（*.workers.dev）內容和正式站相同，
   // 被收錄會變成重複內容，所以一律 noindex。
   if (requestHost(request.headers).endsWith('.workers.dev')) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow')

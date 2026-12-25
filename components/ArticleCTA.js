@@ -15,7 +15,7 @@ export default function ArticleCTA({ painPoint, scene }) {
         <Link href="/">
           <strong>Dogtor 逗課</strong>
         </Link>{' '}
-        提供的免費題庫與錯題紀錄功能，就是為了幫學生省下整理時間，把精力放在理解與複習上。涵蓋國中數學、理化、自然與高中化學，符合 108 課綱。立即免費下載，利用通勤時間開始刷題。
+        會記得你答錯的觀念，每天告訴你該複習什麼。國中五科和高中主要科目都有，依 108 課綱章節分關，核心功能免費。
       </p>
       <div className="article-cta-buttons">
         <a
