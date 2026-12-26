@@ -12,7 +12,7 @@ import Whiteboard from '../todos/Whiteboard'
 import { FOCUS, byUrgency, isOverdue, linkedTodo, matchesFocus, matchesWho, openCounts, taipeiToday } from '../todos/filters.mjs'
 
 // 飯糰待辦: the 飯糰 app team's own board, apart from Dogtor's to-dos. Same look as
-// /admin/todos (whiteboard, board, timeline), without Dogtor's AI, Notion, commits or points.
+// /admin/todos (whiteboard, board, timeline), without Dogtor's AI, commits or points.
 const API = '/api/admin/onigiri-todos'
 const COLUMNS = [['todo', '待辦'], ['doing', '進行中'], ['done', '完成']]
 const STATUS = { todo: '待辦', doing: '進行中', done: '完成', cancelled: '取消' }
