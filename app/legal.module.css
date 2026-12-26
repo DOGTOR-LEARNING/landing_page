@@ -50,6 +50,7 @@
 }
 
 .section {
+  overflow-wrap: anywhere;
   margin-top: 0;
   margin-bottom: var(--space-xl);
   padding-top: 0;
@@ -141,4 +142,11 @@
   overflow-wrap: break-word;
   display: inline-block;
   max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .pageHeader,
+  .content {
+    padding: var(--space-md) 1.25rem;
+  }
 }

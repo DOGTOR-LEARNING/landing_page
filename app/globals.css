@@ -72,6 +72,14 @@
   --transition-slow: 350ms ease-in-out;
 }
 
+/* 手機上大間距縮小，卡片裡的文字才不會被擠成窄窄一條 */
+@media (max-width: 767px) {
+  :root {
+    --space-xl: 2rem;
+    --space-2xl: 2.5rem;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 90px;
@@ -137,6 +145,17 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.2;
   font-weight: 600;
   color: var(--text-white);
+  text-wrap: balance;
+}
+
+/* 避免最後一行只剩一兩個字 */
+p, li, dd, figcaption {
+  text-wrap: pretty;
+}
+
+/* 日文照詞換行（支援的瀏覽器才有效） */
+:lang(ja) :is(h1, h2, h3, h4) {
+  word-break: auto-phrase;
 }
 
 h1 {
@@ -296,10 +315,11 @@ section {
   flex-direction: column;
   align-items: flex-start;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .appStoreLabelPrimary {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .appStoreLabelSecondary {

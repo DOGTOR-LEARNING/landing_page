@@ -481,3 +481,17 @@
   color: var(--accent-orange-light);
   text-decoration: underline;
 }
+
+@media (max-width: 400px) {
+  .planOption {
+    padding: var(--space-sm);
+  }
+
+  .planPrice {
+    font-size: 1.4rem;
+  }
+}
+
+.planMeta .optionDesc {
+  white-space: nowrap;
+}

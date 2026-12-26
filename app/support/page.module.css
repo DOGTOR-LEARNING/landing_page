@@ -57,18 +57,18 @@
 .contactBox {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-sm);
   margin-top: var(--space-lg);
 }
 
 @media (min-width: 768px) {
   .contactBox {
     flex-direction: row;
-    justify-content: space-around;
   }
 }
 
 .contactItem {
+  flex: 1;
   display: flex;
   align-items: flex-start;
   gap: var(--space-md);
@@ -79,7 +79,8 @@
 }
 
 .contactIcon {
-  font-size: 2rem;
+  width: 2rem;
+  height: 2rem;
   color: var(--accent-orange-light);
   flex-shrink: 0;
 }
@@ -111,15 +112,9 @@
 /* Quick Actions */
 .quickActions {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
   margin-top: var(--space-lg);
-}
-
-@media (min-width: 480px) {
-  .quickActions {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 @media (min-width: 768px) {
@@ -148,14 +143,10 @@
 }
 
 .actionIcon {
-  font-size: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   margin-bottom: var(--space-sm);
   color: var(--accent-orange-light);
-}
-
-.actionIcon svg {
-  width: 2.5rem;
-  height: 2.5rem;
 }
 
 .actionTitle {
@@ -179,6 +170,9 @@
 }
 
 .tipTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--accent-orange-light);
@@ -200,4 +194,18 @@
   font-size: 0.875rem;
   color: rgba(255, 255, 255, 0.8);
   font-style: italic;
+}
+
+@media (max-width: 767px) {
+  .section,
+  .tipSection {
+    padding: var(--space-md) 1.25rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .contactItem,
+  .actionCard {
+    padding: var(--space-sm);
+  }
 }

@@ -51,9 +51,6 @@ export default function GlobalHome() {
                 <p className={styles.heroTagline}>{h.heroTagline}</p>
                 <p className={styles.heroSubtitle}>{h.heroSubtitle}</p>
                 <StoreButtons location="hero" className={styles.heroCta} />
-                <a href="#try" className={styles.tryLink} onClick={() => trackCTAClick('app_demo', 'hero')}>
-                  {h.demo.title} ↓
-                </a>
                 <p className={styles.heroNote}>{h.heroNote}</p>
               </div>
 
@@ -177,7 +174,6 @@ export default function GlobalHome() {
                       className={styles.featureImage}
                     />
                   </div>
-                  <div className={styles.featureOverlay}></div>
                   <div className={styles.featureContent}>
                     <h3 className={styles.featureTitle}>{feature.title}</h3>
                     <p className={styles.featureDesc}>{feature.desc}</p>

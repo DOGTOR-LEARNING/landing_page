@@ -27,6 +27,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 44px;
   font-weight: 700;
   font-size: 1.25rem;
   color: var(--text-white);
@@ -526,4 +527,25 @@
 .mobileLangOptionActive {
   border-color: var(--accent-orange-light);
   color: var(--accent-orange-light);
+}
+
+/* 小螢幕手機：縮小 logo 與按鈕，選單鈕才不會被擠出畫面 */
+@media (max-width: 380px) {
+  .logoImgEn,
+  .logoImgCn {
+    height: 17px;
+  }
+
+  .logoMarks {
+    gap: 0.35rem;
+  }
+
+  .mobileActions {
+    gap: 0.15rem;
+  }
+
+  .mobileGetApp {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.8125rem;
+  }
 }

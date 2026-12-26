@@ -5,6 +5,7 @@ import Footer from '@/components/Footer'
 import { getAllArticles, getFeaturedArticles } from '@/lib/articles'
 import { getMessages } from '@/lib/i18n/messages'
 import styles from './page.module.css'
+import KeepWords from '@/components/KeepWords'
 
 export const metadata = {
   title: '國高中學習指南｜會考題庫練習・學測 AI 解題・分科測驗攻略 - Dogtor 逗課',
@@ -101,7 +102,7 @@ export default async function GuideIndexPage({ searchParams }) {
                   <article key={article.slug} className={`${styles.featuredCard} ${i === 0 ? styles.featuredCardMain : ''}`}>
                     <Link href={`/guide/${article.slug}`} className={styles.featuredLink}>
                       <span className={styles.articleCategory}>{article.category}</span>
-                      <h3 className={styles.featuredTitle}>{article.title}</h3>
+                      <h3 className={styles.featuredTitle}><KeepWords>{article.title}</KeepWords></h3>
                       <p className={styles.featuredExcerpt}>{article.excerpt}</p>
                     </Link>
                   </article>
@@ -127,7 +128,7 @@ export default async function GuideIndexPage({ searchParams }) {
               <article key={article.slug} className={styles.articleCard}>
                 <Link href={`/guide/${article.slug}`} className={styles.articleLink}>
                   <span className={styles.articleCategory}>{article.category}</span>
-                  <h2 className={styles.articleTitle}>{article.title}</h2>
+                  <h2 className={styles.articleTitle}><KeepWords>{article.title}</KeepWords></h2>
                   <p className={styles.articleExcerpt}>{article.excerpt}</p>
                   <div className={styles.articleMeta}>
                     <time dateTime={article.publishDate}>

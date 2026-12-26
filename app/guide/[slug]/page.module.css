@@ -90,6 +90,7 @@
 }
 
 .articleSection {
+  padding: 0;
   margin-bottom: var(--space-xl);
 }
 
@@ -136,7 +137,7 @@
 
 .faqSection {
   margin-top: var(--space-2xl);
-  padding-top: var(--space-2xl);
+  padding: var(--space-2xl) 0 0;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
@@ -165,7 +166,7 @@
 
 .relatedSection {
   margin-top: var(--space-2xl);
-  padding-top: var(--space-2xl);
+  padding: var(--space-2xl) 0 0;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
@@ -257,5 +258,11 @@
 @media (max-width: 767px) {
   .articleCover {
     margin-top: calc(-1 * var(--space-md));
+  }
+}
+
+@media (max-width: 767px) {
+  .ctaBlock {
+    padding: var(--space-md) 1.25rem;
   }
 }

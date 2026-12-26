@@ -126,12 +126,34 @@
       "added": "Saved",
       "finish": "Finish",
       "askDogtor": "Still stuck? Ask Dogtor",
-      "pointPass": "Got it",
-      "pointFail": "Review",
       "food": "+1 food",
       "feed": "Feed your pets",
       "again": "Play again",
-      "download": "Keep going in the app"
+      "download": "Keep going in the app",
+      "lead": "Dogtor spots what you’re shaky on and finds the questions you need today.",
+      "close": "Close and pick an island yourself",
+      "planTitle": "Here’s what to review today!",
+      "planIntro": "Just these two for today!",
+      "reasons": [
+        "You missed 4 last week. Fix it while it’s fresh",
+        "Untouched for almost a month. A good warm-up",
+        "Not quite solid last time. One more go"
+      ],
+      "talk": "Tell Dogtor what you want to practice",
+      "chatHello": "Woof! What do you want to practice? Tell me and I’ll find the questions.",
+      "asks": [
+        "Quiz me on what I keep getting wrong",
+        "I have a test on {subject} tomorrow",
+        "I can never remember “{point}”"
+      ],
+      "replies": [
+        "You’ve missed “{point}” the most lately, so I made you a level on it!",
+        "On it! Let’s start with “{point}”. Your level is ready.",
+        "Then let’s practice it more! Your “{point}” level is ready."
+      ],
+      "typing": "Dogtor is finding questions",
+      "nextPass": "“{point}” is looking good! Next up:",
+      "nextFail": "Noted: “{point}”. We’ll come back to it. Try this next:"
     },
     "battleCaption": "Battle your friends in real time",
     "pets": {

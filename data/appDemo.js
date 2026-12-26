@@ -1,5 +1,9 @@
 // 首頁「玩看看」互動 demo 的題目與文案。
-// 畫面與流程對齊 App（選島 → 作答 → 看詳解 → 結算），每個科目只放一題，讓人體驗操作就好。
+// 重點是「Dogtor 幫你找到該練的題目」，不是展示題庫。兩個入口都對齊 App 已有的功能：
+//   首頁的今日複習推薦（觀念＋為什麼挑它）、在汪汪題說想練什麼就出成一關。
+// 之後作答 → 看詳解 → 結算 → Dogtor 接著推薦下一個，每個科目只放一題。
+// reasons / asks / replies 依序對應第 1、2、3 個科目；{subject}、{point} 會換成該科內容。
+// score 是示範用的知識點分數（滿分 10）。
 // 完全在瀏覽器裡跑，不打後端、不需要登入。
 // answer 是 options 的索引；改題目時請一併確認索引正確（data/demo.test.mjs 會檢查格式）。
 // 國際版的介面文案在 lib/i18n/global/*.json 的 home.demo，題目跟 App 一樣用英文。
@@ -29,16 +33,39 @@ const zh = {
     added: '已加入',
     finish: '完成測驗',
     askDogtor: '還是不懂？問 Dogtor',
-    pointPass: '掌握',
-    pointFail: '要加強',
     food: '+1 飼料',
     feed: '去餵寵物',
     again: '再玩一次',
     download: '下載 App 繼續練',
+    lead: 'Dogtor 會看你哪裡不熟，幫你找到今天該練的題目。',
+    close: '關閉推薦，自己選島嶼',
+    planTitle: '今天可以複習一下這些喔！',
+    planIntro: '今天先做這兩個就好！',
+    reasons: [
+      '上週錯了 4 題，趁還有印象補起來',
+      '快一個月沒碰，先拿它暖身',
+      '這個你上次還不太熟，再練一次',
+    ],
+    talk: '直接跟 Dogtor 說想練什麼',
+    chatHello: '汪！今天想練什麼？跟我說，我幫你找題目。',
+    asks: [
+      '我最近常錯的，再出題給我練',
+      '明天要考{subject}，幫我出題',
+      '「{point}」我一直記不起來',
+    ],
+    replies: [
+      '你最近在「{point}」錯最多。我照你錯的觀念，幫你出好一關了！',
+      '沒問題！先從「{point}」開始，幫你出好一關了。',
+      '那就多練幾次！「{point}」的關卡幫你準備好了。',
+    ],
+    typing: 'Dogtor 正在找題目',
+    nextPass: '「{point}」練起來了！接下來換這個：',
+    nextFail: '「{point}」我記下來了，之後再陪你練。先換這個：',
   },
   subjects: [
     {
       id: 'math',
+      score: 3.2,
       name: '國中數學',
       chapter: '二次方程式',
       image: '/demo/island-math.webp',
@@ -51,6 +78,7 @@ const zh = {
     },
     {
       id: 'science',
+      score: 5.6,
       name: '國中自然',
       chapter: '植物的生理',
       image: '/demo/island-science.webp',
@@ -63,6 +91,7 @@ const zh = {
     },
     {
       id: 'history',
+      score: 4.4,
       name: '國中歷史',
       chapter: '臺灣史',
       image: '/demo/island-history.webp',
@@ -101,16 +130,39 @@ const en = {
     added: 'Saved',
     finish: 'Finish',
     askDogtor: 'Still stuck? Ask Dogtor',
-    pointPass: 'Got it',
-    pointFail: 'Review',
     food: '+1 food',
     feed: 'Feed your pets',
     again: 'Play again',
     download: 'Keep going in the app',
+    lead: 'Dogtor spots what you’re shaky on and finds the questions you need today.',
+    close: 'Close and pick an island yourself',
+    planTitle: 'Here’s what to review today!',
+    planIntro: 'Just these two for today!',
+    reasons: [
+      'You missed 4 last week. Fix it while it’s fresh',
+      'Untouched for almost a month. A good warm-up',
+      'Not quite solid last time. One more go',
+    ],
+    talk: 'Tell Dogtor what you want to practice',
+    chatHello: 'Woof! What do you want to practice? Tell me and I’ll find the questions.',
+    asks: [
+      'Quiz me on what I keep getting wrong',
+      'I have a {subject} test tomorrow',
+      'I can never remember “{point}”',
+    ],
+    replies: [
+      'You’ve missed “{point}” the most lately, so I made you a level on it!',
+      'On it! Let’s start with “{point}”. Your level is ready.',
+      'Then let’s practice it more! Your “{point}” level is ready.',
+    ],
+    typing: 'Dogtor is finding questions',
+    nextPass: '“{point}” is looking good! Next up:',
+    nextFail: 'Noted: “{point}”. We’ll come back to it. Try this next:',
   },
   subjects: [
     {
       id: 'math',
+      score: 3.2,
       name: 'Math',
       chapter: 'Quadratic equations',
       image: '/demo/island-math.webp',
@@ -123,6 +175,7 @@ const en = {
     },
     {
       id: 'science',
+      score: 5.6,
       name: 'Science',
       chapter: 'How plants work',
       image: '/demo/island-science.webp',
@@ -135,6 +188,7 @@ const en = {
     },
     {
       id: 'history',
+      score: 4.4,
       name: 'History',
       chapter: 'History of Taiwan',
       image: '/demo/island-history.webp',
@@ -152,6 +206,7 @@ const en = {
 export const GLOBAL_DEMO_SUBJECTS = [
   {
     id: 'ap_biology',
+    score: 3.2,
     name: 'AP Biology',
     chapter: 'Cell Structure',
     image: '/demo/island-bio.webp',
@@ -164,6 +219,7 @@ export const GLOBAL_DEMO_SUBJECTS = [
   },
   {
     id: 'ap_psychology',
+    score: 5.6,
     name: 'AP Psychology',
     chapter: 'Learning',
     image: '/demo/island-psych.webp',
@@ -176,6 +232,7 @@ export const GLOBAL_DEMO_SUBJECTS = [
   },
   {
     id: 'sat_reading_writing',
+    score: 4.4,
     name: 'SAT Reading & Writing',
     chapter: 'Standard English',
     image: '/demo/island-sat.webp',

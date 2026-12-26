@@ -62,6 +62,7 @@
   color: var(--text-white);
   word-break: break-word;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .link {
@@ -74,4 +75,10 @@
 
 .link:hover {
   color: var(--text-white);
+}
+
+@media (max-width: 767px) {
+  .companySection {
+    padding: var(--space-md) 1.25rem;
+  }
 }

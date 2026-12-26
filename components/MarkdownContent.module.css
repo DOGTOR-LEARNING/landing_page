@@ -188,3 +188,17 @@
   border-radius: var(--radius-md);
   margin: var(--space-md) 0;
 }
+
+/* 手機：每欄留最小寬度、可左右滑，字才不會被擠成一行一字 */
+@media (max-width: 767px) {
+  .markdown th,
+  .markdown td {
+    min-width: 6.5rem;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .markdown th:first-child,
+  .markdown td:first-child {
+    min-width: 5rem;
+  }
+}

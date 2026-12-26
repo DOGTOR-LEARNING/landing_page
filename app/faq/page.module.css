@@ -41,7 +41,7 @@
 
 .parentSection {
   margin-top: var(--space-2xl);
-  padding-top: var(--space-2xl);
+  padding: var(--space-2xl) 0 0;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 

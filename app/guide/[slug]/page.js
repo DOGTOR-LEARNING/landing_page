@@ -16,6 +16,7 @@ import GuideTableOfContents, { guideSectionId } from '@/components/GuideTableOfC
 import { getGuideImage } from '@/lib/guideImages'
 import { closestSlug } from '@/lib/slugMatch'
 import styles from './page.module.css'
+import KeepWords from '@/components/KeepWords'
 
 const BASE_URL = 'https://dogtor.superb-tutor.com'
 
@@ -217,7 +218,7 @@ export default async function GuideArticlePage({ params }) {
 
             <header className={styles.articleHeader}>
               <span className={styles.articleCategory}>{article.category}</span>
-              <h1 className={styles.articleTitle}>{article.title}</h1>
+              <h1 className={styles.articleTitle}><KeepWords>{article.title}</KeepWords></h1>
               <div className={styles.articleMeta}>
                 {article.coverImage && <><span>Dogtor 逗課團隊</span><span>·</span></>}
                 <time dateTime={article.publishDate}>
@@ -266,7 +267,7 @@ export default async function GuideArticlePage({ params }) {
 
               {article.content.sections?.map((section, i) => (
                 <section id={article.showTableOfContents ? guideSectionId(i) : undefined} key={i} className={styles.articleSection}>
-                  <h2>{section.h2}</h2>
+                  <h2><KeepWords>{section.h2}</KeepWords></h2>
                   <MarkdownContent>{section.body}</MarkdownContent>
                 </section>
               ))}

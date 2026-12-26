@@ -5,6 +5,7 @@ import { getParentDemo } from '@/data/parentDemo'
 import AppDemo from './AppDemo'
 import ParentDemo from './ParentDemo'
 import styles from './DemoSections.module.css'
+import KeepWords from '@/components/KeepWords'
 
 /**
  * 首頁的「玩看看」：標題與箭頭 → 可以操作的 App → children（影片或對戰畫面）。
@@ -15,7 +16,8 @@ export function AppDemoSection({ id, ui, subjects, downloadHref, nestHref, child
     <section id={id} className={styles.section}>
       <div className={`container ${styles.play}`}>
         <div className={styles.playCopy}>
-          <h2>{ui.title}</h2>
+          <h2><KeepWords>{ui.title}</KeepWords></h2>
+          <p className={styles.playLead}>{ui.lead}</p>
           <p className={styles.tap}>
             {ui.tap}
             <svg viewBox="0 0 120 70" fill="none" aria-hidden="true">
@@ -39,7 +41,7 @@ export function ParentDemoSection({ id, location, title, desc, children }) {
       <div className={`container ${styles.layout} ${styles.reverse}`}>
         <div className={styles.copy}>
           <p className={styles.badge}>{section.badge}</p>
-          <h2>{title || section.title}</h2>
+          <h2><KeepWords>{title || section.title}</KeepWords></h2>
           <p className={styles.lead}>{desc || section.desc}</p>
           <ul className={styles.list}>
             {section.points.map((p) => <li key={p}>{p}</li>)}

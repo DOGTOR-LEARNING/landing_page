@@ -115,3 +115,13 @@
   line-height: 1.6;
   margin: 0;
 }
+
+@media (max-width: 767px) {
+  .ctaSection {
+    padding: var(--space-lg) 1.25rem;
+  }
+
+  .codeCard {
+    padding: var(--space-md) var(--space-sm);
+  }
+}

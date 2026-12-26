@@ -326,9 +326,9 @@
   font-size: 1.05rem;
   color: rgba(255, 255, 255, 0.85);
   line-height: 1.7;
-  max-width: 600px;
+  max-width: 640px;
   margin: var(--space-lg) auto 0;
-  text-align: center;
+  text-align: left;
 }
 
 @media (min-width: 768px) {
@@ -583,6 +583,10 @@
 }
 
 @media (max-width: 991px) {
+  .splitImage {
+    max-width: 340px;
+  }
+
   .imagePlaceholder {
     aspect-ratio: 2 / 1;
   }
@@ -704,7 +708,7 @@
 }
 
 .pricingCard {
-  padding: 1.5rem 1rem;
+  padding: 2.25rem 1rem 1.5rem;
   background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -991,4 +995,11 @@
 
 .promoBannerLineCta {
   margin-top: 0.75rem;
+}
+
+/* 平板：小狗會被畫面右邊切掉，電腦版才放 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .heroCorgi {
+    display: none;
+  }
 }

@@ -17,6 +17,7 @@ import { AppDemoSection, ParentDemoSection } from '@/components/demo/DemoSection
 import PetNest from '@/components/demo/PetNest'
 import { getAppDemo } from '@/data/appDemo'
 import styles from './page.module.css'
+import KeepWords from '@/components/KeepWords'
 
 const testimonialIcons = { Heart, GraduationCap, Smile }
 
@@ -60,13 +61,6 @@ export default function Home() {
                 <p className={styles.heroTagline}>{m.home.heroTagline}</p>
                 <p className={styles.heroSubtitle}>{m.home.heroSubtitle}</p>
                 <StoreButtons location="hero" className={styles.heroCta} />
-                <a
-                  href="#try"
-                  className={styles.tryLink}
-                  onClick={() => trackCTAClick('app_demo', 'hero')}
-                >
-                  {m.home.tryDemo}
-                </a>
                 <LineCtaButton label={m.home.lineCta} location="hero_line_cta" className={styles.lineCtaHome} />
               </div>
 
@@ -116,7 +110,7 @@ export default function Home() {
         <section className={styles.agentSection} id="agent">
           <div className="container">
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>{m.home.agentTitle}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{m.home.agentTitle}</KeepWords></h2>
               <p className={styles.sectionSubtitle}>{m.home.agentSubtitle}</p>
             </div>
             <ol className={styles.agentSteps}>
@@ -137,7 +131,7 @@ export default function Home() {
         <section className={styles.features} id="features">
           <div className="container">
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>{m.home.featuresSectionTitle}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{m.home.featuresSectionTitle}</KeepWords></h2>
               <p className={styles.sectionSubtitle}>{m.home.featuresSectionSubtitle}</p>
               <Link href="/technology" className={styles.techLink}>{m.home.featuresTechLink}</Link>
             </div>
@@ -153,7 +147,6 @@ export default function Home() {
                     className={styles.featureImage}
                   />
                 </div>
-                <div className={styles.featureOverlay}></div>
                 <div className={styles.featureContent}>
                   <h3 className={styles.featureTitle}>{m.home.featureTeamTitle}</h3>
                   <p className={styles.featureDesc}>{m.home.featureTeamDesc}</p>
@@ -170,7 +163,6 @@ export default function Home() {
                     className={styles.featureImage}
                   />
                 </div>
-                <div className={styles.featureOverlay}></div>
                 <div className={styles.featureContent}>
                   <h3 className={styles.featureTitle}>{m.home.feature1Title}</h3>
                   <p className={styles.featureDesc}>{m.home.feature1Desc}</p>
@@ -187,7 +179,6 @@ export default function Home() {
                     className={styles.featureImage}
                   />
                 </div>
-                <div className={styles.featureOverlay}></div>
                 <div className={styles.featureContent}>
                   <h3 className={styles.featureTitle}>{m.home.feature3Title}</h3>
                   <p className={styles.featureDesc}>{m.home.feature3Desc}</p>
@@ -251,7 +242,7 @@ export default function Home() {
                   <Gift size={16} strokeWidth={2.4} aria-hidden="true" />
                   {m.gift.homeBadge}
                 </span>
-                <h2 className={styles.giftTitle}>{m.gift.homeTitle}</h2>
+                <h2 className={styles.giftTitle}><KeepWords>{m.gift.homeTitle}</KeepWords></h2>
                 <p className={styles.giftDesc}>{m.gift.homeDesc}</p>
               </div>
               <div className={styles.giftActions}>
@@ -285,7 +276,7 @@ export default function Home() {
                     onClick={() => trackGuideArticleClick(article.slug, article.category)}
                   >
                     <span className={styles.guideCategory}>{article.category}</span>
-                    <h3 className={styles.guideTitle}>{article.title}</h3>
+                    <h3 className={styles.guideTitle}><KeepWords>{article.title}</KeepWords></h3>
                     <p className={styles.guideExcerpt}>{article.excerpt}</p>
                   </Link>
                 ))}
@@ -303,7 +294,7 @@ export default function Home() {
         <section className={styles.ctaSection}>
           <div className="container">
             <div className={styles.ctaContainer}>
-              <h2 className={styles.ctaTitle}>{m.home.ctaTitle}</h2>
+              <h2 className={styles.ctaTitle}><KeepWords>{m.home.ctaTitle}</KeepWords></h2>
               <p className={styles.ctaSubtitle}>{m.home.ctaSubtitle}</p>
               <StoreButtons location="bottom_cta" className={styles.globalCtaButtons} />
             </div>

@@ -168,7 +168,7 @@
 }
 
 .cardLink {
-  margin-top: 0.2rem;
+  padding: 0.6rem 0;
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--accent-orange-light);
@@ -222,4 +222,15 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-md);
+}
+
+/* 只有一支直式影片時，手機上影片在左、文字在右，不留半邊空白 */
+@media (max-width: 480px) {
+  .verticalGrid > .card:only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    align-items: center;
+  }
 }

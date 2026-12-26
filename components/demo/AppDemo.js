@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import {
-  ArrowLeft, Check, CheckCircle2, Info, MessageCircle, Pencil, Star, TriangleAlert, X, XCircle,
+  ArrowLeft, CheckCircle2, Info, MessageCircle, Pencil, Play, Star, TriangleAlert, X, XCircle,
 } from 'lucide-react'
 import { trackCTAClick, trackEvent } from '@/lib/analytics'
 import DemoPhone from './DemoPhone'
@@ -13,10 +13,13 @@ import styles from './AppDemo.module.css'
 const keepMath = (text) => text.replace(/\([^()\u4e00-\u9fff]{1,9}\)/g, (m) => m.replace(/ /g, '\u00a0'))
 
 const HEARTS = [0, 1, 2, 3, 4]
+const FINDING_MS = 900
+
+const fill = (text, s) => text.replace('{subject}', s.name).replace('{point}', s.point)
 
 /**
- * 可以實際操作的迷你版 App：選島 → 答一題 → 結算。
- * 版面對齊 App 的首頁與作答頁；首頁上只有島嶼和寵物窩能點，其他是裝飾。
+ * 可以實際操作的迷你版 App：Dogtor 推薦（或直接跟它說想練什麼）→ 答一題 → 結算 → 再推薦下一個。
+ * 版面對齊 App 的首頁、汪汪題與作答頁；首頁能點的是推薦卡、島嶼、寵物窩和汪汪題，其他是裝飾。
  */
 export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
   const [subject, setSubject] = useState(null)
@@ -26,13 +29,20 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
   const [asked, setAsked] = useState(false)
   const [saved, setSaved] = useState(false)
   const [done, setDone] = useState(false)
+  const [planOpen, setPlanOpen] = useState(true)
+  const [chatting, setChatting] = useState(false)
+  const [request, setRequest] = useState(null) // 對 Dogtor 說的那句話，對應 subjects 的索引
+  const [finding, setFinding] = useState(false)
+  const [played, setPlayed] = useState([])
+  const timer = useRef(null)
   const headingRef = useRef(null)
-  const hintRef = useRef(null)
-  const answerRef = useRef(null)
   const interacted = useRef(false)
 
   const isRight = confirmed && picked === subject?.answer
-  const screen = !subject ? 'home' : done ? 'result' : 'quiz'
+  const screen = subject ? (done ? 'result' : 'quiz') : chatting ? 'chat' : 'home'
+  const next = subject && subjects.find((s) => !played.includes(s.id))
+
+  useEffect(() => () => clearTimeout(timer.current), [])
 
   // 換畫面時把焦點帶到新標題，鍵盤與報讀器才跟得上。
   // preventScroll 避免整頁跟著跳；第一次載入不搶焦點。
@@ -40,21 +50,7 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
     if (interacted.current) headingRef.current?.focus({ preventScroll: true })
   }, [screen])
 
-  // 詳解展開後會蓋掉下面的選項，把正確答案捲到看得見的位置（只捲手機裡面）
-  useEffect(() => {
-    const box = answerRef.current?.closest('[data-scroll]')
-    if (!confirmed || !box) return
-    const hidden = answerRef.current.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom
-    if (hidden > 0) box.scrollBy({ top: hidden + 8, behavior: 'smooth' })
-  }, [confirmed, asked])
-
-  // 只捲詳解面板，不動整頁
-  useEffect(() => {
-    const panel = hintRef.current?.parentElement
-    if (asked && panel) panel.scrollTo({ top: panel.scrollHeight, behavior: 'smooth' })
-  }, [asked])
-
-  const start = (s) => {
+  const start = (s, source) => {
     interacted.current = true
     setSubject(s)
     setPicked(null)
@@ -63,7 +59,29 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
     setAsked(false)
     setSaved(false)
     setDone(false)
-    trackEvent('app_demo_start', { subject: s.id })
+    trackEvent('app_demo_start', { subject: s.id, source })
+  }
+
+  const openChat = () => {
+    interacted.current = true
+    setChatting(true)
+    trackEvent('app_demo_chat_open')
+  }
+
+  const goHome = () => {
+    clearTimeout(timer.current)
+    setSubject(null)
+    setChatting(false)
+    setRequest(null)
+    setFinding(false)
+  }
+
+  const say = (i) => {
+    clearTimeout(timer.current)
+    setRequest(i)
+    setFinding(true)
+    timer.current = setTimeout(() => setFinding(false), FINDING_MS)
+    trackEvent('app_demo_ask', { request: i + 1, subject: subjects[i].id })
   }
 
   const confirm = () => {
@@ -73,6 +91,7 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
 
   const finish = () => {
     setDone(true)
+    setPlayed([...played, subject.id])
     trackEvent('app_demo_complete', { subject: subject.id, correct: isRight ? 1 : 0, total: 1 })
   }
 
@@ -104,20 +123,80 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
             </a>
           </div>
           <h3 ref={headingRef} tabIndex={-1} className="visually-hidden">{ui.title}</h3>
-          <div className={styles.islands}>
+          <div className={styles.islands} inert={planOpen}>
             {subjects.map((s) => (
-              <button key={s.id} type="button" className={styles.island} onClick={() => start(s)}>
+              <button key={s.id} type="button" className={styles.island} onClick={() => start(s, 'island')}>
                 <Image src={s.image} alt="" width={420} height={315} sizes="170px" className={styles.islandImg} />
                 <span className={styles.islandName}>{s.name}</span>
               </button>
             ))}
           </div>
-          <div className={styles.nav} aria-hidden="true">
-            {[['question', ui.mistakes], ['study', ui.stats], ['chat', ui.ask]].map(([art, label]) => (
-              <span key={art}>
+          <div className={styles.nav} inert={planOpen}>
+            {[['question', ui.mistakes], ['study', ui.stats]].map(([art, label]) => (
+              <span key={art} aria-hidden="true">
                 <Image src={`/demo/nav-${art}.webp`} alt="" width={260} height={368} sizes="110px" />
                 {label}
               </span>
+            ))}
+            <button type="button" onClick={openChat}>
+              <Image src="/demo/nav-chat.webp" alt="" width={260} height={368} sizes="110px" />
+              {ui.ask}
+            </button>
+          </div>
+          {planOpen && (
+            <div className={styles.plan}>
+              <Image src="/demo/corgi-happy.webp" alt="" width={360} height={360} sizes="90px" className={styles.planDog} />
+              <button type="button" className={styles.planClose} onClick={() => setPlanOpen(false)} aria-label={ui.close}>
+                <X size={18} aria-hidden="true" />
+              </button>
+              <p className={styles.planTitle}>{ui.planTitle}</p>
+              <p className={styles.planIntro}>{ui.planIntro}</p>
+              {subjects.slice(0, 2).map((s, i) => (
+                <Pick key={s.id} subject={s} reason={ui.reasons[i]} onClick={() => start(s, 'plan')} />
+              ))}
+              <button type="button" className={styles.talk} onClick={openChat}>
+                <MessageCircle size={16} aria-hidden="true" />{ui.talk}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {screen === 'chat' && (
+        <div className={styles.chat}>
+          <div className={styles.quizBar}>
+            <button type="button" className={styles.iconButton} onClick={goHome} aria-label={ui.back}>
+              <ArrowLeft size={20} aria-hidden="true" />
+            </button>
+            <h3 ref={headingRef} tabIndex={-1} className={styles.chapter}>{ui.ask}</h3>
+          </div>
+          <div className={styles.thread} aria-live="polite">
+            <p className={styles.hint}>
+              <Image src="/demo/avatar.webp" alt="Dogtor" width={28} height={28} />
+              <span>{ui.chatHello}</span>
+            </p>
+            {request !== null && (
+              <p key={request} className={styles.mine}>{fill(ui.asks[request], subjects[request])}</p>
+            )}
+            {finding && (
+              <p className={styles.finding}>
+                <Image src="/demo/corgi-reading.webp" alt="" width={240} height={199} sizes="60px" />
+                {ui.typing}…
+              </p>
+            )}
+            {request !== null && !finding && (
+              <>
+                <p className={styles.hint}>
+                  <Image src="/demo/avatar.webp" alt="Dogtor" width={28} height={28} />
+                  <span>{fill(ui.replies[request], subjects[request])}</span>
+                </p>
+                <Pick subject={subjects[request]} onClick={() => start(subjects[request], 'chat')} />
+              </>
+            )}
+          </div>
+          <div className={styles.asks}>
+            {ui.asks.map((text, i) => i !== request && (
+              <button key={text} type="button" disabled={finding} onClick={() => say(i)}>{fill(text, subjects[i])}</button>
             ))}
           </div>
         </div>
@@ -126,7 +205,7 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
       {screen === 'quiz' && (
         <div className={styles.quiz}>
           <div className={styles.quizBar}>
-            <button type="button" className={styles.iconButton} onClick={() => setSubject(null)} aria-label={ui.back}>
+            <button type="button" className={styles.iconButton} onClick={goHome} aria-label={ui.back}>
               <ArrowLeft size={20} aria-hidden="true" />
             </button>
             <span className={styles.chapter}>{subject.chapter}</span>
@@ -140,7 +219,7 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
           </div>
           <div className={styles.progressTrack} aria-hidden="true" />
 
-          <div className={styles.quizScroll} data-scroll>
+          <div className={styles.quizBody}>
             <h3 ref={headingRef} tabIndex={-1} className={styles.question}>{keepMath(subject.question)}</h3>
             <div className={styles.options} role="group" aria-label={ui.choose}>
               {subject.options.map((option, i) => {
@@ -149,7 +228,6 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
                 return (
                   <button
                     key={option}
-                    ref={i === subject.answer ? answerRef : undefined}
                     type="button"
                     className={[
                       styles.option,
@@ -181,7 +259,7 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
                 </p>
                 <p><strong>{ui.explanation}</strong>{keepMath(subject.explanation)}</p>
                 {asked ? (
-                  <p ref={hintRef} className={styles.hint}>
+                  <p className={styles.hint}>
                     <Image src="/demo/avatar.webp" alt="Dogtor" width={28} height={28} />
                     <span>{keepMath(subject.hint)}</span>
                   </p>
@@ -226,24 +304,25 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
               sizes="150px"
               className={styles.resultDog}
             />
-            <div className={styles.stars} aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <Star
-                  key={i}
-                  size={i === 1 ? 40 : 30}
-                  className={isRight ? styles.starOn : styles.starOff}
-                  style={{ animationDelay: `${250 + i * 160}ms` }}
-                />
-              ))}
-            </div>
+            {isRight && (
+              <div className={styles.stars} aria-hidden="true">
+                {[0, 1, 2].map((i) => (
+                  <Star
+                    key={i}
+                    size={i === 1 ? 40 : 30}
+                    className={styles.starOn}
+                    style={{ animationDelay: `${250 + i * 160}ms` }}
+                  />
+                ))}
+              </div>
+            )}
             <h3 ref={headingRef} tabIndex={-1} className={styles.resultTitle}>{isRight ? ui.correct : ui.wrong}</h3>
-            <p className={styles.resultRow}>
-              <span>{subject.point}</span>
-              <b className={isRight ? styles.pass : styles.fail}>
-                {isRight ? <Check size={15} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
-                {isRight ? ui.pointPass : ui.pointFail}
-              </b>
-            </p>
+            {next && (
+              <div className={styles.next}>
+                <p>{fill(isRight ? ui.nextPass : ui.nextFail, subject)}</p>
+                <Pick subject={next} reason={ui.reasons[subjects.indexOf(next)]} onClick={() => start(next, 'next')} />
+              </div>
+            )}
             <a href={nestHref} className={styles.food} onClick={() => trackCTAClick('pet_nest', 'app_demo_result')}>
               <Image src="/demo/kibble.webp" alt="" width={34} height={34} />
               <b>{ui.food}</b>
@@ -252,10 +331,27 @@ export default function AppDemo({ ui, subjects, downloadHref, nestHref }) {
             <a href={downloadHref} className={styles.confirm} onClick={() => trackCTAClick('download_app', 'app_demo_result')}>
               {ui.download}
             </a>
-            <button type="button" className={styles.again} onClick={() => setSubject(null)}>{ui.again}</button>
+            {!next && (
+              <button type="button" className={styles.again} onClick={() => { setPlayed([]); setPlanOpen(true); goHome() }}>{ui.again}</button>
+            )}
           </div>
         </div>
       )}
     </DemoPhone>
+  )
+}
+
+/** Dogtor 挑的一個觀念：樣子對齊 App 的推薦卡（觀念＋分數、為什麼挑它、科目、播放鍵）。 */
+function Pick({ subject, reason, onClick }) {
+  return (
+    <button type="button" className={styles.pick} onClick={onClick}>
+      <Image src={subject.image} alt="" width={420} height={315} sizes="60px" />
+      <span className={styles.pickText}>
+        <b>{subject.point}<i>{subject.score.toFixed(1)}</i></b>
+        {reason && <span>{reason}</span>}
+        <small>{subject.name}</small>
+      </span>
+      <span className={styles.play}><Play size={16} fill="currentColor" aria-hidden="true" /></span>
+    </button>
   )
 }

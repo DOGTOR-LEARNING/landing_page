@@ -77,6 +77,7 @@
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.8);
   line-height: 1.4;
+  text-wrap: balance;
 }
 
 .toc {
@@ -307,4 +308,10 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-sm);
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding: var(--space-md) 1.25rem;
+  }
 }

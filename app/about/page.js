@@ -10,6 +10,7 @@ import { globalPageMetadata } from '@/lib/globalSeo'
 import { globalLocaleInfo, localizePath } from '@/lib/globalLocales'
 import StoreButtons from '@/components/StoreButtons'
 import styles from './page.module.css'
+import KeepWords from '@/components/KeepWords'
 
 const TEAM_MEMBERS = [
   { nickname: 'Pierre', name: '陳冠宇', roleZh: '執行長', roleEn: 'CEO', avatar: '/pierre_ava.png', website: 'https://www.pierre-chen.com/' },
@@ -52,7 +53,7 @@ export default async function About() {
 
           <div className={styles.content}>
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>{m.about.whyTitle}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{m.about.whyTitle}</KeepWords></h2>
               <p className={styles.text}>{m.about.whyP1}</p>
               <p className={styles.text}>{m.about.whyP2}</p>
               <p className={styles.text}>{m.about.whyP3}</p>
@@ -141,7 +142,7 @@ export default async function About() {
             <CompanyInfo messages={m} locale={isGlobal ? 'en' : locale} />
 
             <section className={styles.ctaSection}>
-              <h2 className={styles.ctaTitle}>{m.about.ctaTitle}</h2>
+              <h2 className={styles.ctaTitle}><KeepWords>{m.about.ctaTitle}</KeepWords></h2>
               <p className={styles.ctaText}>{m.about.ctaText}</p>
               <div className={styles.ctaButtons}>
                 <StoreButtons location="about_cta" className={styles.storeButtons} />

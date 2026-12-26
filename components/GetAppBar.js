@@ -14,10 +14,19 @@ export default function GetAppBar({ title, subtitle, button }) {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 480)
+    // Step aside while a playable demo sits under the bar, or it covers the demo's buttons.
+    const overDemo = () => ['try', 'pets'].some((id) => {
+      const box = document.getElementById(id)?.getBoundingClientRect()
+      return box && box.top < window.innerHeight && box.bottom > window.innerHeight - 90
+    })
+    const onScroll = () => setVisible(window.scrollY > 480 && !overDemo())
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 
   return (

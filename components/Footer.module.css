@@ -12,7 +12,7 @@
   gap: var(--space-xl);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .footerContainer {
     flex-direction: row;
     justify-content: space-between;
@@ -74,13 +74,8 @@
 
 @media (min-width: 768px) {
   .footerLinks {
-    display: flex;
-    flex-wrap: wrap;
-    flex-direction: row;
-    gap: var(--space-sm) var(--space-lg);
-    align-items: center;
-    justify-content: flex-end;
-    max-width: 600px;
+    grid-template-columns: repeat(3, auto);
+    gap: var(--space-sm) var(--space-xl);
   }
 }
 
@@ -98,8 +93,33 @@
 /* Long labels (e.g. the other-site link) wrap on phones instead of widening the page. */
 @media (max-width: 767px) {
   .footerLinks a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  .footer {
+    margin-top: var(--space-md);
+  }
+
+  .footerContainer {
+    gap: var(--space-md);
+  }
+
+  .footerLinks {
+    gap: 0 var(--space-sm);
+  }
+
+  .footerLogo,
+  .footerContact a {
+    min-height: 44px;
+  }
+
+  .footerContact a {
+    display: inline-flex;
+    align-items: center;
   }
 }
 
@@ -118,6 +138,7 @@
 
 .footerCompanyMeta {
   margin-top: 0.25rem;
+  text-wrap: balance;
   color: rgba(255, 255, 255, 0.6);
   font-size: 0.8125rem;
   line-height: 1.6;

@@ -46,6 +46,7 @@
 }
 
 .section {
+  padding-top: 0;
   margin-bottom: var(--space-xl);
   padding-bottom: var(--space-lg);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);

@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { trackEvent } from '@/lib/analytics'
 import styles from './PetNest.module.css'
+import KeepWords from '@/components/KeepWords'
 
 const FULL = 5
 const PETS = [
@@ -42,7 +43,7 @@ export default function PetNest({ id, copy }) {
     <section id={id} className={styles.section}>
       <div className={`container ${styles.layout}`}>
         <div className={styles.copy}>
-          <h2>{copy.title}</h2>
+          <h2><KeepWords>{copy.title}</KeepWords></h2>
           <p>{copy.desc}</p>
         </div>
         <div className={styles.nest} role="region" aria-label={copy.label}>

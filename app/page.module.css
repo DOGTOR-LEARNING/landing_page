@@ -167,8 +167,9 @@
 
 @media (min-width: 768px) {
   .heroTitle {
-    font-size: 3.5rem;
-    line-height: 1.1;
+    /* 平板欄位較窄，字級跟著縮，標題才維持兩行 */
+    font-size: clamp(2.4rem, 5vw, 3.5rem);
+    line-height: 1.15;
   }
 }
 
@@ -196,28 +197,7 @@
 @media (min-width: 768px) {
   .heroCta {
     justify-content: flex-start;
-    flex-wrap: nowrap;
-    gap: var(--space-md);
-  }
-}
-
-/* 次要行動：往下捲到互動 demo */
-.tryLink {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--text-white);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--accent-orange);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
-@media (min-width: 768px) {
-  .tryLink {
-    align-self: flex-start;
+    gap: var(--space-sm);
   }
 }
 
@@ -236,6 +216,7 @@
   color: rgba(255, 255, 255, 0.95);
   font-weight: 600;
   letter-spacing: 0.02em;
+  text-wrap: balance;
 }
 
 @media (min-width: 768px) {
@@ -306,6 +287,12 @@
   .floatingCard {
     right: -10%;
     scale: 0.8;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  .floatingCard {
+    right: -8%;
   }
 }
 
@@ -436,13 +423,13 @@
 
 /* Study agent loop */
 .agentSection {
-  padding: 3rem 0;
+  padding: 2.5rem 0;
 }
 
 .agentSteps {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-xl);
+  gap: var(--space-lg);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -487,7 +474,7 @@
 
 /* Features Section */
 .features {
-  padding: 3rem 0;
+  padding: 2.5rem 0;
   background: var(--primary-blue-dark);
 }
 
@@ -523,55 +510,37 @@
 .featuresGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-xl);
+  gap: var(--space-md);
 }
 
 @media (min-width: 768px) {
   .featuresGrid {
-    /* minmax(0, …): a card's aspect-ratio would otherwise turn tall text into
-       a wider minimum width and push the third card off screen. */
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
   }
 }
 
-/* No overflow: hidden here: with it, aspect-ratio can't grow the card and
-   longer text (English) gets clipped. The image container clips instead. */
-.featureCard {
-  position: relative;
-  min-width: 0;
-  aspect-ratio: 4 / 3;
+/* 圖在上、文字在下：文字壓在圖上會看不清楚 */
+.featuresGrid .featureCard {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  text-align: center;
-}
-
-@media (min-width: 768px) {
-  /* A minimum height instead of a square: the row stretches every card to the
-     tallest one, so cards stay equal even when one description runs longer. */
-  .featureCard {
-    aspect-ratio: auto;
-    min-height: 360px;
-  }
-
-  .featuresGrid .featureCard {
-    padding: var(--space-sm);
-  }
-
-  .featureContent {
-    padding: var(--space-sm);
-  }
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .featureImageContainer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
+  position: relative;
+  aspect-ratio: 2 / 1;
   overflow: hidden;
-  border-radius: inherit;
+}
+
+@media (min-width: 768px) {
+  .featureImageContainer {
+    aspect-ratio: 3 / 2;
+  }
 }
 
 .featureImage {
@@ -583,38 +552,25 @@
   transform: scale(1.05);
 }
 
-.featureOverlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: inherit;
-  background: rgba(16, 32, 49, 0.6);
-  z-index: 2;
-}
-
 .featureContent {
-  position: relative;
-  z-index: 3;
-  padding: var(--space-lg);
+  padding: var(--space-md);
   color: var(--text-white);
 }
 
 .featureTitle {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   color: var(--text-white);
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-xs);
 }
 
 .featureDesc {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.85);
   line-height: 1.7;
 }
 
 /* Guide Section */
 .guideSection {
-  padding: 3rem 0;
+  padding: 2.5rem 0;
   background: rgba(16, 32, 49, 0.5);
 }
 
@@ -634,12 +590,6 @@
 @media (min-width: 768px) {
   .guideGrid {
     grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .guideGrid {
-    grid-template-columns: repeat(4, 1fr);
   }
 }
 
@@ -692,7 +642,7 @@
 /* YouTube Short Section */
 /* Parent Pro Section */
 .parentProSection {
-  padding: 3rem 0;
+  padding: 2.5rem 0;
   background: linear-gradient(180deg, rgba(16, 32, 49, 0.3) 0%, rgba(30, 55, 75, 0.6) 100%);
 }
 
@@ -849,7 +799,7 @@
 
 .techLink {
   display: inline-block;
-  margin-top: var(--space-sm);
+  padding: 0.6rem 0;
   color: var(--accent-orange-light);
   font-weight: 700;
   text-decoration: none;
@@ -1086,7 +1036,7 @@
 }
 
 .stepsSection {
-  padding: 3rem 0;
+  padding: 2.5rem 0;
 }
 
 @media (min-width: 768px) {
@@ -1144,7 +1094,7 @@
 }
 
 .storySection {
-  padding: 3rem 0;
+  padding: 2.5rem 0;
   background: linear-gradient(180deg, rgba(16, 32, 49, 0.3) 0%, rgba(30, 55, 75, 0.6) 100%);
 }
 
@@ -1260,7 +1210,7 @@
 
 @media (min-width: 768px) {
   .heroTitleGlobal {
-    font-size: clamp(2.5rem, 4vw, 3.1rem);
+    font-size: clamp(2rem, 4vw, 3.1rem);
   }
 }
 

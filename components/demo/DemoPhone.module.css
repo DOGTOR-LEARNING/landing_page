@@ -10,12 +10,12 @@
     0 30px 60px rgba(0, 0, 0, 0.4);
 }
 
-/* 高度固定，換畫面時整頁不會跳動；矮螢幕（橫放）縮短，仍能一眼看完整支手機 */
+/* 不跟著螢幕高度縮小：以前矮螢幕會把內容切掉。內容比 660px 長就往下長，用網頁本身捲動 */
 .screen {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: clamp(500px, calc(100svh - 130px), 660px);
+  min-height: 660px;
   overflow: hidden;
   border-radius: 32px;
   background: #ffffff;

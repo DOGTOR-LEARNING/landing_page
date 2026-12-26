@@ -8,6 +8,7 @@ import { globalPageMetadata } from '@/lib/globalSeo'
 import { globalLocaleInfo, localizePath } from '@/lib/globalLocales'
 import StoreButtons from '@/components/StoreButtons'
 import styles from './page.module.css'
+import KeepWords from '@/components/KeepWords'
 
 const SECTION_ORDER = ['method', 'graph', 'pipeline', 'tutor', 'custom', 'mastery', 'parent', 'cloud', 'responsible']
 
@@ -75,7 +76,7 @@ export default async function Technology() {
             {s.method && (
               <section id="method" className={styles.section}>
                 <p className={styles.tag}>{s.method.tag}</p>
-                <h2 className={styles.sectionTitle}>{s.method.title}</h2>
+                <h2 className={styles.sectionTitle}><KeepWords>{s.method.title}</KeepWords></h2>
                 <p className={styles.text}>{s.method.lead}</p>
                 <ol className={styles.steps}>
                   {s.method.steps.map((step, i) => (
@@ -93,14 +94,14 @@ export default async function Technology() {
 
             <section id="graph" className={styles.section}>
               <p className={styles.tag}>{s.graph.tag}</p>
-              <h2 className={styles.sectionTitle}>{s.graph.title}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{s.graph.title}</KeepWords></h2>
               <p className={styles.text}>{s.graph.lead}</p>
               <Points items={s.graph.points} />
             </section>
 
             <section id="pipeline" className={styles.section}>
               <p className={styles.tag}>{s.pipeline.tag}</p>
-              <h2 className={styles.sectionTitle}>{s.pipeline.title}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{s.pipeline.title}</KeepWords></h2>
               <p className={styles.text}>{s.pipeline.lead}</p>
               <ol className={styles.steps}>
                 {s.pipeline.steps.map((step, i) => (
@@ -118,7 +119,7 @@ export default async function Technology() {
 
             <section id="tutor" className={styles.section}>
               <p className={styles.tag}>{s.tutor.tag}</p>
-              <h2 className={styles.sectionTitle}>{s.tutor.title}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{s.tutor.title}</KeepWords></h2>
               <p className={styles.text}>{s.tutor.lead}</p>
               <div className={styles.cardGrid}>
                 {s.tutor.tools.map((tool) => (
@@ -132,14 +133,14 @@ export default async function Technology() {
 
             <section id="custom" className={styles.section}>
               <p className={styles.tag}>{s.custom.tag}</p>
-              <h2 className={styles.sectionTitle}>{s.custom.title}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{s.custom.title}</KeepWords></h2>
               <p className={styles.text}>{s.custom.lead}</p>
               <Points items={s.custom.points} />
             </section>
 
             <section id="mastery" className={styles.section}>
               <p className={styles.tag}>{s.mastery.tag}</p>
-              <h2 className={styles.sectionTitle}>{s.mastery.title}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{s.mastery.title}</KeepWords></h2>
               <p className={styles.text}>{s.mastery.lead}</p>
               <div className={styles.cardGrid}>
                 {s.mastery.blocks.map((block) => (
@@ -155,14 +156,14 @@ export default async function Technology() {
             {s.parent && (
               <section id="parent" className={styles.section}>
                 <p className={styles.tag}>{s.parent.tag}</p>
-                <h2 className={styles.sectionTitle}>{s.parent.title}</h2>
+                <h2 className={styles.sectionTitle}><KeepWords>{s.parent.title}</KeepWords></h2>
                 <p className={styles.text}>{s.parent.lead}</p>
               </section>
             )}
 
             <section id="cloud" className={styles.section}>
               <p className={styles.tag}>{s.cloud.tag}</p>
-              <h2 className={styles.sectionTitle}>{s.cloud.title}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{s.cloud.title}</KeepWords></h2>
               <p className={styles.text}>{s.cloud.lead}</p>
               <div className={styles.cardGrid}>
                 {s.cloud.services.map((svc) => (
@@ -176,12 +177,12 @@ export default async function Technology() {
 
             <section id="responsible" className={styles.section}>
               <p className={styles.tag}>{s.responsible.tag}</p>
-              <h2 className={styles.sectionTitle}>{s.responsible.title}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{s.responsible.title}</KeepWords></h2>
               <Points items={s.responsible.points} />
             </section>
 
             <section className={styles.ctaSection}>
-              <h2 className={styles.ctaTitle}>{t.ctaTitle}</h2>
+              <h2 className={styles.ctaTitle}><KeepWords>{t.ctaTitle}</KeepWords></h2>
               <p className={styles.ctaText}>{t.ctaText}</p>
               <div className={styles.ctaButtons}>
                 <StoreButtons location="technology_cta" className={styles.ctaButtons} />

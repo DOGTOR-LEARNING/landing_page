@@ -1,5 +1,5 @@
 .section {
-  padding: 3rem 0;
+  padding: 2.5rem 0;
 }
 
 .layout {
@@ -79,8 +79,23 @@
 
 .playCopy {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm) var(--space-md);
+  max-width: 352px;
+}
+
+/* 手機：標題和「點這裡」同一行，說明自成一行放下面 */
+.playLead {
+  order: 1;
+  width: 100%;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.playCopy .tap {
+  order: 0;
 }
 
 .playCopy h2 {
@@ -127,6 +142,7 @@
 
   .playCopy {
     grid-column: 1 / -1;
+    max-width: none;
   }
 }
 
@@ -142,6 +158,10 @@
     align-items: flex-start;
     justify-self: start;
     gap: var(--space-md);
+  }
+
+  .playCopy .tap {
+    order: 2;
   }
 
   .playCopy h2 {

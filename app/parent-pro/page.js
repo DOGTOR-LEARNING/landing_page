@@ -13,6 +13,7 @@ import ParentProStickyCta from '@/components/ParentProStickyCta'
 import LineCtaButton from '@/components/LineCtaButton'
 import { ParentDemoSection } from '@/components/demo/DemoSections'
 import styles from './page.module.css'
+import KeepWords from '@/components/KeepWords'
 
 const PARENT_SLIDES = [1, 2, 3, 4, 5, 6, 7, 8]
 
@@ -170,7 +171,7 @@ export default function ParentPro() {
           {/* 孩子的帳號會一起升級的功能 */}
           <section className={styles.splitSection}>
             <div className={styles.splitText}>
-              <h2 className={styles.splitTitle}>{pp.gridTitle}</h2>
+              <h2 className={styles.splitTitle}><KeepWords>{pp.gridTitle}</KeepWords></h2>
               <p className={styles.splitDesc}>{pp.gridSubtitle}</p>
 
               <div className={styles.featureList}>
@@ -209,7 +210,7 @@ export default function ParentPro() {
           {/* Pricing */}
           <section id="pricing" className={styles.pricingSection}>
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>{pp.pricingTitle}</h2>
+              <h2 className={styles.sectionTitle}><KeepWords>{pp.pricingTitle}</KeepWords></h2>
               <p className={styles.sectionSubtitle}>{pp.pricingSubtitle}</p>
               {pv ? (
                 <p className={styles.promoNotice}>

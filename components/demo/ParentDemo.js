@@ -22,15 +22,10 @@ export default function ParentDemo({ location }) {
   // 進站先看到今日報告；第一次點之後才有「家長傳的訊息」
   const [asked, setAsked] = useState(false)
   const [typing, setTyping] = useState(false)
-  const chatRef = useRef(null)
   const timer = useRef(null)
   const report = reports.find((r) => r.id === currentId)
 
   useEffect(() => () => clearTimeout(timer.current), [])
-
-  useEffect(() => {
-    if (asked && chatRef.current) chatRef.current.scrollTop = 0
-  }, [asked, currentId, typing])
 
   const ask = (id) => {
     clearTimeout(timer.current)
@@ -49,19 +44,28 @@ export default function ParentDemo({ location }) {
         <span className={styles.sampleTag}>{ui.sampleTag}</span>
       </div>
 
-      <div ref={chatRef} className={styles.chat}>
-        {asked
-          ? <p className={styles.mine}>{report.command}</p>
-          : <p className={styles.theirs}>{ui.greeting}</p>}
+      <div className={styles.chat}>
+        <div className={styles.opening}>
+          {asked
+            ? <p className={styles.mine}>{report.command}</p>
+            : <p className={styles.theirs}>{ui.greeting}</p>}
+        </div>
         <div aria-live="polite" className={styles.reply}>
-          {typing ? (
+          {typing && (
             <p className={styles.typing}>
               <span className="visually-hidden">{ui.typing}</span>
               <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
             </p>
-          ) : (
-            <Carousel key={currentId} ui={ui} report={report} />
           )}
+          {/* 三份報告疊在同一格，高度取最長的那份，切換時手機不會忽長忽短 */}
+          {reports.map((r) => {
+            const shown = !typing && r.id === currentId
+            return (
+              <div key={r.id} className={shown ? styles.shown : styles.hidden} inert={!shown}>
+                <Carousel ui={ui} report={r} />
+              </div>
+            )
+          })}
         </div>
       </div>
 

@@ -126,12 +126,34 @@
       "added": "已加入",
       "finish": "完成測驗",
       "askDogtor": "還是不懂？問 Dogtor",
-      "pointPass": "掌握",
-      "pointFail": "要加強",
       "food": "+1 飼料",
       "feed": "去餵寵物",
       "again": "再玩一次",
-      "download": "下載 App 繼續練"
+      "download": "下載 App 繼續練",
+      "lead": "Dogtor 會看你哪裡不熟，幫你找到今天該練的題目。",
+      "close": "關閉推薦，自己選島嶼",
+      "planTitle": "今天可以複習一下這些喔！",
+      "planIntro": "今天先做這兩個就好！",
+      "reasons": [
+        "上週錯了 4 題，趁還有印象補起來",
+        "快一個月沒碰，先拿它暖身",
+        "這個你上次還不太熟，再練一次"
+      ],
+      "talk": "直接跟 Dogtor 說想練什麼",
+      "chatHello": "汪！今天想練什麼？跟我說，我幫你找題目。",
+      "asks": [
+        "我最近常錯的，再出題給我練",
+        "明天要考 {subject}，幫我出題",
+        "「{point}」我一直記不起來"
+      ],
+      "replies": [
+        "你最近在「{point}」錯最多。我照你錯的觀念，幫你出好一關了！",
+        "沒問題！先從「{point}」開始，幫你出好一關了。",
+        "那就多練幾次！「{point}」的關卡幫你準備好了。"
+      ],
+      "typing": "Dogtor 正在找題目",
+      "nextPass": "「{point}」練起來了！接下來換這個：",
+      "nextFail": "「{point}」我記下來了，之後再陪你練。先換這個："
     },
     "battleCaption": "跟朋友即時對戰",
     "pets": {
